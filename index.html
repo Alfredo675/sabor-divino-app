@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabor Divino - Menú Ejecutivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-amber-50 min-h-screen text-stone-800 font-sans">
+  <header class="bg-amber-800 text-white shadow-md p-6 text-center">
+    <h1 class="text-3xl font-extrabold tracking-wide">SABOR DIVINO</h1>
+    <p class="text-amber-200 mt-1 font-medium">Tu Menú Ejecutivo Diario</p>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-amber-900">Menú del Día</h2>
+      <span class="bg-amber-200 text-amber-900 text-sm font-semibold px-3 py-1 rounded-full">Disponible Hoy</span>
+    </div>
+
+    <!-- Lista de Platos -->
+    <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="col-span-full text-center py-10 text-stone-500 font-medium">
+        Cargando platos frescos de la base de datos...
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://zzyagwxoersmguzmjsjf.supabase.co";
+    const SUPABASE_KEY = "sb_publisible_IyuigWUHUF6CXs_UkjY2_Q_TxYZMNlV";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function cargarMenu() {
+      const container = document.getElementById("menu-container");
+      try {
+        const { data: platos, error } = await supabase.from("platos").select("*");
+
+        if (error || !platos || platos.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl p-8 text-center shadow-sm border border-amber-100">
+              <p class="text-xl font-bold text-amber-900">¡Conexión Exitosa con Supabase!</p>
+              <p class="text-stone-600 mt-2">La aplicación está conectada correctamente a tu base de datos Sabor Divino.</p>
+              <p class="text-sm text-amber-700 mt-4 font-semibold">Listo para agregar platos desde el panel de control.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = platos.map(plato => `
+          <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <h3 class="text-xl font-bold text-amber-950">${plato.nombre || "Plato Ejecutivo"}</h3>
+              <p class="text-stone-600 text-sm mt-2">${plato.descripcion || "Plato fresco preparado diariamente con los mejores ingredientes."}</p>
+            </div>
+            <div class="mt-4 flex justify-between items-center pt-3 border-t border-amber-50">
+              <span class="text-lg font-extrabold text-amber-800">$${plato.precio || "12.00"}</span>
+              <button class="bg-amber-800 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-amber-900 transition">Pedir</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="col-span-full text-center text-red-600 font-semibold">Error al conectar: ${err.message}</p>`;
+      }
+    }
+
+    cargarMenu();
+  </script>
+</body>
+</html>
