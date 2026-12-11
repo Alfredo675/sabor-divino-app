@@ -6,44 +6,28 @@
   <title>Admin - Sabor Divino</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    .oculto { display: none !important; }
-  </style>
 </head>
 <body class="bg-stone-100 min-h-screen text-stone-800 font-sans p-4 md:p-8">
 
-  <!-- PANTALLA DE ACCESO (PIN) -->
-  <div id="login-section" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-md border border-stone-200 mt-12 text-center">
-    <div class="w-16 h-16 bg-amber-800 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold shadow-sm">SD</div>
-    <h1 class="text-2xl font-extrabold text-stone-900">Panel de Control</h1>
-    <p class="text-stone-500 text-sm mt-1">Sabor Divino - Clave de Acceso</p>
-    
-    <div class="mt-6">
-      <input type="password" id="admin-pin" placeholder="Ingresa clave" class="w-full border border-stone-300 rounded-xl px-4 py-3 text-center text-xl tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-800" />
-      <button type="button" onclick="verificarAcceso()" class="w-full bg-amber-800 text-white font-bold py-3.5 rounded-xl mt-4 hover:bg-amber-900 transition text-base shadow">Entrar al Administrador</button>
-      <p id="error-pin" class="text-red-600 text-sm mt-3 font-semibold oculto">Clave incorrecta. Intenta con 1234</p>
-    </div>
-  </div>
-
-  <!-- PANEL PRINCIPAL -->
-  <div id="admin-section" class="max-w-4xl mx-auto oculto">
-    <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-stone-200">
+  <div class="max-w-4xl mx-auto">
+    <!-- ENCABEZADO -->
+    <header class="flex justify-between items-center mb-8 pb-4 border-b border-stone-200">
       <div>
-        <h1 class="text-2xl font-extrabold text-stone-900">Administrador de Menú</h1>
-        <p class="text-stone-500 text-sm">Gestiona los platos que ven los clientes</p>
+        <h1 class="text-2xl font-extrabold text-stone-900">Panel de Control: Sabor Divino</h1>
+        <p class="text-stone-500 text-sm">Agrega y elimina los platos de tu menú</p>
       </div>
-      <a href="index.html" target="_blank" class="bg-amber-100 text-amber-900 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-amber-200 transition">Ver Menú Público ↗</a>
+      <a href="index.html" target="_blank" class="bg-amber-100 text-amber-900 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-amber-200 transition">Ver Menú de Clientes ↗</a>
     </header>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- FORMULARIO AGREGAR PLATO -->
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 h-fit">
-        <h2 class="text-lg font-bold text-stone-900 mb-4">Agregar Plato</h2>
+        <h2 class="text-lg font-bold text-stone-900 mb-4">Agregar Nuevo Plato</h2>
         
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-stone-600 uppercase mb-1">Nombre</label>
-            <input type="text" id="nombre-plato" placeholder="Ej: Pollo Guisado" class="w-full border border-stone-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-800" />
+            <label class="block text-xs font-bold text-stone-600 uppercase mb-1">Nombre del Plato</label>
+            <input type="text" id="nombre-plato" placeholder="Ej: Pechuga a la Plancha" class="w-full border border-stone-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-800" />
           </div>
 
           <div>
@@ -53,14 +37,14 @@
 
           <div>
             <label class="block text-xs font-bold text-stone-600 uppercase mb-1">Precio ($)</label>
-            <input type="number" id="precio-plato" placeholder="10.00" step="0.50" class="w-full border border-stone-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-800" />
+            <input type="number" id="precio-plato" placeholder="12.00" step="0.50" class="w-full border border-stone-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-800" />
           </div>
 
-          <button type="button" onclick="guardarPlato()" id="btn-guardar" class="w-full bg-amber-800 text-white font-bold py-3 rounded-xl hover:bg-amber-900 transition shadow">Publicar en el Menú</button>
+          <button type="button" onclick="guardarPlato()" id="btn-guardar" class="w-full bg-amber-800 text-white font-bold py-3.5 rounded-xl hover:bg-amber-900 transition shadow">Publicar en el Menú</button>
         </div>
       </div>
 
-      <!-- LISTA DE PLATOS -->
+      <!-- LISTA DE PLATOS EXISTENTES -->
       <div class="md:col-span-2 space-y-4">
         <h2 class="text-lg font-bold text-stone-900">Platos Activos Hoy</h2>
         <div id="lista-platos" class="space-y-3">
@@ -75,18 +59,9 @@
     const SUPABASE_KEY = "sb_publisible_IyuigWUHUF6CXs_UkjY2_Q_TxYZMNlV";
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const CLAVE_SECRETA = "1234";
-
-    function verificarAcceso() {
-      const pin = document.getElementById("admin-pin").value.trim();
-      if (pin === CLAVE_SECRETA) {
-        document.getElementById("login-section").style.display = "none";
-        document.getElementById("admin-section").classList.remove("oculto");
-        cargarPlatosAdmin();
-      } else {
-        document.getElementById("error-pin").classList.remove("oculto");
-      }
-    }
+    window.onload = function() {
+      cargarPlatosAdmin();
+    };
 
     async function cargarPlatosAdmin() {
       const lista = document.getElementById("lista-platos");
@@ -94,7 +69,7 @@
         const { data: platos, error } = await supabase.from("platos").select("*").order("id", { ascending: false });
 
         if (error || !platos || platos.length === 0) {
-          lista.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-stone-200 text-center text-stone-500 text-sm">No hay platos publicados todavía. Agrega el primero a la izquierda.</div>`;
+          lista.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-stone-200 text-center text-stone-500 text-sm">No hay platos publicados todavía. ¡Agrega el primero a la izquierda!</div>`;
           return;
         }
 
@@ -119,7 +94,7 @@
       const precio = parseFloat(document.getElementById("precio-plato").value);
 
       if (!nombre || isNaN(precio)) {
-        alert("Escribe el nombre y el precio.");
+        alert("Por favor escribe el nombre y el precio del plato.");
         return;
       }
 
@@ -130,7 +105,7 @@
       const { error } = await supabase.from("platos").insert([{ nombre, descripcion, precio }]);
 
       if (error) {
-        alert("Error al guardar: " + error.message);
+        alert("Aviso: " + error.message);
       } else {
         document.getElementById("nombre-plato").value = "";
         document.getElementById("desc-plato").value = "";
@@ -143,7 +118,7 @@
     }
 
     async function eliminarPlato(id) {
-      if (confirm("¿Quitar este plato?")) {
+      if (confirm("¿Estás seguro de quitar este plato del menú?")) {
         await supabase.from("platos").delete().eq("id", id);
         cargarPlatosAdmin();
       }
