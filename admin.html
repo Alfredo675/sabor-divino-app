@@ -48,7 +48,7 @@
           <input type="text" id="wh-codigo" placeholder="Código (Ej: W1)" class="border border-stone-300 rounded-xl p-2.5 text-xs font-bold uppercase focus:ring-2 focus:ring-amber-800" />
           <input type="text" id="wh-nombre" placeholder="Nombre Warehouse (Ej: Amazon DLA4)" class="border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-800" />
           <input type="text" id="wh-direccion" placeholder="Dirección completa" class="border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-800" />
-          <button onclick="guardarWarehouse()" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Warehouse</button>
+          <button onclick="guardarWarehouse()" id="btn-wh" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Warehouse</button>
         </div>
         <div id="lista-warehouses" class="mt-4 flex flex-wrap gap-2 text-xs text-stone-500">Cargando warehouses...</div>
       </div>
@@ -60,7 +60,7 @@
           <input type="text" id="contorno-codigo" placeholder="Código (Ej: Ar, Tj, E2)" class="border border-stone-300 rounded-xl p-2.5 text-xs font-bold uppercase focus:ring-2 focus:ring-amber-800" />
           <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz con Choclo)" class="border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-800" />
           <input type="text" id="contorno-desc" placeholder="Descripción corta" class="border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-800" />
-          <button onclick="guardarContorno()" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Contorno</button>
+          <button onclick="guardarContorno()" id="btn-contorno" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Contorno</button>
         </div>
         <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-stone-500">Cargando contornos...</div>
       </div>
@@ -76,7 +76,7 @@
             <option value="3">Hasta 3 Contornos</option>
             <option value="1">Solo 1 Contorno</option>
           </select>
-          <button onclick="guardarPlatoCompleto()" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Plato</button>
+          <button onclick="guardarPlatoCompleto()" id="btn-plato" class="bg-amber-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-amber-900 transition">Guardar Plato</button>
         </div>
         <p class="text-[11px] text-stone-400 mt-2">* Precio fijo por plato: $14.99 + Tax (Delivery y bebida incluidos).</p>
         <div id="lista-platos-tabla" class="mt-4 space-y-2 text-xs">Cargando lista de platos...</div>
@@ -90,9 +90,7 @@
         <h2 class="text-base font-extrabold text-stone-900 mb-1">📅 Asignar Platos a la Semana</h2>
         <p class="text-xs text-stone-500 mb-4">Elige un día y asigna entre 2 y 12 platos para que los clientes puedan pedir.</p>
         
-        <div class="flex flex-wrap gap-2 mb-6" id="dias-botones">
-          <!-- Botones de días Lunes a Domingo se llenan con JS -->
-        </div>
+        <div class="flex flex-wrap gap-2 mb-6" id="dias-botones"></div>
 
         <div class="border-t border-stone-200 pt-4">
           <h3 id="dia-seleccionado-titulo" class="font-bold text-sm text-stone-800 mb-3">Platos asignados para el Lunes:</h3>
@@ -142,7 +140,7 @@
 
   <script>
     const SUPABASE_URL = "https://zzyagwxoersmguzmjsjf.supabase.co";
-    const SUPABASE_KEY = "sb_publisible_IyuigWUHUF6CXs_UkjY2_Q_TxYZMNlV";
+    const SUPABASE_KEY = "sb_publishable_IyuigWUHUF6CXs_UkjY2_Q_TxYZMNlV";
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let diaActual = "Lunes";
@@ -174,20 +172,31 @@
       const direccion = document.getElementById("wh-direccion").value.trim();
       if (!codigo || !nombre || !direccion) return alert("Completa todos los campos de Warehouse");
       
-      const { error } = await supabase.from("warehouses").insert([{ codigo, nombre, direccion }]);
-      if (error) alert("Error: " + error.message);
-      else {
-        document.getElementById("wh-codigo").value = "";
-        document.getElementById("wh-nombre").value = "";
-        document.getElementById("wh-direccion").value = "";
-        cargarWarehouses();
+      const btn = document.getElementById("btn-wh");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      try {
+        const { error } = await supabase.from("warehouses").insert([{ codigo, nombre, direccion }]);
+        if (error) alert("Error: " + error.message);
+        else {
+          document.getElementById("wh-codigo").value = "";
+          document.getElementById("wh-nombre").value = "";
+          document.getElementById("wh-direccion").value = "";
+          cargarWarehouses();
+        }
+      } catch (err) {
+        alert("Error de red: " + err.message);
+      } finally {
+        btn.innerText = "Guardar Warehouse";
+        btn.disabled = false;
       }
     }
 
     async function cargarWarehouses() {
-      const { data } = await supabase.from("warehouses").select("*").order("codigo");
+      const { data, error } = await supabase.from("warehouses").select("*").order("codigo");
       const cont = document.getElementById("lista-warehouses");
-      if (!data || data.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
+      if (error || !data || data.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
       cont.innerHTML = data.map(w => `<span class="bg-stone-100 border border-stone-300 px-2.5 py-1 rounded-lg"><strong>${w.codigo}</strong>: ${w.nombre}</span>`).join("");
     }
 
@@ -198,20 +207,31 @@
       const descripcion = document.getElementById("contorno-desc").value.trim();
       if (!codigo || !nombre) return alert("Completa código y nombre de contorno");
 
-      const { error } = await supabase.from("contornos").insert([{ codigo, nombre, descripcion }]);
-      if (error) alert("Error: " + error.message);
-      else {
-        document.getElementById("contorno-codigo").value = "";
-        document.getElementById("contorno-nombre").value = "";
-        document.getElementById("contorno-desc").value = "";
-        cargarContornos();
+      const btn = document.getElementById("btn-contorno");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      try {
+        const { error } = await supabase.from("contornos").insert([{ codigo, nombre, descripcion }]);
+        if (error) alert("Error: " + error.message);
+        else {
+          document.getElementById("contorno-codigo").value = "";
+          document.getElementById("contorno-nombre").value = "";
+          document.getElementById("contorno-desc").value = "";
+          cargarContornos();
+        }
+      } catch (err) {
+        alert("Error de red: " + err.message);
+      } finally {
+        btn.innerText = "Guardar Contorno";
+        btn.disabled = false;
       }
     }
 
     async function cargarContornos() {
-      const { data } = await supabase.from("contornos").select("*").order("codigo");
+      const { data, error } = await supabase.from("contornos").select("*").order("codigo");
       const cont = document.getElementById("lista-contornos");
-      if (!data || data.length === 0) return cont.innerHTML = "No hay contornos registrados.";
+      if (error || !data || data.length === 0) return cont.innerHTML = "No hay contornos registrados.";
       cont.innerHTML = data.map(c => `<span class="bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-1 rounded-lg"><strong>${c.codigo}</strong>: ${c.nombre}</span>`).join("");
     }
 
@@ -223,21 +243,32 @@
       const max_contornos = parseInt(document.getElementById("plato-max-contornos").value);
       if (!codigo || !nombre) return alert("Completa código y nombre del plato");
 
-      const { error } = await supabase.from("platos").insert([{ codigo, nombre, descripcion, max_contornos, precio: 14.99 }]);
-      if (error) alert("Error: " + error.message);
-      else {
-        document.getElementById("plato-codigo").value = "";
-        document.getElementById("plato-nombre").value = "";
-        document.getElementById("plato-desc").value = "";
-        cargarPlatos();
+      const btn = document.getElementById("btn-plato");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      try {
+        const { error } = await supabase.from("platos").insert([{ codigo, nombre, descripcion, max_contornos, precio: 14.99 }]);
+        if (error) alert("Error: " + error.message);
+        else {
+          document.getElementById("plato-codigo").value = "";
+          document.getElementById("plato-nombre").value = "";
+          document.getElementById("plato-desc").value = "";
+          cargarPlatos();
+        }
+      } catch (err) {
+        alert("Error de red: " + err.message);
+      } finally {
+        btn.innerText = "Guardar Plato";
+        btn.disabled = false;
       }
     }
 
     async function cargarPlatos() {
-      const { data } = await supabase.from("platos").select("*").order("nombre");
+      const { data, error } = await supabase.from("platos").select("*").order("nombre");
       const cont = document.getElementById("lista-platos-tabla");
       const sel = document.getElementById("select-agregar-plato");
-      if (!data || data.length === 0) {
+      if (error || !data || data.length === 0) {
         cont.innerHTML = "No hay platos creados todavía.";
         sel.innerHTML = "<option>Sin platos disponibles</option>";
         return;
