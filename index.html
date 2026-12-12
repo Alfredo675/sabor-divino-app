@@ -55,13 +55,18 @@
       </button>
     </div>
 
-    <!-- SELECTOR DE DÍA DE ENTREGA -->
+    <!-- SELECTOR DE DÍA DE ENTREGA CON FECHAS REALES -->
     <div class="bg-white p-4 rounded-2xl border-2 border-purple-200 shadow-sm mb-6">
-      <label class="block text-xs font-extrabold uppercase text-purple-950 mb-2">
-        📅 Selecciona el día para recibir tu almuerzo:
-      </label>
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 mb-2">
+        <label class="block text-xs font-extrabold uppercase text-purple-950">
+          📅 Selecciona la fecha para recibir tu almuerzo:
+        </label>
+        <span class="text-[11px] bg-purple-100 text-purple-900 font-bold px-2 py-0.5 rounded-full">
+          Corte: hasta 16h antes
+        </span>
+      </div>
       <div class="flex flex-wrap gap-2" id="botones-dias-menu"></div>
-      <p id="aviso-corte" class="text-[11px] text-purple-700 font-medium mt-2.5"></p>
+      <div id="aviso-corte-box" class="mt-3 p-2.5 rounded-xl text-xs font-semibold"></div>
     </div>
 
     <!-- ENCABEZADO DE MENÚ -->
@@ -130,7 +135,7 @@
 
       <!-- FORMULARIO LOGIN (SOLO TELÉFONO) -->
       <div id="form-login-campos" class="hidden space-y-3">
-        <p class="text-xs text-purple-700 font-medium">Ingresa el número de teléfono con el que estás registrado para cargar tu cuenta:</p>
+        <p class="text-xs text-purple-700 font-medium">Ingresa tu número de teléfono registrado:</p>
         <div>
           <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono:</label>
           <input type="tel" id="login-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-black focus:ring-2 focus:ring-yellow-400" />
@@ -172,6 +177,7 @@
         <div class="bg-purple-100/70 p-3 rounded-xl border border-purple-200">
           <p class="text-[11px] text-purple-900 font-bold">Cliente: <span id="pedido-resumen-nombre" class="font-extrabold text-purple-950">No registrado</span></p>
           <p class="text-[11px] text-purple-800 font-medium">Warehouse: <span id="pedido-resumen-wh" class="font-bold text-purple-950">-</span></p>
+          <p class="text-[11px] text-purple-900 font-bold mt-1">Fecha Entrega: <span id="pedido-resumen-fecha" class="font-extrabold text-yellow-700">-</span></p>
         </div>
 
         <div>
@@ -199,8 +205,11 @@
       "Prefer": "return=representation"
     };
 
-    const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
-    let diaSeleccionado = "Lunes";
+    const NOMBRES_DIAS = ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"];
+    const NOMBRES_MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    let listaDiasDisponibles = [];
+    let diaSeleccionadoObj = null;
     let listaPlatosActivos = [];
     let listaContornosGlobal = [];
     let listaWarehousesGlobal = [];
@@ -213,9 +222,139 @@
       await cargarAlertasCliente();
       await cargarWarehousesCliente();
       await cargarContornosCliente();
-      generarBotonesDias();
-      seleccionarDia(DIAS[0]);
+      calcularProximosDias();
     };
+
+    // CALCULAR LOS PRÓXIMOS 7 DÍAS CON REGLA DE CORTE DE 16 HORAS ANTES (ENTREGA 11:00 AM)
+    function calcularProximosDias() {
+      const ahora = new Date();
+      listaDiasDisponibles = [];
+
+      for (let i = 0; i < 7; i++) {
+        const fechaTarget = new Date(ahora.getTime());
+        fechaTarget.setDate(ahora.getDate() + i);
+
+        // La hora fija de entrega interna es 11:00 AM
+        const horaEntrega = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 11, 0, 0);
+        // Límite de corte: 16 horas antes (7:00 PM del día anterior)
+        const horaLimiteCorte = new Date(horaEntrega.getTime() - (16 * 60 * 60 * 1000));
+
+        let fechaEfectiva = fechaTarget;
+        let esParaSemanaSiguiente = false;
+
+        // Si ya pasaron las 16h antes, se agenda para la siguiente semana
+        if (ahora.getTime() > horaLimiteCorte.getTime()) {
+          fechaEfectiva = new Date(fechaTarget.getTime() + (7 * 24 * 60 * 60 * 1000));
+          esParaSemanaSiguiente = true;
+        }
+
+        const diaSemanaNombre = NOMBRES_DIAS[fechaEfectiva.getDay()];
+        const diaNum = fechaEfectiva.getDate();
+        const mesNombre = NOMBRES_MESES[fechaEfectiva.getMonth()];
+        const isoFecha = fechaEfectiva.toISOString().split("T")[0];
+
+        listaDiasDisponibles.push({
+          diaSemana: diaSemanaNombre,
+          diaNum: diaNum,
+          mesNombre: mesNombre,
+          fechaISO: isoFecha,
+          textoEtiqueta: `${diaSemanaNombre} ${diaNum} ${mesNombre}`,
+          semanaSiguiente: esParaSemanaSiguiente
+        });
+      }
+
+      // Ordenar por fecha cronológica para que el cliente vea los días en orden natural
+      listaDiasDisponibles.sort((a, b) => new Date(a.fechaISO) - new Date(b.fechaISO));
+
+      renderizarBotonesDias();
+      seleccionarDia(listaDiasDisponibles[0]);
+    }
+
+    function renderizarBotonesDias() {
+      const cont = document.getElementById("botones-dias-menu");
+      cont.innerHTML = listaDiasDisponibles.map((item, idx) => {
+        const esSeleccionado = diaSeleccionadoObj && diaSeleccionadoObj.fechaISO === item.fechaISO;
+        return `
+          <button onclick="seleccionarDiaPorIndice(${idx})" class="px-3.5 py-2 text-xs font-bold rounded-xl border-2 transition flex flex-col items-center ${esSeleccionado ? 'bg-purple-900 text-yellow-300 border-yellow-400 shadow-md scale-105' : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-100'}">
+            <span class="font-extrabold uppercase text-[11px]">${item.diaSemana}</span>
+            <span class="text-xs font-black ${esSeleccionado ? 'text-yellow-400' : 'text-purple-700'}">${item.diaNum} ${item.mesNombre}</span>
+            ${item.semanaSiguiente ? '<span class="text-[9px] text-amber-600 font-black">Próx. sem</span>' : ''}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function seleccionarDiaPorIndice(idx) {
+      seleccionarDia(listaDiasDisponibles[idx]);
+    }
+
+    async function seleccionarDia(itemDia) {
+      diaSeleccionadoObj = itemDia;
+      renderizarBotonesDias();
+
+      document.getElementById("titulo-dia-menu").innerText = `Menú para el ${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}`;
+      
+      const avisoBox = document.getElementById("aviso-corte-box");
+      if (itemDia.semanaSiguiente) {
+        avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-2";
+        avisoBox.innerHTML = `⚠️ <span>Los pedidos para hoy ya cerraron por límite de horario (16h antes). Tu almuerzo se entregará el <strong>${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}</strong>.</span>`;
+      } else {
+        avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 flex items-center gap-2";
+        avisoBox.innerHTML = `⏰ <span>Recuerda que puedes ordenar o cambiar tu plato hasta 16 horas antes de la entrega para el <strong>${itemDia.diaSemana} ${itemDia.diaNum} ${itemDia.mesNombre}</strong>.</span>`;
+      }
+
+      const container = document.getElementById("menu-container");
+      container.innerHTML = `<div class="col-span-full py-8 text-center text-purple-600 font-bold">Cargando platos para el ${itemDia.diaSemana}...</div>`;
+
+      try {
+        const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${itemDia.diaSemana}`, { headers: HEADERS });
+        const items = await res.json();
+        
+        if (!items || items.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-purple-200 shadow-sm">
+              <p class="text-base font-extrabold text-purple-950">No hay platos programados para el ${itemDia.diaSemana} todavía.</p>
+              <p class="text-xs text-purple-600 mt-1">El equipo de cocina los publicará en breve.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listaPlatosActivos = items.map(x => x.platos).filter(Boolean);
+
+        container.innerHTML = listaPlatosActivos.map(p => {
+          const precioNum = parseFloat(p.precio) || 14.99;
+          const esEsp = precioNum !== 14.99;
+          return `
+            <div class="bg-white rounded-2xl border-2 ${esEsp ? 'border-yellow-400 bg-yellow-50/10' : 'border-purple-200'} p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+              <div>
+                <div class="flex gap-3 items-start">
+                  ${p.foto_url ? `<img src="${p.foto_url}" class="w-20 h-20 object-cover rounded-xl border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-20 h-20 bg-purple-100 text-purple-800 rounded-xl flex items-center justify-center font-bold text-xs">Sin foto</div>`}
+                  <div class="flex-1">
+                    <span class="bg-purple-900 text-yellow-300 font-mono text-[10px] font-extrabold px-2 py-0.5 rounded">${p.codigo}</span>
+                    <h3 class="text-base font-black text-purple-950 mt-1 leading-tight">${p.nombre}</h3>
+                    <p class="text-xs text-slate-600 mt-1 leading-snug">${p.descripcion || "Preparado fresco con ingredientes seleccionados."}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-purple-100 flex justify-between items-center">
+                <div>
+                  <span class="text-base font-black ${esEsp ? 'text-amber-800' : 'text-purple-900'}">$${precioNum.toFixed(2)}</span>
+                  <span class="text-[10px] text-slate-500 font-semibold block">+ Tax (Bebida inc.)</span>
+                </div>
+                <button onclick="abrirModalPedido(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-4 py-2 rounded-xl text-xs shadow transition border border-yellow-500">
+                  Pedir Almuerzo 🍽️
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      } catch (e) {
+        container.innerHTML = `<div class="col-span-full py-8 text-center text-red-500 font-bold">Error al cargar el menú: ${e.message}</div>`;
+      }
+    }
 
     function recuperarSesionCliente() {
       const guardado = localStorage.getItem("sabor_divino_cliente");
@@ -314,8 +453,7 @@
             return alert("Por favor completa Nombre, Apellido y Teléfono.");
           }
 
-          // Verificar si ya existe el teléfono
-          const resCheck = await fetch(API_URL + "/clientes?select=*&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+          const resCheck = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
           const existe = await resCheck.json();
           if (existe && existe.length > 0) {
             btn.disabled = false;
@@ -323,7 +461,7 @@
           }
 
           const nuevoCliente = { nombre, apellido, telefono, email, direccion, congelado: false };
-          const res = await fetch(API_URL + "/clientes", {
+          const res = await fetch(`${API_URL}/clientes`, {
             method: "POST",
             headers: HEADERS,
             body: JSON.stringify([nuevoCliente])
@@ -340,14 +478,13 @@
             alert("Error al registrar cliente.");
           }
         } else {
-          // Login por teléfono
           const telefono = document.getElementById("login-telefono").value.trim();
           if (!telefono) {
             btn.disabled = false;
             return alert("Ingresa tu número de teléfono.");
           }
 
-          const res = await fetch(API_URL + "/clientes?select=*&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+          const res = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
           const clientes = await res.json();
 
           if (!clientes || clientes.length === 0) {
@@ -371,7 +508,7 @@
     async function cargarAlertasCliente() {
       const cont = document.getElementById("contenedor-alertas");
       try {
-        const res = await fetch(API_URL + "/alertas?select=*&activa=eq.true&order=creado_en.desc", { headers: HEADERS });
+        const res = await fetch(`${API_URL}/alertas?select=*&activa=eq.true&order=creado_en.desc`, { headers: HEADERS });
         const alertas = await res.json();
         if (!alertas || alertas.length === 0) return cont.innerHTML = "";
 
@@ -397,7 +534,7 @@
 
     async function cargarWarehousesCliente() {
       try {
-        const res = await fetch(API_URL + "/warehouses?select=*&order=codigo", { headers: HEADERS });
+        const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
         listaWarehousesGlobal = await res.json() || [];
         const sel = document.getElementById("reg-warehouse");
         sel.innerHTML = listaWarehousesGlobal.map(w => `<option value="${w.codigo}">${w.codigo} - ${w.nombre}</option>`).join("");
@@ -406,77 +543,9 @@
 
     async function cargarContornosCliente() {
       try {
-        const res = await fetch(API_URL + "/contornos?select=*&order=codigo", { headers: HEADERS });
+        const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
         listaContornosGlobal = await res.json() || [];
       } catch (e) {}
-    }
-
-    function generarBotonesDias() {
-      const cont = document.getElementById("botones-dias-menu");
-      cont.innerHTML = DIAS.map(d => `
-        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-xl border-2 transition ${d === diaSeleccionado ? 'bg-purple-900 text-yellow-300 border-yellow-400 shadow' : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'}">
-          ${d}
-        </button>
-      `).join("");
-    }
-
-    async function seleccionarDia(d) {
-      diaSeleccionado = d;
-      generarBotonesDias();
-      document.getElementById("titulo-dia-menu").innerText = "Menú disponible para el " + d;
-      document.getElementById("aviso-corte").innerText = "⏰ Recuerda que puedes ordenar o modificar tu plato hasta 16 horas antes de la entrega del " + d + ".";
-
-      const container = document.getElementById("menu-container");
-      container.innerHTML = `<div class="col-span-full py-8 text-center text-purple-600 font-bold">Cargando platos para el ${d}...</div>`;
-
-      try {
-        const res = await fetch(API_URL + "/menu_dias?select=id,platos(*)&dia_semana=eq." + d, { headers: HEADERS });
-        const items = await res.json();
-        
-        if (!items || items.length === 0) {
-          container.innerHTML = `
-            <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-purple-200 shadow-sm">
-              <p class="text-base font-extrabold text-purple-950">No hay platos programados para el ${d} todavía.</p>
-              <p class="text-xs text-purple-600 mt-1">El equipo de cocina los publicará en breve.</p>
-            </div>
-          `;
-          return;
-        }
-
-        listaPlatosActivos = items.map(x => x.platos).filter(Boolean);
-
-        container.innerHTML = listaPlatosActivos.map(p => {
-          const precioNum = parseFloat(p.precio) || 14.99;
-          const esEsp = precioNum !== 14.99;
-          return `
-            <div class="bg-white rounded-2xl border-2 ${esEsp ? 'border-yellow-400 bg-yellow-50/10' : 'border-purple-200'} p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
-              <div>
-                <div class="flex gap-3 items-start">
-                  ${p.foto_url ? `<img src="${p.foto_url}" class="w-20 h-20 object-cover rounded-xl border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-20 h-20 bg-purple-100 text-purple-800 rounded-xl flex items-center justify-center font-bold text-xs">Sin foto</div>`}
-                  <div class="flex-1">
-                    <span class="bg-purple-900 text-yellow-300 font-mono text-[10px] font-extrabold px-2 py-0.5 rounded">${p.codigo}</span>
-                    <h3 class="text-base font-black text-purple-950 mt-1 leading-tight">${p.nombre}</h3>
-                    <p class="text-xs text-slate-600 mt-1 leading-snug">${p.descripcion || "Preparado fresco con ingredientes seleccionados."}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-4 pt-3 border-t border-purple-100 flex justify-between items-center">
-                <div>
-                  <span class="text-base font-black ${esEsp ? 'text-amber-800' : 'text-purple-900'}">$${precioNum.toFixed(2)}</span>
-                  <span class="text-[10px] text-slate-500 font-semibold block">+ Tax (Bebida inc.)</span>
-                </div>
-                <button onclick="abrirModalPedido(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-4 py-2 rounded-xl text-xs shadow transition border border-yellow-500">
-                  Pedir Almuerzo 🍽️
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-      } catch (e) {
-        container.innerHTML = `<div class="col-span-full py-8 text-center text-red-500 font-bold">Error al cargar el menú: ${e.message}</div>`;
-      }
     }
 
     function abrirModalPedido(platoId) {
@@ -489,12 +558,13 @@
       if (!plato) return;
       platoActualModal = plato;
 
-      document.getElementById("modal-plato-nombre").innerText = plato.nombre + " (" + plato.codigo + ")";
+      document.getElementById("modal-plato-nombre").innerText = `${plato.nombre} (${plato.codigo})`;
       const precioNum = parseFloat(plato.precio) || 14.99;
-      document.getElementById("modal-plato-precio").innerText = "$" + precioNum.toFixed(2) + " + Tax (Delivery y bebida incluidos)";
+      document.getElementById("modal-plato-precio").innerText = `$${precioNum.toFixed(2)} + Tax (Delivery y bebida incluidos)`;
 
       document.getElementById("pedido-resumen-nombre").innerText = `${clienteActual.nombre} ${clienteActual.apellido || ''} (${clienteActual.telefono})`;
       document.getElementById("pedido-resumen-wh").innerText = clienteActual.direccion || "Amazon Warehouse";
+      document.getElementById("pedido-resumen-fecha").innerText = `${diaSeleccionadoObj.diaSemana} ${diaSeleccionadoObj.diaNum} ${diaSeleccionadoObj.mesNombre}`;
 
       const contConfig = plato.contornos_disponibles;
       const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
@@ -560,9 +630,9 @@
 
       const cantidad = parseInt(document.getElementById("pedido-cantidad").value) || 1;
 
-      // Verificar si el cliente está vetado en tiempo real
+      // Verificar si el cliente está congelado/vetado
       try {
-        const resCli = await fetch(API_URL + "/clientes?select=congelado&id=eq." + clienteActual.id, { headers: HEADERS });
+        const resCli = await fetch(`${API_URL}/clientes?select=congelado&id=eq.${clienteActual.id}`, { headers: HEADERS });
         const clientes = await resCli.json();
         if (clientes && clientes.length > 0 && clientes[0].congelado) {
           return alert("Tu cuenta se encuentra temporalmente congelada para nuevos pedidos. Por favor comunícate con administración.");
@@ -578,7 +648,7 @@
         const radG1 = document.querySelector('input[name="radio_g1"]:checked');
         const radG2 = document.querySelector('input[name="radio_g2"]:checked');
         if (!radG1 || !radG2) return alert("Debes seleccionar una opción del Grupo 1 y una del Grupo 2.");
-        contornosTexto = radG1.value + " + " + radG2.value;
+        contornosTexto = `${radG1.value} + ${radG2.value}`;
       } else {
         const seleccionados = Array.from(document.querySelectorAll('input[name="input_contornos"]:checked')).map(cb => cb.value);
         if (seleccionados.length === 0) return alert("Por favor selecciona al menos un contorno.");
@@ -590,7 +660,6 @@
       btn.disabled = true;
 
       try {
-        const hoyStr = new Date().toISOString().split("T")[0];
         const randomNum = String(Math.floor(Math.random() * 900) + 100);
         const warehouseCod = clienteActual.direccion || "W1";
         const codigoEtiqueta = `${warehouseCod}/${platoActualModal.codigo}/${clienteActual.nombre}/${contornosTexto.slice(0, 15)}/${randomNum}`;
@@ -602,20 +671,20 @@
           plato_nombre: platoActualModal.nombre,
           contornos_nombres: contornosTexto,
           cantidad: cantidad,
-          dia_semana: diaSeleccionado,
-          dia_entrega: hoyStr,
+          dia_semana: diaSeleccionadoObj.diaSemana,
+          dia_entrega: diaSeleccionadoObj.fechaISO,
           codigo_etiqueta: codigoEtiqueta,
           entregado: false
         };
 
-        const res = await fetch(API_URL + "/pedidos", {
+        const res = await fetch(`${API_URL}/pedidos`, {
           method: "POST",
           headers: HEADERS,
           body: JSON.stringify([payload])
         });
 
         if (res.ok) {
-          alert("¡Tu pedido ha sido confirmado con éxito! Gracias por ordenar con Sabor Divino.");
+          alert(`¡Tu pedido ha sido confirmado con éxito para el ${diaSeleccionadoObj.diaSemana} ${diaSeleccionadoObj.diaNum} ${diaSeleccionadoObj.mesNombre}! Gracias por ordenar con Sabor Divino.`);
           cerrarModalPedido();
         } else {
           alert("Hubo un error al registrar el pedido. Intenta nuevamente.");
