@@ -289,35 +289,38 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: LISTA DE CONTACTOS DE CLIENTES -->
+    <!-- SECCIÓN 6: LISTA DE CONTACTOS DE CLIENTES (COLORES MORADO, LILA Y AMARILLO) -->
     <section id="tab-clientes" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-purple-100">
+      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
           <div>
-            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">👥 Lista de Contactos de Clientes</h2>
-            <p class="text-xs text-purple-600">Organizados alfabéticamente por Nombre. Opciones para guardar contacto en tu teléfono y vetar (congelar) cuentas.</p>
+            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
+              Lista de Contactos de Clientes
+            </h2>
+            <p class="text-xs text-purple-700 font-medium">Directorio organizado alfabéticamente por Nombre. Opciones para guardar en tu agenda y vetar/congelar cuentas.</p>
           </div>
           <div class="w-full sm:w-72">
-            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-700">
-            <thead class="bg-purple-100 text-purple-950 font-extrabold uppercase text-[10px]">
+        <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+          <table class="w-full text-left text-xs text-slate-800">
+            <thead class="bg-purple-900 text-yellow-300 font-black uppercase text-[11px] tracking-wide border-b-2 border-yellow-400">
               <tr>
-                <th class="p-3 rounded-l-xl">Nombre</th>
-                <th class="p-3">Apellido</th>
-                <th class="p-3">Teléfono</th>
-                <th class="p-3">Dirección</th>
-                <th class="p-3">Email</th>
-                <th class="p-3">Estado</th>
-                <th class="p-3 text-center rounded-r-xl">Acciones</th>
+                <th class="p-3.5">Nombre</th>
+                <th class="p-3.5">Apellido</th>
+                <th class="p-3.5">Teléfono</th>
+                <th class="p-3.5">Dirección / Warehouse</th>
+                <th class="p-3.5">Email</th>
+                <th class="p-3.5 text-center">Estado</th>
+                <th class="p-3.5 text-center">Acciones</th>
               </tr>
             </thead>
-            <tbody id="tabla-clientes-body" class="divide-y divide-purple-100">
+            <tbody id="tabla-clientes-body" class="divide-y divide-purple-100 bg-white">
               <tr>
-                <td colspan="7" class="p-4 text-center text-purple-400">Cargando contactos de clientes...</td>
+                <td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">Cargando contactos de clientes...</td>
               </tr>
             </tbody>
           </table>
@@ -719,7 +722,7 @@
       const p = listaPlatosGlobal.find(x => x.id === id);
       if (!p) return;
       const esEspecial = parseFloat(p.precio) !== 14.99;
-      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      const pfx = esEspecial ? "plato-esp-" : "plato-\";
 
       document.getElementById(`${pfx}id-editar`).value = p.id;
       document.getElementById(`${pfx}codigo`).value = p.codigo || "";
@@ -1076,7 +1079,7 @@
         const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
         let datos = await res.json();
         
-        // Si no hay datos en la tabla clientes, los armamos a partir de los pedidos realizados
+        // Si la tabla clientes no responde o está vacía, extraemos de pedidos
         if (!datos || datos.length === 0) {
           const resPed = await fetch(`${API_URL}/pedidos?select=cliente_nombre,cliente_telefono,warehouse_codigo&order=cliente_nombre.asc`, { headers: HEADERS });
           const pedidos = await resPed.json();
@@ -1108,37 +1111,38 @@
         listaClientesData = datos || [];
         renderizarTablaClientes(listaClientesData);
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">Error al cargar contactos de clientes</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500 font-bold">Error al cargar contactos de clientes</td></tr>`;
       }
     }
 
     function renderizarTablaClientes(datos) {
       const tbody = document.getElementById("tabla-clientes-body");
       if (!datos || datos.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-purple-400">No hay clientes registrados en el sistema.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">No hay clientes registrados en el sistema.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = datos.map(c => {
+      tbody.innerHTML = datos.map((c, i) => {
         const estaVetado = c.congelado === true;
+        const filaBg = estaVetado ? 'bg-red-50/80' : (i % 2 === 0 ? 'bg-purple-50/30' : 'bg-white');
         return `
-          <tr class="hover:bg-purple-50/50 transition ${estaVetado ? 'bg-red-50/70 opacity-75' : ''}">
-            <td class="p-3 font-bold text-purple-950">${c.nombre || '-'}</td>
-            <td class="p-3 font-medium text-slate-800">${c.apellido || '-'}</td>
-            <td class="p-3 font-semibold text-purple-800 font-mono">${c.telefono || '-'}</td>
-            <td class="p-3 text-slate-600">${c.direccion || '-'}</td>
-            <td class="p-3 text-slate-600">${c.email || '-'}</td>
-            <td class="p-3">
+          <tr class="hover:bg-purple-100/60 transition ${filaBg} border-b border-purple-100">
+            <td class="p-3.5 font-extrabold text-purple-950">${c.nombre || '-'}</td>
+            <td class="p-3.5 font-bold text-slate-700">${c.apellido || '-'}</td>
+            <td class="p-3.5 font-black text-purple-900 font-mono">${c.telefono || '-'}</td>
+            <td class="p-3.5 text-slate-600 font-medium">${c.direccion || '-'}</td>
+            <td class="p-3.5 text-slate-600">${c.email || '-'}</td>
+            <td class="p-3.5 text-center">
               ${estaVetado 
-                ? `<span class="bg-red-100 text-red-800 font-extrabold px-2 py-0.5 rounded-full text-[10px]">⛔ Vetada</span>` 
-                : `<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px]">Activa</span>`}
+                ? `<span class="bg-red-600 text-white font-black px-2.5 py-1 rounded-full text-[10px] shadow-sm">⛔ Vetada</span>` 
+                : `<span class="bg-purple-200 text-purple-950 font-black px-2.5 py-1 rounded-full text-[10px] border border-purple-300">Activa</span>`}
             </td>
-            <td class="p-3 text-center">
-              <div class="flex items-center justify-center gap-1.5">
-                <button onclick="descargarContactoVCard('${c.nombre}', '${c.apellido || ''}', '${c.telefono || ''}', '${c.email || ''}', '${c.direccion || ''}')" title="Guardar contacto en tu teléfono" class="bg-purple-800 hover:bg-purple-900 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm flex items-center gap-1 transition">
+            <td class="p-3.5 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="descargarContactoVCard('${c.nombre}', '${c.apellido || ''}', '${c.telefono || ''}', '${c.email || ''}', '${c.direccion || ''}')" title="Guardar contacto en tu teléfono" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-3 py-1.5 rounded-xl text-xs shadow transition flex items-center gap-1 border border-yellow-500">
                   💾 Guardar
                 </button>
-                <button onclick="toggleVetarCliente(${c.id}, ${estaVetado})" class="${estaVetado ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'} text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm transition">
+                <button onclick="toggleVetarCliente(${c.id}, ${estaVetado})" class="${estaVetado ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-purple-900 hover:bg-purple-950'} text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shadow transition">
                   ${estaVetado ? '✅ Desvetar' : '⛔ Vetar'}
                 </button>
               </div>
