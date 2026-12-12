@@ -20,10 +20,15 @@
           <p class="text-xs text-yellow-300 font-semibold">Tu Menú Ejecutivo Diario</p>
         </div>
       </div>
-      <div class="text-right">
-        <span class="bg-purple-800 border border-purple-600 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-          🚚 Delivery en Warehouses
-        </span>
+      
+      <!-- ESTADO DE SESIÓN CLIENTE -->
+      <div id="usuario-sesion-box" class="flex items-center gap-2">
+        <button onclick="abrirModalRegistro(false)" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-3 py-1.5 rounded-xl text-xs shadow transition border border-yellow-500">
+          👤 Ingresar
+        </button>
+        <button onclick="abrirModalRegistro(true)" class="bg-purple-800 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow transition border border-purple-600">
+          Registrarme
+        </button>
       </div>
     </div>
   </header>
@@ -32,6 +37,23 @@
 
     <!-- ALERTAS PUBLICADAS DESDE ADMIN -->
     <div id="contenedor-alertas" class="mb-6 space-y-3"></div>
+
+    <!-- TARJETA DE BIENVENIDA SI YA INICIÓ SESIÓN -->
+    <div id="banner-cliente-activo" class="hidden bg-gradient-to-r from-purple-900 to-purple-950 text-white p-4 rounded-2xl border-2 border-yellow-400 shadow-sm mb-6 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-yellow-400 text-purple-950 flex items-center justify-center font-black text-sm">
+          ✓
+        </div>
+        <div>
+          <p class="text-xs text-yellow-300 font-bold uppercase tracking-wider">Cliente Activo</p>
+          <h3 id="cliente-saludo-nombre" class="text-base font-black">¡Hola!</h3>
+          <p id="cliente-saludo-wh" class="text-xs text-purple-200"></p>
+        </div>
+      </div>
+      <button onclick="cerrarSesionCliente()" class="text-xs text-purple-300 hover:text-white underline font-bold">
+        Cambiar cuenta
+      </button>
+    </div>
 
     <!-- SELECTOR DE DÍA DE ENTREGA -->
     <div class="bg-white p-4 rounded-2xl border-2 border-purple-200 shadow-sm mb-6">
@@ -62,6 +84,69 @@
 
   </main>
 
+  <!-- MODAL DE REGISTRO E INICIO DE SESIÓN -->
+  <div id="modal-auth" class="hidden fixed inset-0 bg-purple-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-yellow-400">
+      
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-purple-100">
+        <h3 id="modal-auth-titulo" class="text-lg font-black text-purple-950">Registro de Cliente</h3>
+        <button onclick="cerrarModalAuth()" class="text-slate-400 hover:text-purple-950 font-bold text-lg p-1">✕</button>
+      </div>
+
+      <!-- PESTAÑAS LOGIN / REGISTRO -->
+      <div class="flex gap-2 mb-4 bg-purple-50 p-1.5 rounded-xl border border-purple-200">
+        <button onclick="cambiarModoAuth(false)" id="btn-modo-login" class="flex-1 py-1.5 text-xs font-black rounded-lg transition">Ya tengo cuenta</button>
+        <button onclick="cambiarModoAuth(true)" id="btn-modo-reg" class="flex-1 py-1.5 text-xs font-black rounded-lg transition">Crear cuenta</button>
+      </div>
+
+      <!-- FORMULARIO REGISTRO -->
+      <div id="form-registro-campos" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-purple-900 mb-1">Nombre:</label>
+            <input type="text" id="reg-nombre" placeholder="Ej: Carlos" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-purple-900 mb-1">Apellido:</label>
+            <input type="text" id="reg-apellido" placeholder="Ej: Mendoza" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono Móvil (WhatsApp):</label>
+          <input type="tel" id="reg-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Email:</label>
+          <input type="email" id="reg-email" placeholder="carlos@email.com" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Tu Warehouse de entrega:</label>
+          <select id="reg-warehouse" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400"></select>
+        </div>
+      </div>
+
+      <!-- FORMULARIO LOGIN (SOLO TELÉFONO) -->
+      <div id="form-login-campos" class="hidden space-y-3">
+        <p class="text-xs text-purple-700 font-medium">Ingresa el número de teléfono con el que estás registrado para cargar tu cuenta:</p>
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono:</label>
+          <input type="tel" id="login-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-black focus:ring-2 focus:ring-yellow-400" />
+        </div>
+      </div>
+
+      <!-- BOTÓN ACCIÓN -->
+      <div class="mt-5">
+        <button onclick="procesarAuth()" id="btn-auth-accion" class="w-full bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black py-3 rounded-xl text-xs shadow transition border border-yellow-500">
+          Crear mi Cuenta
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- MODAL PARA PEDIR PLATO -->
   <div id="modal-pedido" class="hidden fixed inset-0 bg-purple-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-2 border-yellow-400">
@@ -84,20 +169,9 @@
 
       <!-- FORMULARIO DE CLIENTE -->
       <div class="space-y-3 mb-5">
-        <div>
-          <label class="block text-[11px] font-bold text-purple-900 mb-1">Nombre Completo:</label>
-          <input type="text" id="pedido-nombre" placeholder="Ej: Carlos Mendoza" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono (WhatsApp):</label>
-            <input type="tel" id="pedido-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Tu Warehouse:</label>
-            <select id="pedido-warehouse" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400 focus:border-purple-800"></select>
-          </div>
+        <div class="bg-purple-100/70 p-3 rounded-xl border border-purple-200">
+          <p class="text-[11px] text-purple-900 font-bold">Cliente: <span id="pedido-resumen-nombre" class="font-extrabold text-purple-950">No registrado</span></p>
+          <p class="text-[11px] text-purple-800 font-medium">Warehouse: <span id="pedido-resumen-wh" class="font-bold text-purple-950">-</span></p>
         </div>
 
         <div>
@@ -131,14 +205,168 @@
     let listaContornosGlobal = [];
     let listaWarehousesGlobal = [];
     let platoActualModal = null;
+    let clienteActual = null;
+    let modoEsRegistro = true;
 
     window.onload = async function() {
+      recuperarSesionCliente();
       await cargarAlertasCliente();
       await cargarWarehousesCliente();
       await cargarContornosCliente();
       generarBotonesDias();
       seleccionarDia(DIAS[0]);
     };
+
+    function recuperarSesionCliente() {
+      const guardado = localStorage.getItem("sabor_divino_cliente");
+      if (guardado) {
+        try {
+          clienteActual = JSON.parse(guardado);
+          actualizarInterfazUsuario();
+        } catch (e) {}
+      }
+    }
+
+    function actualizarInterfazUsuario() {
+      const sesionBox = document.getElementById("usuario-sesion-box");
+      const banner = document.getElementById("banner-cliente-activo");
+
+      if (clienteActual) {
+        sesionBox.innerHTML = `
+          <div class="text-right">
+            <span class="text-xs font-black text-yellow-300 block">${clienteActual.nombre}</span>
+            <span class="text-[10px] text-purple-200 block">${clienteActual.direccion || 'Warehouse'}</span>
+          </div>
+        `;
+        banner.classList.remove("hidden");
+        document.getElementById("cliente-saludo-nombre").innerText = `¡Hola, ${clienteActual.nombre} ${clienteActual.apellido || ''}!`;
+        document.getElementById("cliente-saludo-wh").innerText = `Tus pedidos se entregarán en: ${clienteActual.direccion || 'Warehouse'}`;
+      } else {
+        sesionBox.innerHTML = `
+          <button onclick="abrirModalRegistro(false)" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-3 py-1.5 rounded-xl text-xs shadow transition border border-yellow-500">
+            👤 Ingresar
+          </button>
+          <button onclick="abrirModalRegistro(true)" class="bg-purple-800 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow transition border border-purple-600">
+            Registrarme
+          </button>
+        `;
+        banner.classList.add("hidden");
+      }
+    }
+
+    function cerrarSesionCliente() {
+      localStorage.removeItem("sabor_divino_cliente");
+      clienteActual = null;
+      actualizarInterfazUsuario();
+      abrirModalRegistro(false);
+    }
+
+    function abrirModalRegistro(esRegistro = true) {
+      modoEsRegistro = esRegistro;
+      cambiarModoAuth(esRegistro);
+      document.getElementById("modal-auth").classList.remove("hidden");
+    }
+
+    function cerrarModalAuth() {
+      document.getElementById("modal-auth").classList.add("hidden");
+    }
+
+    function cambiarModoAuth(esRegistro) {
+      modoEsRegistro = esRegistro;
+      const btnLogin = document.getElementById("btn-modo-login");
+      const btnReg = document.getElementById("btn-modo-reg");
+      const fReg = document.getElementById("form-registro-campos");
+      const fLog = document.getElementById("form-login-campos");
+      const btnAccion = document.getElementById("btn-auth-accion");
+      const titulo = document.getElementById("modal-auth-titulo");
+
+      if (esRegistro) {
+        btnLogin.className = "flex-1 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 rounded-lg transition";
+        btnReg.className = "flex-1 py-1.5 text-xs font-black bg-purple-900 text-yellow-300 rounded-lg shadow transition";
+        fReg.classList.remove("hidden");
+        fLog.classList.add("hidden");
+        btnAccion.innerText = "Crear mi Cuenta";
+        titulo.innerText = "Registro de Cliente";
+      } else {
+        btnReg.className = "flex-1 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 rounded-lg transition";
+        btnLogin.className = "flex-1 py-1.5 text-xs font-black bg-purple-900 text-yellow-300 rounded-lg shadow transition";
+        fReg.classList.add("hidden");
+        fLog.classList.remove("hidden");
+        btnAccion.innerText = "Ingresar a mi Cuenta";
+        titulo.innerText = "Iniciar Sesión";
+      }
+    }
+
+    async function procesarAuth() {
+      const btn = document.getElementById("btn-auth-accion");
+      btn.disabled = true;
+
+      try {
+        if (modoEsRegistro) {
+          const nombre = document.getElementById("reg-nombre").value.trim();
+          const apellido = document.getElementById("reg-apellido").value.trim();
+          const telefono = document.getElementById("reg-telefono").value.trim();
+          const email = document.getElementById("reg-email").value.trim();
+          const direccion = document.getElementById("reg-warehouse").value;
+
+          if (!nombre || !apellido || !telefono) {
+            btn.disabled = false;
+            return alert("Por favor completa Nombre, Apellido y Teléfono.");
+          }
+
+          // Verificar si ya existe el teléfono
+          const resCheck = await fetch(API_URL + "/clientes?select=*&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+          const existe = await resCheck.json();
+          if (existe && existe.length > 0) {
+            btn.disabled = false;
+            return alert("Este número de teléfono ya está registrado. Usa la opción 'Ya tengo cuenta'.");
+          }
+
+          const nuevoCliente = { nombre, apellido, telefono, email, direccion, congelado: false };
+          const res = await fetch(API_URL + "/clientes", {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([nuevoCliente])
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            clienteActual = (data && data[0]) ? data[0] : nuevoCliente;
+            localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
+            actualizarInterfazUsuario();
+            cerrarModalAuth();
+            alert("¡Bienvenido a Sabor Divino! Tu cuenta ha sido creada exitosamente.");
+          } else {
+            alert("Error al registrar cliente.");
+          }
+        } else {
+          // Login por teléfono
+          const telefono = document.getElementById("login-telefono").value.trim();
+          if (!telefono) {
+            btn.disabled = false;
+            return alert("Ingresa tu número de teléfono.");
+          }
+
+          const res = await fetch(API_URL + "/clientes?select=*&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+          const clientes = await res.json();
+
+          if (!clientes || clientes.length === 0) {
+            btn.disabled = false;
+            return alert("No encontramos ninguna cuenta con este teléfono. Por favor regístrate.");
+          }
+
+          clienteActual = clientes[0];
+          localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
+          actualizarInterfazUsuario();
+          cerrarModalAuth();
+          alert(`¡Hola de nuevo, ${clienteActual.nombre}!`);
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     async function cargarAlertasCliente() {
       const cont = document.getElementById("contenedor-alertas");
@@ -171,7 +399,7 @@
       try {
         const res = await fetch(API_URL + "/warehouses?select=*&order=codigo", { headers: HEADERS });
         listaWarehousesGlobal = await res.json() || [];
-        const sel = document.getElementById("pedido-warehouse");
+        const sel = document.getElementById("reg-warehouse");
         sel.innerHTML = listaWarehousesGlobal.map(w => `<option value="${w.codigo}">${w.codigo} - ${w.nombre}</option>`).join("");
       } catch (e) {}
     }
@@ -252,6 +480,11 @@
     }
 
     function abrirModalPedido(platoId) {
+      if (!clienteActual) {
+        alert("Por favor inicia sesión o regístrate para hacer tu pedido.");
+        return abrirModalRegistro(true);
+      }
+
       const plato = listaPlatosActivos.find(x => x.id === platoId);
       if (!plato) return;
       platoActualModal = plato;
@@ -259,6 +492,9 @@
       document.getElementById("modal-plato-nombre").innerText = plato.nombre + " (" + plato.codigo + ")";
       const precioNum = parseFloat(plato.precio) || 14.99;
       document.getElementById("modal-plato-precio").innerText = "$" + precioNum.toFixed(2) + " + Tax (Delivery y bebida incluidos)";
+
+      document.getElementById("pedido-resumen-nombre").innerText = `${clienteActual.nombre} ${clienteActual.apellido || ''} (${clienteActual.telefono})`;
+      document.getElementById("pedido-resumen-wh").innerText = clienteActual.direccion || "Amazon Warehouse";
 
       const contConfig = plato.contornos_disponibles;
       const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
@@ -320,16 +556,13 @@
     }
 
     async function confirmarPedidoCliente() {
-      const nombre = document.getElementById("pedido-nombre").value.trim();
-      const telefono = document.getElementById("pedido-telefono").value.trim();
-      const warehouse = document.getElementById("pedido-warehouse").value;
+      if (!clienteActual) return abrirModalRegistro(true);
+
       const cantidad = parseInt(document.getElementById("pedido-cantidad").value) || 1;
 
-      if (!nombre || !telefono) return alert("Por favor escribe tu nombre y teléfono de contacto.");
-
-      // Verificar si el cliente está vetado
+      // Verificar si el cliente está vetado en tiempo real
       try {
-        const resCli = await fetch(API_URL + "/clientes?select=congelado&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+        const resCli = await fetch(API_URL + "/clientes?select=congelado&id=eq." + clienteActual.id, { headers: HEADERS });
         const clientes = await resCli.json();
         if (clientes && clientes.length > 0 && clientes[0].congelado) {
           return alert("Tu cuenta se encuentra temporalmente congelada para nuevos pedidos. Por favor comunícate con administración.");
@@ -359,12 +592,13 @@
       try {
         const hoyStr = new Date().toISOString().split("T")[0];
         const randomNum = String(Math.floor(Math.random() * 900) + 100);
-        const codigoEtiqueta = `${warehouse}/${platoActualModal.codigo}/${nombre.split(" ")[0]}/${contornosTexto.slice(0, 15)}/${randomNum}`;
+        const warehouseCod = clienteActual.direccion || "W1";
+        const codigoEtiqueta = `${warehouseCod}/${platoActualModal.codigo}/${clienteActual.nombre}/${contornosTexto.slice(0, 15)}/${randomNum}`;
 
         const payload = {
-          cliente_nombre: nombre,
-          cliente_telefono: telefono,
-          warehouse_codigo: warehouse,
+          cliente_nombre: `${clienteActual.nombre} ${clienteActual.apellido || ''}`.trim(),
+          cliente_telefono: clienteActual.telefono,
+          warehouse_codigo: warehouseCod,
           plato_nombre: platoActualModal.nombre,
           contornos_nombres: contornosTexto,
           cantidad: cantidad,
