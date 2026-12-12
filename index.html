@@ -225,7 +225,6 @@
       calcularProximosDias();
     };
 
-    // CALCULAR LOS PRÓXIMOS 7 DÍAS CON REGLA DE CORTE DE 16 HORAS ANTES (ENTREGA 11:00 AM)
     function calcularProximosDias() {
       const ahora = new Date();
       listaDiasDisponibles = [];
@@ -263,9 +262,7 @@
         });
       }
 
-      // Ordenar por fecha cronológica para que el cliente vea los días en orden natural
       listaDiasDisponibles.sort((a, b) => new Date(a.fechaISO) - new Date(b.fechaISO));
-
       renderizarBotonesDias();
       seleccionarDia(listaDiasDisponibles[0]);
     }
@@ -580,7 +577,7 @@
           <div class="mb-3">
             <span class="bg-purple-900 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black uppercase">Grupo 1 (Elige 1):</span>
             <div class="grid grid-cols-2 gap-2 mt-1.5">
-              ${g1.map(c => `
+              ${(g1.length > 0 ? g1 : listaContornosGlobal).map(c => `
                 <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
                   <input type="radio" name="radio_g1" value="${c.nombre}" class="text-purple-900" />
                   <span>${c.nombre}</span>
@@ -591,7 +588,7 @@
           <div>
             <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black uppercase">Grupo 2 (Elige 1):</span>
             <div class="grid grid-cols-2 gap-2 mt-1.5">
-              ${g2.map(c => `
+              ${(g2.length > 0 ? g2 : listaContornosGlobal).map(c => `
                 <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
                   <input type="radio" name="radio_g2" value="${c.nombre}" class="text-purple-900" />
                   <span>${c.nombre}</span>
@@ -603,15 +600,21 @@
       } else {
         const max = plato.max_contornos || 3;
         labelCont.innerText = max === 1 ? "Elige 1 contorno para este plato:" : `Elige hasta ${max} contornos:`;
-        const idsHabilitados = Array.isArray(contConfig) && contConfig.length > 0 ? contConfig : listaContornosGlobal.map(c => c.id);
-        const disponibles = listaContornosGlobal.filter(c => idsHabilitados.includes(c.id));
+
+        // Si contConfig es un array numérico con IDs, filtramos; si está vacío o dice "Todos", mostramos todos los contornos disponibles
+        let disponibles = listaContornosGlobal;
+        if (Array.isArray(contConfig) && contConfig.length > 0 && typeof contConfig[0] === 'number') {
+          disponibles = listaContornosGlobal.filter(c => contConfig.includes(c.id));
+        }
+
+        if (disponibles.length === 0) disponibles = listaContornosGlobal;
 
         listaCont.innerHTML = `
           <div class="grid grid-cols-2 gap-2">
             ${disponibles.map(c => `
-              <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
-                <input type="${max === 1 ? 'radio' : 'checkbox'}" name="input_contornos" value="${c.nombre}" class="rounded text-purple-900" />
-                <span>${c.nombre}</span>
+              <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer hover:bg-purple-50 transition">
+                <input type="${max === 1 ? 'radio' : 'checkbox'}" name="input_contornos" value="${c.nombre}" class="rounded text-purple-900 focus:ring-yellow-400" />
+                <span class="text-purple-950 font-bold">${c.nombre}</span>
               </label>
             `).join("")}
           </div>
