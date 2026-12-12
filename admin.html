@@ -46,7 +46,11 @@
       
       <!-- WAREHOUSES -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-4 flex items-center gap-2">🏢 Registrar Warehouse</h2>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">🏢 Registrar o Editar Warehouse</h2>
+          <button onclick="cancelarEdicionWh()" id="btn-cancelar-wh" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+        </div>
+        <input type="hidden" id="wh-id-editar" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input type="text" id="wh-codigo" placeholder="Código libre (ej: W1, wh01, A2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="wh-nombre" placeholder="Nombre (Ej: Amazon DLA4)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
@@ -58,7 +62,11 @@
 
       <!-- CONTORNOS -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-4 flex items-center gap-2">🥗 Registrar Contorno</h2>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">🥗 Registrar o Editar Contorno</h2>
+          <button onclick="cancelarEdicionContorno()" id="btn-cancelar-contorno" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+        </div>
+        <input type="hidden" id="contorno-id-editar" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input type="text" id="contorno-codigo" placeholder="Código libre (ej: Ar, tj, E2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz con Choclo)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
@@ -69,8 +77,12 @@
       </div>
 
       <!-- CREAR PLATO REGULAR ($14.99) -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-2 flex items-center gap-2">🍲 Crear Nuevo Plato</h2>
+      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">🍲 Crear Nuevo Plato</h2>
+          <button onclick="cancelarEdicionPlato(false)" id="btn-cancelar-plato" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+        </div>
+        <input type="hidden" id="plato-id-editar" value="" />
         
         <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-4">
           <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01, PltA)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
@@ -102,12 +114,16 @@
         </div>
       </div>
 
-      <!-- NUEVA OPCIÓN: CREAR PLATOS ESPECIALES (VALOR EDITABLE) -->
-      <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-md">PRECIO ESPECIAL</span>
-          <h2 class="text-base font-extrabold text-yellow-300">🌟 Crear Nuevos Platos Especiales</h2>
+      <!-- PLATOS ESPECIALES (PRECIO EDITABLE) -->
+      <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-md">PRECIO ESPECIAL</span>
+            <h2 class="text-base font-extrabold text-yellow-300" id="plato-esp-form-title">🌟 Crear Nuevos Platos Especiales</h2>
+          </div>
+          <button onclick="cancelarEdicionPlato(true)" id="btn-cancelar-plato-esp" class="hidden text-xs text-yellow-300 font-bold hover:underline">Cancelar edición</button>
         </div>
+        <input type="hidden" id="plato-esp-id-editar" value="" />
         <p class="text-xs text-purple-200 mb-4">Mismo formato de plato, pero con el valor/precio personalizado.</p>
         
         <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-4">
@@ -277,6 +293,8 @@
     let diaActual = "Lunes";
     const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
     let listaContornosGlobal = [];
+    let listaPlatosGlobal = [];
+    let listaWarehousesGlobal = [];
 
     window.onload = function() {
       cargarWarehouses();
@@ -299,8 +317,9 @@
       document.getElementById("btn-" + id).className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
     }
 
-    // WAREHOUSES
+    // ================= WAREHOUSES =================
     async function guardarWarehouse() {
+      const idEditar = document.getElementById("wh-id-editar").value;
       const codigo = document.getElementById("wh-codigo").value.trim();
       const nombre = document.getElementById("wh-nombre").value.trim();
       const direccion = document.getElementById("wh-direccion").value.trim();
@@ -311,27 +330,55 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_URL}/warehouses`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify([{ codigo, nombre, direccion }])
-        });
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/warehouses?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify({ codigo, nombre, direccion })
+          });
+        } else {
+          res = await fetch(`${API_URL}/warehouses`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([{ codigo, nombre, direccion }])
+          });
+        }
+
         if (!res.ok) {
           const err = await res.json();
           alert("Error: " + (err.message || res.statusText));
         } else {
-          alert("¡Warehouse guardado con éxito!");
-          document.getElementById("wh-codigo").value = "";
-          document.getElementById("wh-nombre").value = "";
-          document.getElementById("wh-direccion").value = "";
+          alert(idEditar ? "¡Warehouse actualizado!" : "¡Warehouse guardado con éxito!");
+          cancelarEdicionWh();
           cargarWarehouses();
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
       } finally {
-        btn.innerText = "Guardar Warehouse";
+        btn.innerText = idEditar ? "Actualizar Warehouse" : "Guardar Warehouse";
         btn.disabled = false;
       }
+    }
+
+    function editarWh(id) {
+      const w = listaWarehousesGlobal.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById("wh-id-editar").value = w.id;
+      document.getElementById("wh-codigo").value = w.codigo;
+      document.getElementById("wh-nombre").value = w.nombre;
+      document.getElementById("wh-direccion").value = w.direccion || "";
+      document.getElementById("btn-wh").innerText = "Actualizar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.remove("hidden");
+    }
+
+    function cancelarEdicionWh() {
+      document.getElementById("wh-id-editar").value = "";
+      document.getElementById("wh-codigo").value = "";
+      document.getElementById("wh-nombre").value = "";
+      document.getElementById("wh-direccion").value = "";
+      document.getElementById("btn-wh").innerText = "Guardar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.add("hidden");
     }
 
     async function cargarWarehouses() {
@@ -339,15 +386,22 @@
       try {
         const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
         const data = await res.json();
+        listaWarehousesGlobal = data || [];
         if (!data || data.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
-        cont.innerHTML = data.map(w => `<span class="bg-purple-100 border border-purple-200 text-purple-900 px-2.5 py-1 rounded-lg"><strong>${w.codigo}</strong>: ${w.nombre}</span>`).join("");
+        cont.innerHTML = data.map(w => `
+          <span class="bg-purple-100 border border-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${w.codigo}</strong>: ${w.nombre}
+            <button onclick="editarWh(${w.id})" class="text-purple-700 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
+        `).join("");
       } catch (e) {
         cont.innerHTML = `<span class="text-red-500">Error al cargar warehouses</span>`;
       }
     }
 
-    // CONTORNOS
+    // ================= CONTORNOS =================
     async function guardarContorno() {
+      const idEditar = document.getElementById("contorno-id-editar").value;
       const codigo = document.getElementById("contorno-codigo").value.trim();
       const nombre = document.getElementById("contorno-nombre").value.trim();
       const descripcion = document.getElementById("contorno-desc").value.trim();
@@ -358,27 +412,55 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_URL}/contornos`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify([{ codigo, nombre, descripcion }])
-        });
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/contornos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify({ codigo, nombre, descripcion })
+          });
+        } else {
+          res = await fetch(`${API_URL}/contornos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([{ codigo, nombre, descripcion }])
+          });
+        }
+
         if (!res.ok) {
           const err = await res.json();
           alert("Error: " + (err.message || res.statusText));
         } else {
-          alert("¡Contorno guardado con éxito!");
-          document.getElementById("contorno-codigo").value = "";
-          document.getElementById("contorno-nombre").value = "";
-          document.getElementById("contorno-desc").value = "";
+          alert(idEditar ? "¡Contorno actualizado!" : "¡Contorno guardado con éxito!");
+          cancelarEdicionContorno();
           cargarContornos();
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
       } finally {
-        btn.innerText = "Guardar Contorno";
+        btn.innerText = idEditar ? "Actualizar Contorno" : "Guardar Contorno";
         btn.disabled = false;
       }
+    }
+
+    function editarContorno(id) {
+      const c = listaContornosGlobal.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("contorno-id-editar").value = c.id;
+      document.getElementById("contorno-codigo").value = c.codigo;
+      document.getElementById("contorno-nombre").value = c.nombre;
+      document.getElementById("contorno-desc").value = c.descripcion || "";
+      document.getElementById("btn-contorno").innerText = "Actualizar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.remove("hidden");
+    }
+
+    function cancelarEdicionContorno() {
+      document.getElementById("contorno-id-editar").value = "";
+      document.getElementById("contorno-codigo").value = "";
+      document.getElementById("contorno-nombre").value = "";
+      document.getElementById("contorno-desc").value = "";
+      document.getElementById("btn-contorno").innerText = "Guardar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.add("hidden");
     }
 
     async function cargarContornos() {
@@ -395,7 +477,12 @@
           checkContEsp.innerHTML = `<span class="text-purple-300 italic col-span-4">Crea primero contornos arriba.</span>`;
           return;
         }
-        cont.innerHTML = data.map(c => `<span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1 rounded-lg"><strong>${c.codigo}</strong>: ${c.nombre}</span>`).join("");
+        cont.innerHTML = data.map(c => `
+          <span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${c.codigo}</strong>: ${c.nombre}
+            <button onclick="editarContorno(${c.id})" class="text-purple-800 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
+        `).join("");
         
         const htmlContornos = data.map(c => `
           <label class="flex items-center gap-2 p-2 bg-white border border-purple-200 rounded-lg cursor-pointer hover:bg-purple-100/50 transition">
@@ -420,9 +507,10 @@
       }
     }
 
-    // GUARDAR PLATOS (REGULAR O ESPECIAL)
+    // ================= PLATOS (CREAR / EDITAR REGULARES Y ESPECIALES) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
+      const idEditar = document.getElementById(`${pfx}id-editar`).value;
       const codigo = document.getElementById(`${pfx}codigo`).value.trim();
       const nombre = document.getElementById(`${pfx}nombre`).value.trim();
       const foto_url = document.getElementById(`${pfx}foto`).value.trim();
@@ -450,37 +538,104 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_URL}/platos`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify([{ 
-            codigo, 
-            nombre, 
-            descripcion, 
-            foto_url, 
-            max_contornos, 
-            precio,
-            contornos_disponibles: contornosSeleccionados
-          }])
-        });
+        let res;
+        const payload = { 
+          codigo, 
+          nombre, 
+          descripcion, 
+          foto_url, 
+          max_contornos, 
+          precio,
+          contornos_disponibles: contornosSeleccionados
+        };
+
+        if (idEditar) {
+          res = await fetch(`${API_URL}/platos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(`${API_URL}/platos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([payload])
+          });
+        }
+
         if (!res.ok) {
           const err = await res.json();
           alert("Error: " + (err.message || res.statusText));
         } else {
-          alert(esEspecial ? `¡Plato Especial guardado con precio $${precio.toFixed(2)}!` : "¡Plato regular guardado ($14.99)!");
-          document.getElementById(`${pfx}codigo`).value = "";
-          document.getElementById(`${pfx}nombre`).value = "";
-          document.getElementById(`${pfx}foto`).value = "";
-          document.getElementById(`${pfx}desc`).value = "";
-          if (esEspecial) document.getElementById("plato-esp-precio").value = "";
+          alert(idEditar ? "¡Plato actualizado correctamente!" : (esEspecial ? `¡Plato Especial guardado ($${precio.toFixed(2)})!` : "¡Plato regular guardado ($14.99)!"));
+          cancelarEdicionPlato(esEspecial);
           cargarPlatos();
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
       } finally {
-        btn.innerText = esEspecial ? "Guardar Plato Especial" : "Guardar Plato Regular";
+        btn.innerText = esEspecial ? (idEditar ? "Actualizar Plato Especial" : "Guardar Plato Especial") : (idEditar ? "Actualizar Plato Regular" : "Guardar Plato Regular");
         btn.disabled = false;
       }
+    }
+
+    function editarPlato(id) {
+      const p = listaPlatosGlobal.find(x => x.id === id);
+      if (!p) return;
+      const esEspecial = parseFloat(p.precio) !== 14.99;
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+
+      document.getElementById(`${pfx}id-editar`).value = p.id;
+      document.getElementById(`${pfx}codigo`).value = p.codigo || "";
+      document.getElementById(`${pfx}nombre`).value = p.nombre || "";
+      document.getElementById(`${pfx}foto`).value = p.foto_url || "";
+      document.getElementById(`${pfx}desc`).value = p.descripcion || "";
+      document.getElementById(`${pfx}max-contornos`).value = p.max_contornos || 3;
+
+      if (esEspecial) {
+        document.getElementById("plato-esp-precio").value = parseFloat(p.precio).toFixed(2);
+        document.getElementById("plato-esp-form-title").innerText = `✏️ Editando: ${p.nombre}`;
+        document.getElementById("btn-plato-esp").innerText = "Actualizar Plato Especial";
+        document.getElementById("btn-cancelar-plato-esp").classList.remove("hidden");
+        document.getElementById("form-plato-especial-card").scrollIntoView({ behavior: "smooth" });
+      } else {
+        document.getElementById("plato-form-title").innerText = `✏️ Editando: ${p.nombre}`;
+        document.getElementById("btn-plato").innerText = "Actualizar Plato Regular";
+        document.getElementById("btn-cancelar-plato").classList.remove("hidden");
+        document.getElementById("form-plato-regular-card").scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Marcar checkboxes de contornos disponibles
+      const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+      const checkboxes = document.querySelectorAll(`input[name="${cbName}"]`);
+      const habilitados = p.contornos_disponibles || [];
+      checkboxes.forEach(cb => {
+        cb.checked = habilitados.length === 0 || habilitados.includes(parseInt(cb.value));
+      });
+    }
+
+    function cancelarEdicionPlato(esEspecial) {
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      document.getElementById(`${pfx}id-editar`).value = "";
+      document.getElementById(`${pfx}codigo`).value = "";
+      document.getElementById(`${pfx}nombre`).value = "";
+      document.getElementById(`${pfx}foto`).value = "";
+      document.getElementById(`${pfx}desc`).value = "";
+      document.getElementById(`${pfx}max-contornos`).value = 3;
+
+      if (esEspecial) {
+        document.getElementById("plato-esp-precio").value = "";
+        document.getElementById("plato-esp-form-title").innerText = "🌟 Crear Nuevos Platos Especiales";
+        document.getElementById("btn-plato-esp").innerText = "Guardar Plato Especial";
+        document.getElementById("btn-cancelar-plato-esp").classList.add("hidden");
+      } else {
+        document.getElementById("plato-form-title").innerText = "🍲 Crear Nuevo Plato";
+        document.getElementById("btn-plato").innerText = "Guardar Plato Regular";
+        document.getElementById("btn-cancelar-plato").classList.add("hidden");
+      }
+
+      const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+      document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => cb.checked = true);
     }
 
     async function cargarPlatos() {
@@ -489,6 +644,7 @@
       try {
         const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
         const data = await res.json();
+        listaPlatosGlobal = data || [];
         if (!data || data.length === 0) {
           cont.innerHTML = "No hay platos creados todavía.";
           sel.innerHTML = "<option>Sin platos disponibles</option>";
@@ -523,7 +679,10 @@
                   </p>
                 </div>
               </div>
-              <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold self-end sm:self-center">Eliminar</button>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="editarPlato(${p.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold transition">✏️ Editar</button>
+                <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+              </div>
             </div>
           `;
         }).join("");
@@ -541,7 +700,7 @@
       }
     }
 
-    // MENÚ POR DÍAS
+    // ================= MENÚ POR DÍAS =================
     function generarBotonesDias() {
       const cont = document.getElementById("dias-botones");
       cont.innerHTML = DIAS.map(d => `
@@ -596,7 +755,7 @@
       cargarMenuDia(diaActual);
     }
 
-    // COCINA (ETIQUETAS)
+    // ================= COCINA & ETIQUETAS =================
     async function cargarCocina() {
       const cont = document.getElementById("lista-pedidos-cocina");
       try {
@@ -618,7 +777,7 @@
       }
     }
 
-    // ENTREGAS
+    // ================= ENTREGAS =================
     async function cargarEntregas() {
       const cont = document.getElementById("lista-entregas");
       try {
@@ -667,7 +826,7 @@
       cargarCocina();
     }
 
-    // 5. ALERTAS & AVISOS
+    // ================= ALERTAS & AVISOS =================
     async function guardarAlerta() {
       const titulo = document.getElementById("alerta-titulo").value.trim();
       const tipo = document.getElementById("alerta-tipo").value;
@@ -749,7 +908,7 @@
       }
     }
 
-    // 6. ADMINISTRADORES
+    // ================= ADMINISTRADORES =================
     async function guardarAdmin() {
       const nombre = document.getElementById("admin-nombre").value.trim();
       const usuario = document.getElementById("admin-usuario").value.trim();
