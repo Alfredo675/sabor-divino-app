@@ -17,7 +17,7 @@
           <h1 class="font-extrabold text-lg leading-tight flex items-center gap-2">
             Sabor Divino <span class="text-xs bg-purple-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">Panel Operativo</span>
           </h1>
-          <p class="text-xs text-purple-200">Entrega programada: 11:00 AM | Cambios hasta 16h antes</p>
+          <p class="text-xs text-purple-200">Límite de cambios y pedidos: hasta 16h antes</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -33,7 +33,7 @@
       <button onclick="cambiarPestana('tab-catalogos')" id="btn-tab-catalogos" class="px-4 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition">1. Platos & Warehouses</button>
       <button onclick="cambiarPestana('tab-menu-dias')" id="btn-tab-menu-dias" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">2. Menú por Días</button>
       <button onclick="cambiarPestana('tab-cocina')" id="btn-tab-cocina" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">3. Cocina & Etiquetas</button>
-      <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega (11 AM)</button>
+      <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega</button>
     </div>
   </div>
 
@@ -80,7 +80,7 @@
           </select>
           <button onclick="guardarPlatoCompleto()" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato</button>
         </div>
-        <p class="text-[11px] text-purple-600 mt-2 font-medium">✨ Precio por plato: $14.99 + Tax (Delivery a las 11:00 AM y bebida incluidos).</p>
+        <p class="text-[11px] text-purple-600 mt-2 font-medium">✨ Precio por plato: $14.99 + Tax (Delivery y bebida incluidos).</p>
         <div id="lista-platos-tabla" class="mt-4 space-y-2 text-xs">Cargando lista de platos...</div>
       </div>
 
@@ -90,7 +90,7 @@
     <section id="tab-menu-dias" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
         <h2 class="text-base font-extrabold text-purple-900 mb-1">📅 Asignar Platos por Día</h2>
-        <p class="text-xs text-purple-600 mb-4">Configura de 2 a 12 platos por día para entrega fija a las 11:00 AM.</p>
+        <p class="text-xs text-purple-600 mb-4">Configura de 2 a 12 platos por día.</p>
         
         <div class="flex flex-wrap gap-2 mb-6" id="dias-botones"></div>
 
@@ -115,7 +115,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-purple-100">
           <div>
             <h2 class="text-base font-extrabold text-purple-900">👨‍🍳 Preparación & Etiquetas de Cocina</h2>
-            <p class="text-xs text-purple-600">Pedidos para entrega a las 11:00 AM | Formato: CodWh/CodPlato/Cliente/Contornos/001</p>
+            <p class="text-xs text-purple-600">Formato de etiqueta: CodWh/CodPlato/Cliente/Contornos/001</p>
           </div>
           <button onclick="window.print()" class="bg-purple-900 text-yellow-300 border border-yellow-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-purple-800 transition shadow">🖨️ Imprimir Etiquetas</button>
         </div>
@@ -131,7 +131,7 @@
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-base font-extrabold text-purple-900">🚚 Entregas en Warehouses (11:00 AM)</h2>
+            <h2 class="text-base font-extrabold text-purple-900">🚚 Entregas en Warehouses</h2>
             <p class="text-xs text-purple-600">Al presionar "Entregado", se marca en verde con el nombre del repartidor y se limpia automáticamente tras 1 hora.</p>
           </div>
         </div>
@@ -414,7 +414,7 @@
             <div>
               <div class="font-mono text-sm font-extrabold text-purple-900 bg-yellow-300 px-2.5 py-1 rounded inline-block mb-1 shadow-sm">${p.codigo_etiqueta || "SIN-CODIGO"}</div>
               <p class="text-xs font-bold text-purple-950">${p.plato_nombre} <span class="text-slate-500 font-normal">(${p.contornos_nombres})</span></p>
-              <p class="text-[11px] text-purple-700">Cliente: <strong>${p.cliente_nombre}</strong> | Warehouse: <strong>${p.warehouse_codigo}</strong> | Entrega: <strong>${p.dia_semana} 11:00 AM (${p.dia_entrega})</strong></p>
+              <p class="text-[11px] text-purple-700">Cliente: <strong>${p.cliente_nombre}</strong> | Warehouse: <strong>${p.warehouse_codigo}</strong> | Día: <strong>${p.dia_semana} (${p.dia_entrega})</strong></p>
             </div>
             <span class="text-xs font-bold bg-purple-200 text-purple-900 px-3 py-1 rounded-full">Cantidad: ${p.cantidad}</span>
           </div>
@@ -424,7 +424,7 @@
       }
     }
 
-    // ENTREGAS (11:00 AM)
+    // ENTREGAS
     async function cargarEntregas() {
       const cont = document.getElementById("lista-entregas");
       try {
@@ -443,7 +443,7 @@
         cont.innerHTML = pedidosVisibles.map(p => `
           <div class="p-4 rounded-xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 ${p.entregado ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-purple-200'}">
             <div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.entregado ? 'bg-emerald-200 text-emerald-900' : 'bg-yellow-300 text-purple-950 font-extrabold'}">${p.entregado ? 'Entregado' : 'Pendiente (Entrega 11:00 AM)'}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.entregado ? 'bg-emerald-200 text-emerald-900' : 'bg-yellow-300 text-purple-950 font-extrabold'}">${p.entregado ? 'Entregado' : 'Pendiente'}</span>
               <h4 class="font-bold text-sm text-purple-950 mt-1">${p.warehouse_codigo} — ${p.plato_nombre}</h4>
               <p class="text-xs text-slate-500">Cliente: ${p.cliente_nombre} (${p.cliente_telefono}) | Cód: ${p.codigo_etiqueta || ""}</p>
               ${p.entregado ? `<p class="text-[10px] text-emerald-800 mt-1 font-semibold">Entregado por: <strong>${p.entregado_por || "Admin"}</strong></p>` : ''}
