@@ -66,22 +66,41 @@
         <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
       </div>
 
-      <!-- CREAR PLATO -->
+      <!-- CREAR PLATO (CON SELECCIÓN DE CONTORNOS POR VIÑETAS/CHECKBOXES) -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-4 flex items-center gap-2">🍲 Crear Nuevo Plato</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <h2 class="text-base font-extrabold text-purple-900 mb-2 flex items-center gap-2">🍲 Crear Nuevo Plato</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-4">
           <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01, PltA)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-foto" placeholder="URL Foto (ej: https://...)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <select id="plato-max-contornos" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
-            <option value="3">Hasta 3 Contornos</option>
-            <option value="1">Solo 1 Contorno</option>
+            <option value="3">El cliente podrá elegir hasta 3 contornos</option>
+            <option value="1">El cliente solo podrá elegir 1 contorno</option>
           </select>
-          <button onclick="guardarPlatoCompleto()" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato</button>
         </div>
-        <p class="text-[11px] text-purple-600 mt-2 font-medium">✨ Precio por plato: $14.99 + Tax (Delivery y bebida incluidos).</p>
-        <div id="lista-platos-tabla" class="mt-4 space-y-2 text-xs">Cargando lista de platos...</div>
+
+        <!-- SELECCIONAR OPCIONES DE CONTORNOS PARA ESTE PLATO -->
+        <div class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+              Seleccionar opciones de contornos para este plato:
+            </label>
+            <span class="text-[11px] text-purple-600 font-medium">(Marca las viñetas que estarán disponibles)</span>
+          </div>
+          <div id="check-opciones-contornos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+            <span class="text-slate-400 italic">Cargando lista de contornos para seleccionar...</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <p class="text-[11px] text-purple-700 font-medium">✨ Precio por plato: $14.99 + Tax (Delivery y bebida incluidos).</p>
+          <button onclick="guardarPlatoCompleto()" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato</button>
+        </div>
+
+        <div id="lista-platos-tabla" class="mt-6 space-y-2 text-xs">Cargando lista de platos...</div>
       </div>
 
     </section>
@@ -157,6 +176,7 @@
 
     let diaActual = "Lunes";
     const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
+    let listaContornosGlobal = [];
 
     window.onload = function() {
       cargarWarehouses();
@@ -261,11 +281,26 @@
 
     async function cargarContornos() {
       const cont = document.getElementById("lista-contornos");
+      const checkCont = document.getElementById("check-opciones-contornos");
       try {
         const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
         const data = await res.json();
-        if (!data || data.length === 0) return cont.innerHTML = "No hay contornos registrados.";
+        listaContornosGlobal = data || [];
+        if (!data || data.length === 0) {
+          cont.innerHTML = "No hay contornos registrados.";
+          checkCont.innerHTML = `<span class="text-purple-400 italic col-span-4">Crea primero los contornos arriba para poder seleccionarlos aquí.</span>`;
+          return;
+        }
         cont.innerHTML = data.map(c => `<span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1 rounded-lg"><strong>${c.codigo}</strong>: ${c.nombre}</span>`).join("");
+        
+        // Generar checkboxes para el formulario de platos
+        checkCont.innerHTML = data.map(c => `
+          <label class="flex items-center gap-2 p-2 bg-white border border-purple-200 rounded-lg cursor-pointer hover:bg-purple-100/50 transition">
+            <input type="checkbox" name="contornos_plato" value="${c.id}" class="rounded text-purple-800 focus:ring-purple-700 h-4 w-4" checked />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="text-slate-600 truncate">${c.nombre}</span>
+          </label>
+        `).join("");
       } catch (e) {
         cont.innerHTML = `<span class="text-red-500">Error al cargar contornos</span>`;
       }
@@ -278,6 +313,11 @@
       const foto_url = document.getElementById("plato-foto").value.trim();
       const descripcion = document.getElementById("plato-desc").value.trim();
       const max_contornos = parseInt(document.getElementById("plato-max-contornos").value);
+
+      // Obtener contornos seleccionados
+      const checkboxes = document.querySelectorAll('input[name="contornos_plato"]:checked');
+      const contornosSeleccionados = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
       if (!codigo || !nombre) return alert("Completa código y nombre del plato");
 
       const btn = document.getElementById("btn-plato");
@@ -288,13 +328,21 @@
         const res = await fetch(`${API_URL}/platos`, {
           method: "POST",
           headers: HEADERS,
-          body: JSON.stringify([{ codigo, nombre, descripcion, foto_url, max_contornos, precio: 14.99 }])
+          body: JSON.stringify([{ 
+            codigo, 
+            nombre, 
+            descripcion, 
+            foto_url, 
+            max_contornos, 
+            precio: 14.99,
+            contornos_disponibles: contornosSeleccionados
+          }])
         });
         if (!res.ok) {
           const err = await res.json();
           alert("Error: " + (err.message || res.statusText));
         } else {
-          alert("¡Plato guardado con éxito!");
+          alert("¡Plato guardado con éxito con sus opciones de contornos!");
           document.getElementById("plato-codigo").value = "";
           document.getElementById("plato-nombre").value = "";
           document.getElementById("plato-foto").value = "";
@@ -320,19 +368,34 @@
           sel.innerHTML = "<option>Sin platos disponibles</option>";
           return;
         }
-        cont.innerHTML = data.map(p => `
-          <div class="flex justify-between items-center p-3 bg-purple-50/60 border border-purple-200 rounded-xl">
-            <div class="flex items-center gap-3">
-              ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-200 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
-              <div>
-                <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded mr-2 font-bold">${p.codigo}</span>
-                <strong class="text-purple-950">${p.nombre}</strong> — <span class="text-slate-500">${p.descripcion || "Sin desc"}</span>
-                <span class="text-xs text-purple-800 font-bold ml-2">($14.99) [Max ${p.max_contornos} contornos]</span>
+
+        cont.innerHTML = data.map(p => {
+          const contornosIds = p.contornos_disponibles || [];
+          const contornosNombres = listaContornosGlobal
+            .filter(c => contornosIds.includes(c.id))
+            .map(c => c.codigo)
+            .join(", ") || "Todos";
+
+          return `
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3.5 bg-white border border-purple-200 rounded-xl gap-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold">${p.codigo}</span>
+                    <strong class="text-purple-950 text-sm">${p.nombre}</strong>
+                    <span class="text-xs text-purple-800 font-bold">($14.99)</span>
+                  </div>
+                  <p class="text-slate-500 text-[11px] mt-0.5">${p.descripcion || "Sin descripción"}</p>
+                  <p class="text-[10px] text-purple-700 mt-1 font-medium">
+                    🥗 <strong>Contornos habilitados:</strong> [${contornosNombres}] — <span class="text-slate-600">Max ${p.max_contornos} por cliente</span>
+                  </p>
+                </div>
               </div>
+              <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold self-end sm:self-center">Eliminar</button>
             </div>
-            <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold">Eliminar</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         sel.innerHTML = data.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre}</option>`).join("");
       } catch (e) {
