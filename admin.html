@@ -27,13 +27,15 @@
     </div>
   </header>
 
-  <!-- PESTAÑAS -->
+  <!-- PESTAÑAS (6 MÓDULOS) -->
   <div class="bg-white border-b border-purple-100 shadow-sm sticky top-16 z-40">
     <div class="max-w-6xl mx-auto px-4 flex overflow-x-auto gap-2 py-2">
-      <button onclick="cambiarPestana('tab-catalogos')" id="btn-tab-catalogos" class="px-4 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition">1. Platos & Warehouses</button>
-      <button onclick="cambiarPestana('tab-menu-dias')" id="btn-tab-menu-dias" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">2. Menú por Días</button>
-      <button onclick="cambiarPestana('tab-cocina')" id="btn-tab-cocina" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">3. Cocina & Etiquetas</button>
-      <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega</button>
+      <button onclick="cambiarPestana('tab-catalogos')" id="btn-tab-catalogos" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow">1. Platos & Warehouses</button>
+      <button onclick="cambiarPestana('tab-menu-dias')" id="btn-tab-menu-dias" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">2. Menú por Días</button>
+      <button onclick="cambiarPestana('tab-cocina')" id="btn-tab-cocina" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">3. Cocina & Etiquetas</button>
+      <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega</button>
+      <button onclick="cambiarPestana('tab-alertas')" id="btn-tab-alertas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">5. Alertas & Avisos</button>
+      <button onclick="cambiarPestana('tab-admins')" id="btn-tab-admins" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">6. Administradores</button>
     </div>
   </div>
 
@@ -66,7 +68,7 @@
         <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
       </div>
 
-      <!-- CREAR PLATO (CON SELECCIÓN DE CONTORNOS POR VIÑETAS/CHECKBOXES) -->
+      <!-- CREAR PLATO -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
         <h2 class="text-base font-extrabold text-purple-900 mb-2 flex items-center gap-2">🍲 Crear Nuevo Plato</h2>
         
@@ -81,7 +83,6 @@
           </select>
         </div>
 
-        <!-- SELECCIONAR OPCIONES DE CONTORNOS PARA ESTE PLATO -->
         <div class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
           <div class="flex justify-between items-center mb-2">
             <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
@@ -91,7 +92,7 @@
             <span class="text-[11px] text-purple-600 font-medium">(Marca las viñetas que estarán disponibles)</span>
           </div>
           <div id="check-opciones-contornos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
-            <span class="text-slate-400 italic">Cargando lista de contornos para seleccionar...</span>
+            <span class="text-slate-400 italic">Cargando contornos...</span>
           </div>
         </div>
 
@@ -161,6 +162,59 @@
       </div>
     </section>
 
+    <!-- SECCIÓN 5: ALERTAS & AVISOS -->
+    <section id="tab-alertas" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">🔔 Programar Alertas & Avisos para Clientes</h2>
+        <p class="text-xs text-purple-600 mb-4">Estas alertas se mostrarán en la parte superior del menú de los clientes.</p>
+
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <input type="text" id="alerta-titulo" placeholder="Título (Ej: Horario Límite de Cambios)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
+            <select id="alerta-tipo" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
+              <option value="info">ℹ️ Informativa (Morado)</option>
+              <option value="importante">⚠️ Importante (Amarillo)</option>
+              <option value="urgente">🚨 Urgente (Rojo)</option>
+            </select>
+            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Publicar Alerta</button>
+          </div>
+          <textarea id="alerta-mensaje" placeholder="Mensaje para los clientes (Ej: Recuerda que puedes modificar o programar tu plato hasta 16 horas antes de la entrega...)" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+        </div>
+
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Alertas creadas:</h3>
+        <div id="lista-alertas" class="space-y-3">
+          <p class="text-xs text-purple-400">Cargando alertas...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: CONFIGURAR ADMINISTRADORES -->
+    <section id="tab-admins" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">👥 Configurar Usuarios Administradores</h2>
+        <p class="text-xs text-purple-600 mb-4">Gestiona a los miembros del equipo que pueden operar el panel operativo.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+          <input type="text" id="admin-usuario" placeholder="Usuario / Teléfono" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+          <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-semibold">
+            <option value="Super Admin">Super Admin (Acceso Total)</option>
+            <option value="Cocina">Cocina & Preparación</option>
+            <option value="Repartidor">Repartidor & Entregas</option>
+          </select>
+          <div class="flex gap-2">
+            <input type="password" id="admin-pin" placeholder="PIN / Contraseña" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1" />
+            <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
+          </div>
+        </div>
+
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
+        <div id="lista-administradores" class="space-y-2">
+          <p class="text-xs text-purple-400">Cargando administradores...</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -186,15 +240,17 @@
       cargarMenuDia(diaActual);
       cargarCocina();
       cargarEntregas();
+      cargarAlertas();
+      cargarAdministradores();
     };
 
     function cambiarPestana(id) {
-      ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas"].forEach(t => {
+      ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-alertas", "tab-admins"].forEach(t => {
         document.getElementById(t).classList.add("hidden");
-        document.getElementById("btn-" + t).className = "px-4 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
+        document.getElementById("btn-" + t).className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
       });
       document.getElementById(id).classList.remove("hidden");
-      document.getElementById("btn-" + id).className = "px-4 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
+      document.getElementById("btn-" + id).className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
     }
 
     // WAREHOUSES
@@ -288,12 +344,11 @@
         listaContornosGlobal = data || [];
         if (!data || data.length === 0) {
           cont.innerHTML = "No hay contornos registrados.";
-          checkCont.innerHTML = `<span class="text-purple-400 italic col-span-4">Crea primero los contornos arriba para poder seleccionarlos aquí.</span>`;
+          checkCont.innerHTML = `<span class="text-purple-400 italic col-span-4">Crea primero contornos arriba para seleccionarlos aquí.</span>`;
           return;
         }
         cont.innerHTML = data.map(c => `<span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1 rounded-lg"><strong>${c.codigo}</strong>: ${c.nombre}</span>`).join("");
         
-        // Generar checkboxes para el formulario de platos
         checkCont.innerHTML = data.map(c => `
           <label class="flex items-center gap-2 p-2 bg-white border border-purple-200 rounded-lg cursor-pointer hover:bg-purple-100/50 transition">
             <input type="checkbox" name="contornos_plato" value="${c.id}" class="rounded text-purple-800 focus:ring-purple-700 h-4 w-4" checked />
@@ -314,7 +369,6 @@
       const descripcion = document.getElementById("plato-desc").value.trim();
       const max_contornos = parseInt(document.getElementById("plato-max-contornos").value);
 
-      // Obtener contornos seleccionados
       const checkboxes = document.querySelectorAll('input[name="contornos_plato"]:checked');
       const contornosSeleccionados = Array.from(checkboxes).map(cb => parseInt(cb.value));
 
@@ -534,6 +588,153 @@
       });
       cargarEntregas();
       cargarCocina();
+    }
+
+    // 5. ALERTAS & AVISOS
+    async function guardarAlerta() {
+      const titulo = document.getElementById("alerta-titulo").value.trim();
+      const tipo = document.getElementById("alerta-tipo").value;
+      const mensaje = document.getElementById("alerta-mensaje").value.trim();
+      if (!titulo || !mensaje) return alert("Completa título y mensaje de la alerta");
+
+      const btn = document.getElementById("btn-alerta");
+      btn.innerText = "Publicando...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_URL}/alertas`, {
+          method: "POST",
+          headers: HEADERS,
+          body: JSON.stringify([{ titulo, tipo, mensaje, activa: true }])
+        });
+        if (res.ok) {
+          alert("¡Alerta publicada!");
+          document.getElementById("alerta-titulo").value = "";
+          document.getElementById("alerta-mensaje").value = "";
+          cargarAlertas();
+        } else {
+          alert("Error al guardar alerta");
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = "Publicar Alerta";
+        btn.disabled = false;
+      }
+    }
+
+    async function cargarAlertas() {
+      const cont = document.getElementById("lista-alertas");
+      try {
+        const res = await fetch(`${API_URL}/alertas?select=*&order=creado_en.desc`, { headers: HEADERS });
+        const data = await res.json();
+        if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay alertas publicadas.</p>`;
+
+        const colorMap = {
+          info: "bg-purple-100 border-purple-300 text-purple-900",
+          importante: "bg-yellow-100 border-yellow-300 text-yellow-950",
+          urgente: "bg-red-100 border-red-300 text-red-950"
+        };
+
+        cont.innerHTML = data.map(a => `
+          <div class="p-3.5 rounded-xl border flex justify-between items-start gap-3 ${colorMap[a.tipo] || 'bg-white border-purple-200'}">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded ${a.activa ? 'bg-emerald-600 text-white' : 'bg-slate-400 text-white'}">${a.activa ? 'Activa' : 'Pausada'}</span>
+                <strong class="text-sm font-bold">${a.titulo}</strong>
+              </div>
+              <p class="text-xs mt-1 text-slate-700">${a.mensaje}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleAlerta(${a.id}, ${!a.activa})" class="text-xs font-bold text-purple-800 hover:underline">${a.activa ? 'Pausar' : 'Activar'}</button>
+              <button onclick="eliminarAlerta(${a.id})" class="text-xs font-bold text-red-600 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        cont.innerHTML = `<p class="text-xs text-red-500">Error al cargar alertas</p>`;
+      }
+    }
+
+    async function toggleAlerta(id, estado) {
+      await fetch(`${API_URL}/alertas?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({ activa: estado })
+      });
+      cargarAlertas();
+    }
+
+    async function eliminarAlerta(id) {
+      if (confirm("¿Eliminar esta alerta?")) {
+        await fetch(`${API_URL}/alertas?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarAlertas();
+      }
+    }
+
+    // 6. ADMINISTRADORES
+    async function guardarAdmin() {
+      const nombre = document.getElementById("admin-nombre").value.trim();
+      const usuario = document.getElementById("admin-usuario").value.trim();
+      const rol = document.getElementById("admin-rol").value;
+      const pin_acceso = document.getElementById("admin-pin").value.trim();
+      if (!nombre || !usuario || !pin_acceso) return alert("Completa todos los datos del administrador");
+
+      const btn = document.getElementById("btn-admin");
+      btn.innerText = "Registrando...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_URL}/administradores`, {
+          method: "POST",
+          headers: HEADERS,
+          body: JSON.stringify([{ nombre, usuario, rol, pin_acceso }])
+        });
+        if (res.ok) {
+          alert("¡Administrador registrado!");
+          document.getElementById("admin-nombre").value = "";
+          document.getElementById("admin-usuario").value = "";
+          document.getElementById("admin-pin").value = "";
+          cargarAdministradores();
+        } else {
+          const err = await res.json();
+          alert("Error: " + (err.message || "Usuario ya existe"));
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = "Registrar";
+        btn.disabled = false;
+      }
+    }
+
+    async function cargarAdministradores() {
+      const cont = document.getElementById("lista-administradores");
+      try {
+        const res = await fetch(`${API_URL}/administradores?select=id,nombre,usuario,rol&order=nombre`, { headers: HEADERS });
+        const data = await res.json();
+        if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay administradores registrados.</p>`;
+
+        cont.innerHTML = data.map(adm => `
+          <div class="flex justify-between items-center p-3 bg-white border border-purple-200 rounded-xl text-xs">
+            <div>
+              <strong class="font-bold text-purple-950">${adm.nombre}</strong>
+              <span class="text-slate-500 ml-2">(@${adm.usuario})</span>
+              <span class="ml-2 bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${adm.rol}</span>
+            </div>
+            <button onclick="eliminarAdmin(${adm.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        cont.innerHTML = `<p class="text-xs text-red-500">Error al cargar administradores</p>`;
+      }
+    }
+
+    async function eliminarAdmin(id) {
+      if (confirm("¿Eliminar este administrador?")) {
+        await fetch(`${API_URL}/administradores?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarAdministradores();
+      }
     }
   </script>
 </body>
