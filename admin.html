@@ -44,7 +44,6 @@
 
     <!-- SECCIÓN 1: WAREHOUSES, CONTORNOS Y PLATOS -->
     <section id="tab-catalogos" class="space-y-6">
-      
       <!-- WAREHOUSES -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
         <div class="flex justify-between items-center mb-4">
@@ -96,7 +95,6 @@
           </select>
         </div>
 
-        <!-- MODO ESTÁNDAR (1 O HASTA 3) -->
         <div id="contornos-modo-simple" class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
           <div class="flex justify-between items-center mb-2">
             <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
@@ -110,21 +108,20 @@
           </div>
         </div>
 
-        <!-- MODO 2 GRUPOS -->
         <div id="contornos-modo-grupos" class="hidden bg-purple-50/90 p-4 rounded-xl border border-purple-300 mb-4">
           <p class="text-xs font-extrabold text-purple-900 mb-3">Configuración de los 2 Grupos (El cliente elegirá 1 opción del Grupo 1 y 1 opción del Grupo 2):</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white p-3.5 rounded-xl border border-purple-200">
               <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
                 <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
-                <span>Opciones disponibles (Ej: Lumpias, Papas):</span>
+                <span>Opciones disponibles:</span>
               </div>
               <div id="check-contornos-g1" class="grid grid-cols-2 gap-2 text-xs"></div>
             </div>
             <div class="bg-white p-3.5 rounded-xl border border-purple-200">
               <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
                 <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
-                <span>Opciones disponibles (Ej: Pollo Frito, Chicharrón):</span>
+                <span>Opciones disponibles:</span>
               </div>
               <div id="check-contornos-g2" class="grid grid-cols-2 gap-2 text-xs"></div>
             </div>
@@ -137,7 +134,7 @@
         </div>
       </div>
 
-      <!-- PLATOS ESPECIALES (PRECIO EDITABLE) -->
+      <!-- PLATOS ESPECIALES -->
       <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
         <div class="flex justify-between items-center mb-2">
           <div class="flex items-center gap-2">
@@ -165,7 +162,6 @@
           </select>
         </div>
 
-        <!-- MODO ESTÁNDAR ESPECIAL -->
         <div id="contornos-esp-modo-simple" class="bg-purple-800/60 p-4 rounded-xl border border-purple-700 mb-4">
           <div class="flex justify-between items-center mb-2">
             <label class="text-xs font-bold text-yellow-300 flex items-center gap-2">
@@ -179,7 +175,6 @@
           </div>
         </div>
 
-        <!-- MODO 2 GRUPOS ESPECIAL -->
         <div id="contornos-esp-modo-grupos" class="hidden bg-purple-800/90 p-4 rounded-xl border border-yellow-400/50 mb-4 text-slate-800">
           <p class="text-xs font-extrabold text-yellow-300 mb-3">Configuración de los 2 Grupos para Plato Especial:</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,12 +201,11 @@
         </div>
       </div>
 
-      <!-- LISTADO DE TODOS LOS PLATOS -->
+      <!-- LISTADO DE PLATOS -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
         <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados</h3>
         <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
       </div>
-
     </section>
 
     <!-- SECCIÓN 2: MENÚ POR DÍAS -->
@@ -291,7 +285,7 @@
 
     <!-- SECCIÓN 6: LISTA DE CONTACTOS DE CLIENTES (COLORES MORADO, LILA Y AMARILLO) -->
     <section id="tab-clientes" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+      <div class="bg-white p-6 rounded-2xl border-2 border-purple-300 shadow-sm">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
           <div>
             <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
@@ -422,13 +416,13 @@
       try {
         let res;
         if (idEditar) {
-          res = await fetch(`${API_URL}/warehouses?id=eq.${idEditar}`, {
+          res = await fetch(API_URL + "/warehouses?id=eq." + idEditar, {
             method: "PATCH",
             headers: HEADERS,
             body: JSON.stringify({ codigo, nombre, direccion })
           });
         } else {
-          res = await fetch(`${API_URL}/warehouses`, {
+          res = await fetch(API_URL + "/warehouses", {
             method: "POST",
             headers: HEADERS,
             body: JSON.stringify([{ codigo, nombre, direccion }])
@@ -473,7 +467,7 @@
     async function cargarWarehouses() {
       const cont = document.getElementById("lista-warehouses");
       try {
-        const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/warehouses?select=*&order=codigo", { headers: HEADERS });
         const data = await res.json();
         listaWarehousesGlobal = data || [];
         if (!data || data.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
@@ -503,13 +497,13 @@
       try {
         let res;
         if (idEditar) {
-          res = await fetch(`${API_URL}/contornos?id=eq.${idEditar}`, {
+          res = await fetch(API_URL + "/contornos?id=eq." + idEditar, {
             method: "PATCH",
             headers: HEADERS,
             body: JSON.stringify({ codigo, nombre, descripcion })
           });
         } else {
-          res = await fetch(`${API_URL}/contornos`, {
+          res = await fetch(API_URL + "/contornos", {
             method: "POST",
             headers: HEADERS,
             body: JSON.stringify([{ codigo, nombre, descripcion }])
@@ -561,7 +555,7 @@
       const checkEspG2 = document.getElementById("check-contornos-esp-g2");
 
       try {
-        const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/contornos?select=*&order=codigo", { headers: HEADERS });
         const data = await res.json();
         listaContornosGlobal = data || [];
         if (!data || data.length === 0) {
@@ -633,12 +627,12 @@
     // ================= PLATOS =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
-      const idEditar = document.getElementById(`${pfx}id-editar`).value;
-      const codigo = document.getElementById(`${pfx}codigo`).value.trim();
-      const nombre = document.getElementById(`${pfx}nombre`).value.trim();
-      const foto_url = document.getElementById(`${pfx}foto`).value.trim();
-      const descripcion = document.getElementById(`${pfx}desc`).value.trim();
-      const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
+      const idEditar = document.getElementById(pfx + "id-editar").value;
+      const codigo = document.getElementById(pfx + "codigo").value.trim();
+      const nombre = document.getElementById(pfx + "nombre").value.trim();
+      const foto_url = document.getElementById(pfx + "foto").value.trim();
+      const descripcion = document.getElementById(pfx + "desc").value.trim();
+      const modoContornos = document.getElementById(pfx + "max-contornos").value;
 
       let precio = 14.99;
       if (esEspecial) {
@@ -689,13 +683,13 @@
         };
 
         if (idEditar) {
-          res = await fetch(`${API_URL}/platos?id=eq.${idEditar}`, {
+          res = await fetch(API_URL + "/platos?id=eq." + idEditar, {
             method: "PATCH",
             headers: HEADERS,
             body: JSON.stringify(payload)
           });
         } else {
-          res = await fetch(`${API_URL}/platos`, {
+          res = await fetch(API_URL + "/platos", {
             method: "POST",
             headers: HEADERS,
             body: JSON.stringify([payload])
@@ -722,19 +716,19 @@
       const p = listaPlatosGlobal.find(x => x.id === id);
       if (!p) return;
       const esEspecial = parseFloat(p.precio) !== 14.99;
-      const pfx = esEspecial ? "plato-esp-" : "plato-\";
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
 
-      document.getElementById(`${pfx}id-editar`).value = p.id;
-      document.getElementById(`${pfx}codigo`).value = p.codigo || "";
-      document.getElementById(`${pfx}nombre`).value = p.nombre || "";
-      document.getElementById(`${pfx}foto`).value = p.foto_url || "";
-      document.getElementById(`${pfx}desc`).value = p.descripcion || "";
+      document.getElementById(pfx + "id-editar").value = p.id;
+      document.getElementById(pfx + "codigo").value = p.codigo || "";
+      document.getElementById(pfx + "nombre").value = p.nombre || "";
+      document.getElementById(pfx + "foto").value = p.foto_url || "";
+      document.getElementById(pfx + "desc").value = p.descripcion || "";
 
       const contConfig = p.contornos_disponibles;
       const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
 
       if (esGrupos) {
-        document.getElementById(`${pfx}max-contornos`).value = "grupos";
+        document.getElementById(pfx + "max-contornos").value = "grupos";
         alternarModoContornos(esEspecial);
         const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
         const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
@@ -745,7 +739,7 @@
           cb.checked = (contConfig.grupo2 || []).includes(parseInt(cb.value));
         });
       } else {
-        document.getElementById(`${pfx}max-contornos`).value = p.max_contornos || 3;
+        document.getElementById(pfx + "max-contornos").value = p.max_contornos || 3;
         alternarModoContornos(esEspecial);
         const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
         const checkboxes = document.querySelectorAll(`input[name="${cbName}"]`);
@@ -771,12 +765,12 @@
 
     function cancelarEdicionPlato(esEspecial) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
-      document.getElementById(`${pfx}id-editar`).value = "";
-      document.getElementById(`${pfx}codigo`).value = "";
-      document.getElementById(`${pfx}nombre`).value = "";
-      document.getElementById(`${pfx}foto`).value = "";
-      document.getElementById(`${pfx}desc`).value = "";
-      document.getElementById(`${pfx}max-contornos`).value = "3";
+      document.getElementById(pfx + "id-editar").value = "";
+      document.getElementById(pfx + "codigo").value = "";
+      document.getElementById(pfx + "nombre").value = "";
+      document.getElementById(pfx + "foto").value = "";
+      document.getElementById(pfx + "desc").value = "";
+      document.getElementById(pfx + "max-contornos").value = "3";
       alternarModoContornos(esEspecial);
 
       if (esEspecial) {
@@ -797,7 +791,7 @@
       const cont = document.getElementById("lista-platos-tabla");
       const sel = document.getElementById("select-agregar-plato");
       try {
-        const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/platos?select=*&order=nombre", { headers: HEADERS });
         const data = await res.json();
         listaPlatosGlobal = data || [];
         if (!data || data.length === 0) {
@@ -828,7 +822,7 @@
           return `
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3.5 bg-white border ${esEsp ? 'border-yellow-400 bg-yellow-50/20' : 'border-purple-200'} rounded-xl gap-3 shadow-sm">
               <div class="flex items-center gap-3">
-                ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'\" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
+                ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
                 <div>
                   <div class="flex items-center gap-2">
                     <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold">${p.codigo}</span>
@@ -859,7 +853,7 @@
 
     async function eliminarPlato(id) {
       if (confirm("¿Eliminar este plato?")) {
-        await fetch(`${API_URL}/platos?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        await fetch(API_URL + "/platos?id=eq." + id, { method: "DELETE", headers: HEADERS });
         cargarPlatos();
       }
     }
@@ -879,10 +873,10 @@
     }
 
     async function cargarMenuDia(dia) {
-      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${dia}:`;
+      document.getElementById("dia-seleccionado-titulo").innerText = "Platos asignados para el " + dia + ":";
       const cont = document.getElementById("platos-dia-activos");
       try {
-        const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${dia}`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/menu_dias?select=id,platos(*)&dia_semana=eq." + dia, { headers: HEADERS });
         const data = await res.json();
         if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400 col-span-3">No hay platos asignados a este día.</p>`;
         cont.innerHTML = data.map(item => `
@@ -901,7 +895,7 @@
 
     async function asignarPlatoADia() {
       const plato_id = document.getElementById("select-agregar-plato").value;
-      const res = await fetch(`${API_URL}/menu_dias`, {
+      const res = await fetch(API_URL + "/menu_dias", {
         method: "POST",
         headers: HEADERS,
         body: JSON.stringify([{ dia_semana: diaActual, plato_id }])
@@ -915,7 +909,7 @@
     }
 
     async function quitarPlatoDeDia(id) {
-      await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+      await fetch(API_URL + "/menu_dias?id=eq." + id, { method: "DELETE", headers: HEADERS });
       cargarMenuDia(diaActual);
     }
 
@@ -923,7 +917,7 @@
     async function cargarCocina() {
       const cont = document.getElementById("lista-pedidos-cocina");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&entregado=eq.false&order=dia_entrega`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/pedidos?select=*&entregado=eq.false&order=dia_entrega", { headers: HEADERS });
         const data = await res.json();
         if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos pendientes en cocina.</p>`;
         cont.innerHTML = data.map(p => `
@@ -945,7 +939,7 @@
     async function cargarEntregas() {
       const cont = document.getElementById("lista-entregas");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&order=dia_entrega`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/pedidos?select=*&order=dia_entrega", { headers: HEADERS });
         const data = await res.json();
         if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos registrados para entrega.</p>`;
 
@@ -977,7 +971,7 @@
 
     async function marcarEntregado(id) {
       const operador = document.getElementById("admin-operador").value.trim() || "Admin";
-      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+      await fetch(API_URL + "/pedidos?id=eq." + id, {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({
@@ -1002,7 +996,7 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_URL}/alertas`, {
+        const res = await fetch(API_URL + "/alertas", {
           method: "POST",
           headers: HEADERS,
           body: JSON.stringify([{ titulo, tipo, mensaje, activa: true }])
@@ -1026,7 +1020,7 @@
     async function cargarAlertas() {
       const cont = document.getElementById("lista-alertas");
       try {
-        const res = await fetch(`${API_URL}/alertas?select=*&order=creado_en.desc`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/alertas?select=*&order=creado_en.desc", { headers: HEADERS });
         const data = await res.json();
         if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay alertas publicadas.</p>`;
 
@@ -1057,7 +1051,7 @@
     }
 
     async function toggleAlerta(id, estado) {
-      await fetch(`${API_URL}/alertas?id=eq.${id}`, {
+      await fetch(API_URL + "/alertas?id=eq." + id, {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({ activa: estado })
@@ -1067,7 +1061,7 @@
 
     async function eliminarAlerta(id) {
       if (confirm("¿Eliminar esta alerta?")) {
-        await fetch(`${API_URL}/alertas?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        await fetch(API_URL + "/alertas?id=eq." + id, { method: "DELETE", headers: HEADERS });
         cargarAlertas();
       }
     }
@@ -1076,12 +1070,11 @@
     async function cargarClientesLista() {
       const tbody = document.getElementById("tabla-clientes-body");
       try {
-        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/clientes?select=*&order=nombre.asc", { headers: HEADERS });
         let datos = await res.json();
         
-        // Si la tabla clientes no responde o está vacía, extraemos de pedidos
         if (!datos || datos.length === 0) {
-          const resPed = await fetch(`${API_URL}/pedidos?select=cliente_nombre,cliente_telefono,warehouse_codigo&order=cliente_nombre.asc`, { headers: HEADERS });
+          const resPed = await fetch(API_URL + "/pedidos?select=cliente_nombre,cliente_telefono,warehouse_codigo&order=cliente_nombre.asc", { headers: HEADERS });
           const pedidos = await resPed.json();
           if (pedidos && pedidos.length > 0) {
             const mapa = {};
@@ -1177,9 +1170,9 @@ END:VCARD`;
     async function toggleVetarCliente(id, estadoActual) {
       if (!id) return alert("Este cliente proviene del historial de pedidos. Puedes vetarlo registrándolo en la tabla clientes.");
       const accion = estadoActual ? "desvetar" : "vetar (congelar)";
-      if (!confirm(`¿Estás seguro de que deseas ${accion} la cuenta de este usuario?`)) return;
+      if (!confirm("¿Estás seguro de que deseas " + accion + " la cuenta de este usuario?")) return;
 
-      await fetch(`${API_URL}/clientes?id=eq.${id}`, {
+      await fetch(API_URL + "/clientes?id=eq." + id, {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({ congelado: !estadoActual })
@@ -1212,7 +1205,7 @@ END:VCARD`;
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_URL}/administradores`, {
+        const res = await fetch(API_URL + "/administradores", {
           method: "POST",
           headers: HEADERS,
           body: JSON.stringify([{ nombre, usuario, rol, pin_acceso }])
@@ -1238,7 +1231,7 @@ END:VCARD`;
     async function cargarAdministradores() {
       const cont = document.getElementById("lista-administradores");
       try {
-        const res = await fetch(`${API_URL}/administradores?select=id,nombre,usuario,rol&order=nombre`, { headers: HEADERS });
+        const res = await fetch(API_URL + "/administradores?select=id,nombre,usuario,rol&order=nombre", { headers: HEADERS });
         const data = await res.json();
         if (!data || data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay administradores registrados.</p>`;
         cont.innerHTML = data.map(adm => `
@@ -1258,7 +1251,7 @@ END:VCARD`;
 
     async function eliminarAdmin(id) {
       if (confirm("¿Eliminar este administrador?")) {
-        await fetch(`${API_URL}/administradores?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        await fetch(API_URL + "/administradores?id=eq." + id, { method: "DELETE", headers: HEADERS });
         cargarAdministradores();
       }
     }
