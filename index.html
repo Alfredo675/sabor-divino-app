@@ -6,7 +6,7 @@
   <title>Sabor Divino - Menú Ejecutivo Diario</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-16">
+<body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-32">
 
   <!-- BARRA SUPERIOR (MORADO Y AMARILLO) -->
   <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
@@ -81,13 +81,54 @@
     </div>
 
     <!-- CONTENEDOR DE PLATOS -->
-    <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
       <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-purple-200 text-purple-800 font-bold shadow-sm">
         Cargando menú fresco...
       </div>
     </div>
 
   </main>
+
+  <!-- RECIBO / CARRITO FLOTANTE SIEMPRE VISIBLE (INFERIOR FIJO) -->
+  <div id="barra-carrito-flotante" class="fixed bottom-0 left-0 right-0 z-40 bg-purple-950 text-white border-t-4 border-yellow-400 shadow-2xl transition-all">
+    <div class="max-w-4xl mx-auto px-4 py-3">
+      
+      <!-- CABECERA DE LA BARRA RESUMEN -->
+      <div class="flex justify-between items-center cursor-pointer" onclick="alternarDesgloseCarrito()">
+        <div class="flex items-center gap-3">
+          <div class="relative bg-yellow-400 text-purple-950 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow">
+            🛒
+            <span id="carrito-badge-count" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-purple-950">0</span>
+          </div>
+          <div>
+            <h4 class="text-xs sm:text-sm font-black flex items-center gap-1">
+              Mi Recibo de Pedido 
+              <span id="carrito-flecha-toggle" class="text-[10px] text-yellow-300">▲ Ver detalle</span>
+            </h4>
+            <p id="carrito-resumen-texto" class="text-[11px] text-purple-200">0 platos agregados</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="text-[10px] uppercase font-bold text-yellow-300 block">Total Est.:</span>
+            <span id="carrito-total-precio" class="text-base sm:text-lg font-black text-white leading-none">$0.00</span>
+          </div>
+          <button onclick="event.stopPropagation(); abrirModalFinalizarCompra()" id="btn-finalizar-flotante" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-4 py-2.5 rounded-xl text-xs shadow transition border border-yellow-500 whitespace-nowrap">
+            Confirmar Pedido ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- DESGLOSE EXPANDIBLE DEL RECIBO -->
+      <div id="carrito-desglose-panel" class="hidden mt-3 pt-3 border-t border-purple-800 max-h-60 overflow-y-auto space-y-2">
+        <div id="carrito-items-lista" class="space-y-2 text-xs">
+          <!-- Items del carrito -->
+        </div>
+      </div>
+
+    </div>
+  </div>
 
   <!-- MODAL DE REGISTRO E INICIO DE SESIÓN -->
   <div id="modal-auth" class="hidden fixed inset-0 bg-purple-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -152,7 +193,7 @@
     </div>
   </div>
 
-  <!-- MODAL PARA PEDIR PLATO -->
+  <!-- MODAL PARA AGREGAR PLATO AL CARRITO/RECIBO -->
   <div id="modal-pedido" class="hidden fixed inset-0 bg-purple-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-2 border-yellow-400">
       
@@ -172,12 +213,12 @@
         <div id="modal-contornos-lista" class="space-y-2"></div>
       </div>
 
-      <!-- FORMULARIO DE CLIENTE -->
+      <!-- RESUMEN DE ENTREGA -->
       <div class="space-y-3 mb-5">
         <div class="bg-purple-100/70 p-3 rounded-xl border border-purple-200">
           <p class="text-[11px] text-purple-900 font-bold">Cliente: <span id="pedido-resumen-nombre" class="font-extrabold text-purple-950">No registrado</span></p>
           <p class="text-[11px] text-purple-800 font-medium">Warehouse: <span id="pedido-resumen-wh" class="font-bold text-purple-950">-</span></p>
-          <p class="text-[11px] text-purple-900 font-bold mt-1">Fecha Entrega: <span id="pedido-resumen-fecha" class="font-extrabold text-yellow-700">-</span></p>
+          <p class="text-[11px] text-purple-900 font-bold mt-1">Fecha Programada: <span id="pedido-resumen-fecha" class="font-extrabold text-yellow-700">-</span></p>
         </div>
 
         <div>
@@ -189,7 +230,9 @@
       <!-- BOTONES MODAL -->
       <div class="flex gap-3">
         <button onclick="cerrarModalPedido()" class="flex-1 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold py-2.5 rounded-xl text-xs transition">Cancelar</button>
-        <button onclick="confirmarPedidoCliente()" id="btn-confirmar-pedido" class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black py-2.5 rounded-xl text-xs shadow transition border border-yellow-500">Confirmar Pedido</button>
+        <button onclick="agregarAlCarrito()" id="btn-agregar-carrito" class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black py-2.5 rounded-xl text-xs shadow transition border border-yellow-500">
+          🛒 Agregar al Recibo
+        </button>
       </div>
 
     </div>
@@ -217,8 +260,12 @@
     let clienteActual = null;
     let modoEsRegistro = true;
 
+    // ESTADO DEL RECIBO / CARRITO
+    let carritoPedidos = [];
+
     window.onload = async function() {
       recuperarSesionCliente();
+      recuperarCarrito();
       await cargarAlertasCliente();
       await cargarWarehousesCliente();
       await cargarContornosCliente();
@@ -233,15 +280,12 @@
         const fechaTarget = new Date(ahora.getTime());
         fechaTarget.setDate(ahora.getDate() + i);
 
-        // La hora fija de entrega interna es 11:00 AM
         const horaEntrega = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 11, 0, 0);
-        // Límite de corte: 16 horas antes (7:00 PM del día anterior)
         const horaLimiteCorte = new Date(horaEntrega.getTime() - (16 * 60 * 60 * 1000));
 
         let fechaEfectiva = fechaTarget;
         let esParaSemanaSiguiente = false;
 
-        // Si ya pasaron las 16h antes, se agenda para la siguiente semana
         if (ahora.getTime() > horaLimiteCorte.getTime()) {
           fechaEfectiva = new Date(fechaTarget.getTime() + (7 * 24 * 60 * 60 * 1000));
           esParaSemanaSiguiente = true;
@@ -601,12 +645,10 @@
         const max = plato.max_contornos || 3;
         labelCont.innerText = max === 1 ? "Elige 1 contorno para este plato:" : `Elige hasta ${max} contornos:`;
 
-        // Si contConfig es un array numérico con IDs, filtramos; si está vacío o dice "Todos", mostramos todos los contornos disponibles
         let disponibles = listaContornosGlobal;
         if (Array.isArray(contConfig) && contConfig.length > 0 && typeof contConfig[0] === 'number') {
           disponibles = listaContornosGlobal.filter(c => contConfig.includes(c.id));
         }
-
         if (disponibles.length === 0) disponibles = listaContornosGlobal;
 
         listaCont.innerHTML = `
@@ -628,21 +670,28 @@
       document.getElementById("modal-pedido").classList.add("hidden");
     }
 
-    async function confirmarPedidoCliente() {
+    // ================= FUNCIONES DEL CARRITO / RECIBO EN VIVO =================
+    function recuperarCarrito() {
+      const guardado = localStorage.getItem("sabor_divino_carrito");
+      if (guardado) {
+        try {
+          carritoPedidos = JSON.parse(guardado);
+        } catch (e) {
+          carritoPedidos = [];
+        }
+      }
+      actualizarBarraCarrito();
+    }
+
+    function guardarCarritoEnStorage() {
+      localStorage.setItem("sabor_divino_carrito", JSON.stringify(carritoPedidos));
+      actualizarBarraCarrito();
+    }
+
+    function agregarAlCarrito() {
       if (!clienteActual) return abrirModalRegistro(true);
 
       const cantidad = parseInt(document.getElementById("pedido-cantidad").value) || 1;
-
-      // Verificar si el cliente está congelado/vetado
-      try {
-        const resCli = await fetch(`${API_URL}/clientes?select=congelado&id=eq.${clienteActual.id}`, { headers: HEADERS });
-        const clientes = await resCli.json();
-        if (clientes && clientes.length > 0 && clientes[0].congelado) {
-          return alert("Tu cuenta se encuentra temporalmente congelada para nuevos pedidos. Por favor comunícate con administración.");
-        }
-      } catch (e) {}
-
-      // Recoger contornos seleccionados
       let contornosTexto = "";
       const contConfig = platoActualModal.contornos_disponibles;
       const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
@@ -658,44 +707,152 @@
         contornosTexto = seleccionados.join(", ");
       }
 
-      const btn = document.getElementById("btn-confirmar-pedido");
-      btn.innerText = "Enviando pedido...";
+      const precioUnit = parseFloat(platoActualModal.precio) || 14.99;
+      const subtotalItem = precioUnit * cantidad;
+
+      const itemRecibo = {
+        idTemp: Date.now() + Math.random(),
+        platoId: platoActualModal.id,
+        platoNombre: platoActualModal.nombre,
+        platoCodigo: platoActualModal.codigo,
+        contornos: contornosTexto,
+        cantidad: cantidad,
+        precioUnitario: precioUnit,
+        subtotal: subtotalItem,
+        diaSemana: diaSeleccionadoObj.diaSemana,
+        diaNum: diaSeleccionadoObj.diaNum,
+        mesNombre: diaSeleccionadoObj.mesNombre,
+        fechaISO: diaSeleccionadoObj.fechaISO,
+        warehouse: clienteActual.direccion || "Amazon Warehouse"
+      };
+
+      carritoPedidos.push(itemRecibo);
+      guardarCarritoEnStorage();
+      cerrarModalPedido();
+
+      // Abrir desglose para que vea el producto agregado en su recibo
+      document.getElementById("carrito-desglose-panel").classList.remove("hidden");
+      document.getElementById("carrito-flecha-toggle").innerText = "▼ Ocultar detalle";
+    }
+
+    function alternarDesgloseCarrito() {
+      const panel = document.getElementById("carrito-desglose-panel");
+      const flecha = document.getElementById("carrito-flecha-toggle");
+      if (panel.classList.contains("hidden")) {
+        panel.classList.remove("hidden");
+        flecha.innerText = "▼ Ocultar detalle";
+      } else {
+        panel.classList.add("hidden");
+        flecha.innerText = "▲ Ver detalle";
+      }
+    }
+
+    function eliminarItemCarrito(idTemp) {
+      carritoPedidos = carritoPedidos.filter(x => x.idTemp !== idTemp);
+      guardarCarritoEnStorage();
+    }
+
+    function actualizarBarraCarrito() {
+      const totalPlatos = carritoPedidos.reduce((acc, x) => acc + x.cantidad, 0);
+      const totalDinero = carritoPedidos.reduce((acc, x) => acc + x.subtotal, 0);
+
+      document.getElementById("carrito-badge-count").innerText = totalPlatos;
+      document.getElementById("carrito-total-precio").innerText = `$${totalDinero.toFixed(2)}`;
+      
+      const resumenTxt = document.getElementById("carrito-resumen-texto");
+      if (totalPlatos === 0) {
+        resumenTxt.innerText = "Recibo vacío — Toca 'Pedir Almuerzo' para agregar";
+      } else {
+        resumenTxt.innerText = `${totalPlatos} plato${totalPlatos > 1 ? 's' : ''} en tu recibo para delivery`;
+      }
+
+      // Renderizar la lista dentro del panel
+      const contenedorLista = document.getElementById("carrito-items-lista");
+      if (carritoPedidos.length === 0) {
+        contenedorLista.innerHTML = `<p class="text-purple-300 italic p-2 text-center">No has agregado platos a tu recibo todavía.</p>`;
+        return;
+      }
+
+      contenedorLista.innerHTML = carritoPedidos.map(item => `
+        <div class="bg-purple-900/90 border border-purple-700 rounded-xl p-2.5 flex justify-between items-center gap-2">
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="bg-yellow-400 text-purple-950 font-black px-1.5 py-0.5 rounded text-[10px]">${item.platoCodigo}</span>
+              <strong class="text-white text-xs">${item.platoNombre}</strong>
+              <span class="text-purple-300 font-bold text-[11px]">(x${item.cantidad})</span>
+            </div>
+            <p class="text-[10px] text-purple-200 mt-0.5">🥗 Contornos: <strong class="text-yellow-300">${item.contornos}</strong></p>
+            <p class="text-[10px] text-purple-300">📅 Entrega: ${item.diaSemana} ${item.diaNum} ${item.mesNombre} | 🏢 ${item.warehouse}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-yellow-300 text-xs">$${item.subtotal.toFixed(2)}</span>
+            <button onclick="eliminarItemCarrito(${item.idTemp})" class="text-red-400 hover:text-red-200 font-black p-1 text-xs" title="Quitar este plato">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function abrirModalFinalizarCompra() {
+      if (!clienteActual) return abrirModalRegistro(true);
+
+      if (carritoPedidos.length === 0) {
+        return alert("Tu recibo está vacío. Selecciona un plato del menú primero.");
+      }
+
+      // Verificar si el cliente está congelado/vetado
+      try {
+        const resCli = await fetch(`${API_URL}/clientes?select=congelado&id=eq.${clienteActual.id}`, { headers: HEADERS });
+        const clientes = await resCli.json();
+        if (clientes && clientes.length > 0 && clientes[0].congelado) {
+          return alert("Tu cuenta se encuentra temporalmente congelada para nuevos pedidos. Por favor comunícate con administración.");
+        }
+      } catch (e) {}
+
+      const totalDinero = carritoPedidos.reduce((acc, x) => acc + x.subtotal, 0);
+      const confirmar = confirm(`¿Deseas confirmar tu pedido de ${carritoPedidos.length} plato(s) por un valor total de $${totalDinero.toFixed(2)} + Tax?`);
+      if (!confirmar) return;
+
+      const btn = document.getElementById("btn-finalizar-flotante");
+      btn.innerText = "Enviando pedidos...";
       btn.disabled = true;
 
       try {
-        const randomNum = String(Math.floor(Math.random() * 900) + 100);
         const warehouseCod = clienteActual.direccion || "W1";
-        const codigoEtiqueta = `${warehouseCod}/${platoActualModal.codigo}/${clienteActual.nombre}/${contornosTexto.slice(0, 15)}/${randomNum}`;
-
-        const payload = {
-          cliente_nombre: `${clienteActual.nombre} ${clienteActual.apellido || ''}`.trim(),
-          cliente_telefono: clienteActual.telefono,
-          warehouse_codigo: warehouseCod,
-          plato_nombre: platoActualModal.nombre,
-          contornos_nombres: contornosTexto,
-          cantidad: cantidad,
-          dia_semana: diaSeleccionadoObj.diaSemana,
-          dia_entrega: diaSeleccionadoObj.fechaISO,
-          codigo_etiqueta: codigoEtiqueta,
-          entregado: false
-        };
+        const pedidosPayload = carritoPedidos.map(item => {
+          const randomNum = String(Math.floor(Math.random() * 900) + 100);
+          const codigoEtiqueta = `${warehouseCod}/${item.platoCodigo}/${clienteActual.nombre}/${item.contornos.slice(0, 15)}/${randomNum}`;
+          return {
+            cliente_nombre: `${clienteActual.nombre} ${clienteActual.apellido || ''}`.trim(),
+            cliente_telefono: clienteActual.telefono,
+            warehouse_codigo: warehouseCod,
+            plato_nombre: item.platoNombre,
+            contornos_nombres: item.contornos,
+            cantidad: item.cantidad,
+            dia_semana: item.diaSemana,
+            dia_entrega: item.fechaISO,
+            codigo_etiqueta: codigoEtiqueta,
+            entregado: false
+          };
+        });
 
         const res = await fetch(`${API_URL}/pedidos`, {
           method: "POST",
           headers: HEADERS,
-          body: JSON.stringify([payload])
+          body: JSON.stringify(pedidosPayload)
         });
 
         if (res.ok) {
-          alert(`¡Tu pedido ha sido confirmado con éxito para el ${diaSeleccionadoObj.diaSemana} ${diaSeleccionadoObj.diaNum} ${diaSeleccionadoObj.mesNombre}! Gracias por ordenar con Sabor Divino.`);
-          cerrarModalPedido();
+          alert(`¡Tu pedido completo ha sido confirmado con éxito! El equipo de cocina ya tiene tus etiquetas listas para el delivery en ${warehouseCod}.`);
+          carritoPedidos = [];
+          guardarCarritoEnStorage();
+          document.getElementById("carrito-desglose-panel").classList.add("hidden");
         } else {
-          alert("Hubo un error al registrar el pedido. Intenta nuevamente.");
+          alert("Hubo un error al procesar el pedido. Intenta nuevamente.");
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
       } finally {
-        btn.innerText = "Confirmar Pedido";
+        btn.innerText = "Confirmar Pedido ➔";
         btn.disabled = false;
       }
     }
