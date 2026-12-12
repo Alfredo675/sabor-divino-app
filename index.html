@@ -3,69 +3,396 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sabor Divino - Menú Ejecutivo</title>
+  <title>Sabor Divino - Menú Ejecutivo Diario</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-amber-50 min-h-screen text-stone-800 font-sans">
-  <header class="bg-amber-800 text-white shadow-md p-6 text-center">
-    <h1 class="text-3xl font-extrabold tracking-wide">SABOR DIVINO</h1>
-    <p class="text-amber-200 mt-1 font-medium">Tu Menú Ejecutivo Diario</p>
-  </header>
+<body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-16">
 
-  <main class="max-w-4xl mx-auto p-6">
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-2xl font-bold text-amber-900">Menú del Día</h2>
-      <span class="bg-amber-200 text-amber-900 text-sm font-semibold px-3 py-1 rounded-full">Disponible Hoy</span>
-    </div>
-
-    <!-- Lista de Platos -->
-    <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="col-span-full text-center py-10 text-stone-500 font-medium">
-        Cargando platos frescos de la base de datos...
+  <!-- BARRA SUPERIOR (MORADO Y AMARILLO) -->
+  <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">SD</div>
+        <div>
+          <h1 class="text-xl font-black tracking-wide flex items-center gap-2">
+            SABOR DIVINO
+          </h1>
+          <p class="text-xs text-yellow-300 font-semibold">Tu Menú Ejecutivo Diario</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="bg-purple-800 border border-purple-600 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+          🚚 Delivery en Warehouses
+        </span>
       </div>
     </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 mt-6">
+
+    <!-- ALERTAS PUBLICADAS DESDE ADMIN -->
+    <div id="contenedor-alertas" class="mb-6 space-y-3"></div>
+
+    <!-- SELECTOR DE DÍA DE ENTREGA -->
+    <div class="bg-white p-4 rounded-2xl border-2 border-purple-200 shadow-sm mb-6">
+      <label class="block text-xs font-extrabold uppercase text-purple-950 mb-2">
+        📅 Selecciona el día para recibir tu almuerzo:
+      </label>
+      <div class="flex flex-wrap gap-2" id="botones-dias-menu"></div>
+      <p id="aviso-corte" class="text-[11px] text-purple-700 font-medium mt-2.5"></p>
+    </div>
+
+    <!-- ENCABEZADO DE MENÚ -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+      <div>
+        <h2 id="titulo-dia-menu" class="text-xl font-black text-purple-950">Platos Disponibles</h2>
+        <p class="text-xs text-purple-700 font-medium">Bebida y delivery incluidos en todos los pedidos.</p>
+      </div>
+      <span class="bg-yellow-400 text-purple-950 text-xs font-black px-3 py-1 rounded-full shadow-sm">
+        ✨ Plato Regular: $14.99 + Tax
+      </span>
+    </div>
+
+    <!-- CONTENEDOR DE PLATOS -->
+    <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-purple-200 text-purple-800 font-bold shadow-sm">
+        Cargando menú fresco...
+      </div>
+    </div>
+
   </main>
 
+  <!-- MODAL PARA PEDIR PLATO -->
+  <div id="modal-pedido" class="hidden fixed inset-0 bg-purple-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-2 border-yellow-400">
+      
+      <div class="flex justify-between items-start mb-4 pb-2 border-b border-purple-100">
+        <div>
+          <h3 id="modal-plato-nombre" class="text-lg font-black text-purple-950">Nombre Plato</h3>
+          <p id="modal-plato-precio" class="text-sm font-extrabold text-purple-800"></p>
+        </div>
+        <button onclick="cerrarModalPedido()" class="text-slate-400 hover:text-purple-950 font-bold text-lg p-1">✕</button>
+      </div>
+
+      <!-- SELECCIÓN DE CONTORNOS -->
+      <div id="modal-contornos-seccion" class="mb-5 bg-purple-50 p-4 rounded-2xl border border-purple-200">
+        <label id="modal-contornos-label" class="block text-xs font-extrabold text-purple-950 mb-2">
+          Elige tus contornos:
+        </label>
+        <div id="modal-contornos-lista" class="space-y-2"></div>
+      </div>
+
+      <!-- FORMULARIO DE CLIENTE -->
+      <div class="space-y-3 mb-5">
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Nombre Completo:</label>
+          <input type="text" id="pedido-nombre" placeholder="Ej: Carlos Mendoza" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono (WhatsApp):</label>
+            <input type="tel" id="pedido-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-purple-900 mb-1">Tu Warehouse:</label>
+            <select id="pedido-warehouse" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400 focus:border-purple-800"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Cantidad de platos:</label>
+          <input type="number" id="pedido-cantidad" value="1" min="1" max="20" class="w-24 border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400" />
+        </div>
+      </div>
+
+      <!-- BOTONES MODAL -->
+      <div class="flex gap-3">
+        <button onclick="cerrarModalPedido()" class="flex-1 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold py-2.5 rounded-xl text-xs transition">Cancelar</button>
+        <button onclick="confirmarPedidoCliente()" id="btn-confirmar-pedido" class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black py-2.5 rounded-xl text-xs shadow transition border border-yellow-500">Confirmar Pedido</button>
+      </div>
+
+    </div>
+  </div>
+
   <script>
-    const SUPABASE_URL = "https://zzyagwxoersmguzmjsjf.supabase.co";
-    const SUPABASE_KEY = "sb_publisible_IyuigWUHUF6CXs_UkjY2_Q_TxYZMNlV";
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const API_URL = "https://zzyagwxoersmguzmjsjf.supabase.co/rest/v1";
+    const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eWFnd3hvZXJzbWd1em1qc2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDg2NTgsImV4cCI6MjExMjU4NDY1OH0.z0iYlDBOynJ1HGaAvGiaPa9rOOziZNqHZqCVhhdo0iI";
+    const HEADERS = {
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
 
-    async function cargarMenu() {
-      const container = document.getElementById("menu-container");
+    const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
+    let diaSeleccionado = "Lunes";
+    let listaPlatosActivos = [];
+    let listaContornosGlobal = [];
+    let listaWarehousesGlobal = [];
+    let platoActualModal = null;
+
+    window.onload = async function() {
+      await cargarAlertasCliente();
+      await cargarWarehousesCliente();
+      await cargarContornosCliente();
+      generarBotonesDias();
+      seleccionarDia(DIAS[0]);
+    };
+
+    async function cargarAlertasCliente() {
+      const cont = document.getElementById("contenedor-alertas");
       try {
-        const { data: platos, error } = await supabase.from("platos").select("*");
+        const res = await fetch(API_URL + "/alertas?select=*&activa=eq.true&order=creado_en.desc", { headers: HEADERS });
+        const alertas = await res.json();
+        if (!alertas || alertas.length === 0) return cont.innerHTML = "";
 
-        if (error || !platos || platos.length === 0) {
+        const estilos = {
+          info: "bg-purple-100 border-purple-400 text-purple-950",
+          importante: "bg-yellow-100 border-yellow-400 text-yellow-950",
+          urgente: "bg-red-100 border-red-400 text-red-950"
+        };
+
+        cont.innerHTML = alertas.map(a => `
+          <div class="p-3.5 rounded-2xl border-2 flex items-start gap-3 shadow-sm ${estilos[a.tipo] || estilos.info}">
+            <span class="text-base">📢</span>
+            <div>
+              <strong class="text-xs font-black uppercase tracking-wide block">${a.titulo}</strong>
+              <p class="text-xs mt-0.5 font-medium leading-relaxed">${a.mensaje}</p>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        cont.innerHTML = "";
+      }
+    }
+
+    async function cargarWarehousesCliente() {
+      try {
+        const res = await fetch(API_URL + "/warehouses?select=*&order=codigo", { headers: HEADERS });
+        listaWarehousesGlobal = await res.json() || [];
+        const sel = document.getElementById("pedido-warehouse");
+        sel.innerHTML = listaWarehousesGlobal.map(w => `<option value="${w.codigo}">${w.codigo} - ${w.nombre}</option>`).join("");
+      } catch (e) {}
+    }
+
+    async function cargarContornosCliente() {
+      try {
+        const res = await fetch(API_URL + "/contornos?select=*&order=codigo", { headers: HEADERS });
+        listaContornosGlobal = await res.json() || [];
+      } catch (e) {}
+    }
+
+    function generarBotonesDias() {
+      const cont = document.getElementById("botones-dias-menu");
+      cont.innerHTML = DIAS.map(d => `
+        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-xl border-2 transition ${d === diaSeleccionado ? 'bg-purple-900 text-yellow-300 border-yellow-400 shadow' : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'}">
+          ${d}
+        </button>
+      `).join("");
+    }
+
+    async function seleccionarDia(d) {
+      diaSeleccionado = d;
+      generarBotonesDias();
+      document.getElementById("titulo-dia-menu").innerText = "Menú disponible para el " + d;
+      document.getElementById("aviso-corte").innerText = "⏰ Recuerda que puedes ordenar o modificar tu plato hasta 16 horas antes de la entrega del " + d + ".";
+
+      const container = document.getElementById("menu-container");
+      container.innerHTML = `<div class="col-span-full py-8 text-center text-purple-600 font-bold">Cargando platos para el ${d}...</div>`;
+
+      try {
+        const res = await fetch(API_URL + "/menu_dias?select=id,platos(*)&dia_semana=eq." + d, { headers: HEADERS });
+        const items = await res.json();
+        
+        if (!items || items.length === 0) {
           container.innerHTML = `
-            <div class="col-span-full bg-white rounded-2xl p-8 text-center shadow-sm border border-amber-100">
-              <p class="text-xl font-bold text-amber-900">¡Conexión Exitosa con Supabase!</p>
-              <p class="text-stone-600 mt-2">La aplicación está conectada correctamente a tu base de datos Sabor Divino.</p>
-              <p class="text-sm text-amber-700 mt-4 font-semibold">Listo para agregar platos desde el panel de control.</p>
+            <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-purple-200 shadow-sm">
+              <p class="text-base font-extrabold text-purple-950">No hay platos programados para el ${d} todavía.</p>
+              <p class="text-xs text-purple-600 mt-1">El equipo de cocina los publicará en breve.</p>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = platos.map(plato => `
-          <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-5 flex flex-col justify-between hover:shadow-md transition">
-            <div>
-              <h3 class="text-xl font-bold text-amber-950">${plato.nombre || "Plato Ejecutivo"}</h3>
-              <p class="text-stone-600 text-sm mt-2">${plato.descripcion || "Plato fresco preparado diariamente con los mejores ingredientes."}</p>
+        listaPlatosActivos = items.map(x => x.platos).filter(Boolean);
+
+        container.innerHTML = listaPlatosActivos.map(p => {
+          const precioNum = parseFloat(p.precio) || 14.99;
+          const esEsp = precioNum !== 14.99;
+          return `
+            <div class="bg-white rounded-2xl border-2 ${esEsp ? 'border-yellow-400 bg-yellow-50/10' : 'border-purple-200'} p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+              <div>
+                <div class="flex gap-3 items-start">
+                  ${p.foto_url ? `<img src="${p.foto_url}" class="w-20 h-20 object-cover rounded-xl border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-20 h-20 bg-purple-100 text-purple-800 rounded-xl flex items-center justify-center font-bold text-xs">Sin foto</div>`}
+                  <div class="flex-1">
+                    <span class="bg-purple-900 text-yellow-300 font-mono text-[10px] font-extrabold px-2 py-0.5 rounded">${p.codigo}</span>
+                    <h3 class="text-base font-black text-purple-950 mt-1 leading-tight">${p.nombre}</h3>
+                    <p class="text-xs text-slate-600 mt-1 leading-snug">${p.descripcion || "Preparado fresco con ingredientes seleccionados."}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-purple-100 flex justify-between items-center">
+                <div>
+                  <span class="text-base font-black ${esEsp ? 'text-amber-800' : 'text-purple-900'}">$${precioNum.toFixed(2)}</span>
+                  <span class="text-[10px] text-slate-500 font-semibold block">+ Tax (Bebida inc.)</span>
+                </div>
+                <button onclick="abrirModalPedido(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-4 py-2 rounded-xl text-xs shadow transition border border-yellow-500">
+                  Pedir Almuerzo 🍽️
+                </button>
+              </div>
             </div>
-            <div class="mt-4 flex justify-between items-center pt-3 border-t border-amber-50">
-              <span class="text-lg font-extrabold text-amber-800">$${plato.precio || "12.00"}</span>
-              <button class="bg-amber-800 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-amber-900 transition">Pedir</button>
-            </div>
-          </div>
-        `).join("");
-      } catch (err) {
-        container.innerHTML = `<p class="col-span-full text-center text-red-600 font-semibold">Error al conectar: ${err.message}</p>`;
+          `;
+        }).join("");
+
+      } catch (e) {
+        container.innerHTML = `<div class="col-span-full py-8 text-center text-red-500 font-bold">Error al cargar el menú: ${e.message}</div>`;
       }
     }
 
-    cargarMenu();
+    function abrirModalPedido(platoId) {
+      const plato = listaPlatosActivos.find(x => x.id === platoId);
+      if (!plato) return;
+      platoActualModal = plato;
+
+      document.getElementById("modal-plato-nombre").innerText = plato.nombre + " (" + plato.codigo + ")";
+      const precioNum = parseFloat(plato.precio) || 14.99;
+      document.getElementById("modal-plato-precio").innerText = "$" + precioNum.toFixed(2) + " + Tax (Delivery y bebida incluidos)";
+
+      const contConfig = plato.contornos_disponibles;
+      const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
+      const listaCont = document.getElementById("modal-contornos-lista");
+      const labelCont = document.getElementById("modal-contornos-label");
+
+      if (esGrupos) {
+        labelCont.innerText = "Selecciona 1 opción obligatoria de cada grupo:";
+        const g1 = listaContornosGlobal.filter(c => (contConfig.grupo1 || []).includes(c.id));
+        const g2 = listaContornosGlobal.filter(c => (contConfig.grupo2 || []).includes(c.id));
+
+        listaCont.innerHTML = `
+          <div class="mb-3">
+            <span class="bg-purple-900 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black uppercase">Grupo 1 (Elige 1):</span>
+            <div class="grid grid-cols-2 gap-2 mt-1.5">
+              ${g1.map(c => `
+                <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="radio_g1" value="${c.nombre}" class="text-purple-900" />
+                  <span>${c.nombre}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black uppercase">Grupo 2 (Elige 1):</span>
+            <div class="grid grid-cols-2 gap-2 mt-1.5">
+              ${g2.map(c => `
+                <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="radio_g2" value="${c.nombre}" class="text-purple-900" />
+                  <span>${c.nombre}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        const max = plato.max_contornos || 3;
+        labelCont.innerText = max === 1 ? "Elige 1 contorno para este plato:" : `Elige hasta ${max} contornos:`;
+        const idsHabilitados = Array.isArray(contConfig) && contConfig.length > 0 ? contConfig : listaContornosGlobal.map(c => c.id);
+        const disponibles = listaContornosGlobal.filter(c => idsHabilitados.includes(c.id));
+
+        listaCont.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            ${disponibles.map(c => `
+              <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-purple-200 text-xs font-semibold cursor-pointer">
+                <input type="${max === 1 ? 'radio' : 'checkbox'}" name="input_contornos" value="${c.nombre}" class="rounded text-purple-900" />
+                <span>${c.nombre}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      document.getElementById("modal-pedido").classList.remove("hidden");
+    }
+
+    function cerrarModalPedido() {
+      document.getElementById("modal-pedido").classList.add("hidden");
+    }
+
+    async function confirmarPedidoCliente() {
+      const nombre = document.getElementById("pedido-nombre").value.trim();
+      const telefono = document.getElementById("pedido-telefono").value.trim();
+      const warehouse = document.getElementById("pedido-warehouse").value;
+      const cantidad = parseInt(document.getElementById("pedido-cantidad").value) || 1;
+
+      if (!nombre || !telefono) return alert("Por favor escribe tu nombre y teléfono de contacto.");
+
+      // Verificar si el cliente está vetado
+      try {
+        const resCli = await fetch(API_URL + "/clientes?select=congelado&telefono=eq." + encodeURIComponent(telefono), { headers: HEADERS });
+        const clientes = await resCli.json();
+        if (clientes && clientes.length > 0 && clientes[0].congelado) {
+          return alert("Tu cuenta se encuentra temporalmente congelada para nuevos pedidos. Por favor comunícate con administración.");
+        }
+      } catch (e) {}
+
+      // Recoger contornos seleccionados
+      let contornosTexto = "";
+      const contConfig = platoActualModal.contornos_disponibles;
+      const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
+
+      if (esGrupos) {
+        const radG1 = document.querySelector('input[name="radio_g1"]:checked');
+        const radG2 = document.querySelector('input[name="radio_g2"]:checked');
+        if (!radG1 || !radG2) return alert("Debes seleccionar una opción del Grupo 1 y una del Grupo 2.");
+        contornosTexto = radG1.value + " + " + radG2.value;
+      } else {
+        const seleccionados = Array.from(document.querySelectorAll('input[name="input_contornos"]:checked')).map(cb => cb.value);
+        if (seleccionados.length === 0) return alert("Por favor selecciona al menos un contorno.");
+        contornosTexto = seleccionados.join(", ");
+      }
+
+      const btn = document.getElementById("btn-confirmar-pedido");
+      btn.innerText = "Enviando pedido...";
+      btn.disabled = true;
+
+      try {
+        const hoyStr = new Date().toISOString().split("T")[0];
+        const randomNum = String(Math.floor(Math.random() * 900) + 100);
+        const codigoEtiqueta = `${warehouse}/${platoActualModal.codigo}/${nombre.split(" ")[0]}/${contornosTexto.slice(0, 15)}/${randomNum}`;
+
+        const payload = {
+          cliente_nombre: nombre,
+          cliente_telefono: telefono,
+          warehouse_codigo: warehouse,
+          plato_nombre: platoActualModal.nombre,
+          contornos_nombres: contornosTexto,
+          cantidad: cantidad,
+          dia_semana: diaSeleccionado,
+          dia_entrega: hoyStr,
+          codigo_etiqueta: codigoEtiqueta,
+          entregado: false
+        };
+
+        const res = await fetch(API_URL + "/pedidos", {
+          method: "POST",
+          headers: HEADERS,
+          body: JSON.stringify([payload])
+        });
+
+        if (res.ok) {
+          alert("¡Tu pedido ha sido confirmado con éxito! Gracias por ordenar con Sabor Divino.");
+          cerrarModalPedido();
+        } else {
+          alert("Hubo un error al registrar el pedido. Intenta nuevamente.");
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = "Confirmar Pedido";
+        btn.disabled = false;
+      }
+    }
   </script>
 </body>
 </html>
