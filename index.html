@@ -105,7 +105,7 @@
 
     </div>
 
-    <!-- SELECTOR DE FECHAS DE ENTREGA (CON LÍMITE DE 7:00 AM DEL MISMO DÍA) -->
+    <!-- SELECTOR DE FECHAS DE ENTREGA -->
     <div class="bg-white p-4 rounded-2xl border-2 border-purple-200 shadow-sm mb-6">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 mb-2">
         <label class="block text-xs font-extrabold uppercase text-purple-950">
@@ -342,7 +342,6 @@
       if (clienteActual) cargarEstadoPromocionesCliente();
     };
 
-    // CALCULAR PRÓXIMOS DÍAS: HASTA LAS 7:00 AM DEL MISMO DÍA DE ENTREGA
     function calcularProximosDias() {
       const ahora = new Date();
       listaDiasDisponibles = [];
@@ -351,13 +350,12 @@
         const fechaTarget = new Date(ahora.getTime());
         fechaTarget.setDate(ahora.getDate() + i);
 
-        // Límite exacto: 7:00 AM del mismo día de la entrega
+        // Límite: 7:00 AM del mismo día de la entrega
         const horaLimiteCorte = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 7, 0, 0);
 
         let fechaEfectiva = fechaTarget;
         let esParaSemanaSiguiente = false;
 
-        // Si la entrega es para hoy y ya pasaron las 7:00 AM, se agenda para la siguiente semana
         if (i === 0 && ahora.getTime() >= horaLimiteCorte.getTime()) {
           fechaEfectiva = new Date(fechaTarget.getTime() + (7 * 24 * 60 * 60 * 1000));
           esParaSemanaSiguiente = true;
@@ -420,18 +418,25 @@
       container.innerHTML = `<div class="col-span-full py-8 text-center text-purple-600 font-bold">Cargando platos para el ${itemDia.diaSemana}...</div>`;
 
       try {
-        // Consultar platos específicos del día y platos marcados como "es_comun"
-        const resMenu = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${itemDia.diaSemana}`, { headers: HEADERS });
-        const items = await resMenu.json() || [];
+        let items = [];
+        try {
+          const resMenu = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${itemDia.diaSemana}`, { headers: HEADERS });
+          items = await resMenu.json() || [];
+        } catch (e) { items = []; }
 
-        const resComunes = await fetch(`${API_URL}/platos?es_comun=eq.true&select=*`, { headers: HEADERS });
-        const comunes = await resComunes.json() || [];
+        let comunes = [];
+        try {
+          const resComunes = await fetch(`${API_URL}/platos?es_comun=eq.true&select=*`, { headers: HEADERS });
+          const comData = await resComunes.json();
+          if (Array.isArray(comData)) comunes = comData;
+        } catch (e) { comunes = []; }
 
-        const platosDelDia = items.map(x => x.platos).filter(Boolean);
+        const platosDelDia = Array.isArray(items) ? items.map(x => x.platos).filter(Boolean) : [];
         const mapaPlatos = new Map();
 
-        // Agregar comunes y luego específicos sin duplicar
-        comunes.forEach(p => mapaPlatos.set(p.id, p));
+        if (Array.isArray(comunes)) {
+          comunes.forEach(p => mapaPlatos.set(p.id, p));
+        }
         platosDelDia.forEach(p => mapaPlatos.set(p.id, p));
 
         listaPlatosActivos = Array.from(mapaPlatos.values());
@@ -482,12 +487,11 @@
       }
     }
 
-    // ================= RESUMEN DE PROMOCIÓN 1 Y 2 =================
+    // ================= PROMOCIONES 1 Y 2 =================
     async function cargarEstadoPromocionesCliente() {
       if (!clienteActual) return;
 
       try {
-        // Datos de Promo 1 (Referidos)
         const resCli = await fetch(`${API_URL}/clientes?id=eq.${clienteActual.id}&select=*`, { headers: HEADERS });
         const cliData = await resCli.json();
         if (cliData && cliData[0]) {
@@ -502,7 +506,6 @@
         document.getElementById("p1-concluidos-txt").innerText = ptsConcluidos;
         document.getElementById("p1-pendientes-txt").innerText = ptsPendientes;
 
-        // Datos de Promo 2 (15 Días diferentes en el mes)
         const ahora = new Date();
         const año = ahora.getFullYear();
         const mesIdx = ahora.getMonth();
@@ -515,15 +518,13 @@
         document.getElementById("p2-mes-val").innerText = mesNombreLargo;
         document.getElementById("p2-dias-restantes-val").innerText = diasRestantes;
 
-        // Consultar compras del cliente en el mes por día diferente
         const fechaInicioMes = new Date(año, mesIdx, 1).toISOString().split("T")[0];
         const fechaFinMes = new Date(año, mesIdx + 1, 0).toISOString().split("T")[0];
 
         const resCompras = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(clienteActual.telefono)}&dia_entrega=gte.${fechaInicioMes}&dia_entrega=lte.${fechaFinMes}&select=dia_entrega`, { headers: HEADERS });
         const compras = await resCompras.json() || [];
 
-        // Días únicos
-        const diasUnicos = new Set(compras.map(c => c.dia_entrega));
+        const diasUnicos = new Set(Array.isArray(compras) ? compras.map(c => c.dia_entrega) : []);
         const cantidadDiasDiferentes = diasUnicos.size;
 
         document.getElementById("p2-dias-comprados-val").innerText = cantidadDiasDiferentes;
@@ -655,7 +656,6 @@
             return alert("Por favor completa Nombre, Apellido y Teléfono.");
           }
 
-          // Verificar si ya existe
           const resCheck = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
           const existe = await resCheck.json();
           if (existe && existe.length > 0) {
@@ -663,7 +663,6 @@
             return alert("Este teléfono ya está registrado. Usa 'Ya tengo cuenta'.");
           }
 
-          // Si seleccionó "Otro", enviamos alerta a los administradores
           if (warehouseSel === "Otro") {
             await fetch(`${API_URL}/alertas`, {
               method: "POST",
@@ -677,7 +676,6 @@
             });
           }
 
-          // Si tiene referido, acreditamos 1 punto pendiente al usuario que lo refirió
           if (referidoPor && referidoPor !== telefono) {
             const resRef = await fetch(`${API_URL}/clientes?select=id,puntos_pendientes&telefono=eq.${encodeURIComponent(referidoPor)}`, { headers: HEADERS });
             const refCli = await resRef.json();
@@ -980,7 +978,6 @@
       const totalPlatos = carritoPedidos.reduce((acc, x) => acc + x.cantidad, 0);
       let totalDinero = carritoPedidos.reduce((acc, x) => acc + x.subtotal, 0);
 
-      // Descuento automático Promo 1 si acumula 7 puntos
       let descuentoPromo1 = 0;
       if (clienteActual && (clienteActual.puntos_promo1 || 0) >= 7 && totalPlatos > 0) {
         descuentoPromo1 = 14.99;
@@ -1026,7 +1023,6 @@
       if (!clienteActual) return abrirModalRegistro(true);
       if (carritoPedidos.length === 0) return alert("Tu recibo está vacío.");
 
-      // Verificar si está congelado/vetado
       try {
         const resCli = await fetch(`${API_URL}/clientes?select=congelado,puntos_promo1&id=eq.${clienteActual.id}`, { headers: HEADERS });
         const clientes = await resCli.json();
@@ -1077,11 +1073,9 @@
         });
 
         if (res.ok) {
-          // Si el cliente fue referido por alguien y es su primera compra, convertir el punto pendiente del amigo en punto concluido
           if (clienteActual.referido_por) {
             const resHist = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(clienteActual.telefono)}&select=id`, { headers: HEADERS });
             const historial = await resHist.json() || [];
-            // Si antes de este pedido no tenía compras (o solo estos recién creados)
             if (historial.length <= pedidosPayload.length) {
               const resAmigo = await fetch(`${API_URL}/clientes?select=id,puntos_promo1,puntos_pendientes&telefono=eq.${encodeURIComponent(clienteActual.referido_por)}`, { headers: HEADERS });
               const amigoData = await resAmigo.json();
@@ -1098,7 +1092,6 @@
             }
           }
 
-          // Si el cliente utilizó sus 7 puntos, se los descontamos
           if (tieneDescuentoPromo1) {
             const nuevosPts = (clienteActual.puntos_promo1 || 0) - 7;
             await fetch(`${API_URL}/clientes?id=eq.${clienteActual.id}`, {
