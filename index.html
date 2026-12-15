@@ -35,7 +35,7 @@
 
   <main class="max-w-4xl mx-auto px-4 mt-6">
 
-    <!-- ALERTAS OPERATIVAS -->
+    <!-- ALERTAS OPERATIVAS PÚBLICAS -->
     <div id="contenedor-alertas" class="mb-6 space-y-3"></div>
 
     <!-- TARJETA CLIENTE ACTIVO Y MIS PROMOCIONES (PROMO 1 Y PROMO 2) -->
@@ -112,7 +112,7 @@
           📅 Selecciona la fecha para recibir tu almuerzo:
         </label>
         <span class="text-[11px] bg-yellow-100 text-purple-950 font-black px-2 py-0.5 rounded-full border border-yellow-300">
-          Límite de orden o cambios: hasta las 7:00 AM del mismo día
+          Límite de pedidos y cambios: hasta 16 horas antes de la entrega
         </span>
       </div>
       <div class="flex flex-wrap gap-2" id="botones-dias-menu"></div>
@@ -216,9 +216,9 @@
           <input type="email" id="reg-email" placeholder="carlos@email.com" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
         </div>
 
-        <!-- SELECTOR DE WAREHOUSE (OPCIÓN OTRO INCLUIDA) -->
+        <!-- SELECTOR DE WAREHOUSE -->
         <div>
-          <label class="block text-[11px] font-bold text-purple-900 mb-1">Tu Warehouse de entrega (opcional):</label>
+          <label class="block text-[11px] font-bold text-purple-900 mb-1">Tu Warehouse de entrega:</label>
           <select id="reg-warehouse" onchange="verificarWarehouseOtro()" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400"></select>
           <p id="aviso-wh-otro" class="hidden mt-1.5 p-2 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 font-semibold leading-snug">
             ℹ️ Si tu warehouse no aparece en la lista por favor selecciona "Otro" y termina tu registro, en breve un administrador se comunicará contigo.
@@ -334,7 +334,6 @@
     let modoEsRegistro = true;
     let carritoPedidos = [];
 
-    // Función auxiliar para que solo acepte números y elimine cualquier símbolo o letra
     function limpiarSoloNumeros(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 10);
     }
@@ -362,8 +361,9 @@
         const fechaTarget = new Date(ahora.getTime());
         fechaTarget.setDate(ahora.getDate() + i);
 
-        // Límite: 7:00 AM del mismo día de la entrega
-        const horaLimiteCorte = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 7, 0, 0);
+        // Regla: Entrega fija a las 11:00 AM (no visible). Límite de corte: 16 horas antes (7:00 PM del día anterior)
+        const horaEntrega = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 11, 0, 0);
+        const horaLimiteCorte = new Date(horaEntrega.getTime() - (16 * 60 * 60 * 1000));
 
         let fechaEfectiva = fechaTarget;
         let esParaSemanaSiguiente = false;
@@ -420,10 +420,10 @@
       const avisoBox = document.getElementById("aviso-corte-box");
       if (itemDia.semanaSiguiente) {
         avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-2";
-        avisoBox.innerHTML = `⚠️ <span>Los pedidos para hoy cerraron a las 7:00 AM. Tu almuerzo se entregará el <strong>${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}</strong>.</span>`;
+        avisoBox.innerHTML = `⚠️ <span>Los pedidos cerraron (límite: 16 horas antes de la entrega). Tu almuerzo se entregará el <strong>${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}</strong>.</span>`;
       } else {
         avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 flex items-center gap-2";
-        avisoBox.innerHTML = `⏰ <span>Puedes realizar tu pedido o cambios hasta las <strong>7:00 AM del mismo día de entrega</strong> (${itemDia.diaSemana} ${itemDia.diaNum} ${itemDia.mesNombre}).</span>`;
+        avisoBox.innerHTML = `⏰ <span>Puedes realizar tu pedido o cambios hasta <strong>16 horas antes de la entrega</strong>.</span>`;
       }
 
       const container = document.getElementById("menu-container");
@@ -676,50 +676,29 @@
             return alert("El número de teléfono debe tener exactamente 10 dígitos numéricos (ej: 8185550142).");
           }
 
-          const resCheck = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
-          const existe = await resCheck.json();
-          if (existe && existe.length > 0) {
-            btn.disabled = false;
-            return alert("Este teléfono ya está registrado. Usa la opción 'Ya tengo cuenta'.");
-          }
-
-          if (warehouseSel === "Otro") {
-            await fetch(`${API_URL}/alertas`, {
-              method: "POST",
-              headers: HEADERS,
-              body: JSON.stringify([{
-                titulo: "Nuevo Cliente Seleccionó 'Otro' Warehouse",
-                tipo: "urgente",
-                mensaje: `El cliente ${nombre} ${apellido} (${telefono}) se registró indicando que su Warehouse no aparece en la lista. Por favor contactarlo.`,
-                activa: true
-              }])
-            });
-          }
-
-          if (referidoPor && referidoPor.length === 10 && referidoPor !== telefono) {
-            const resRef = await fetch(`${API_URL}/clientes?select=id,puntos_pendientes&telefono=eq.${encodeURIComponent(referidoPor)}`, { headers: HEADERS });
-            const refCli = await resRef.json();
-            if (refCli && refCli.length > 0) {
-              const ptsPendActuales = refCli[0].puntos_pendientes || 0;
-              await fetch(`${API_URL}/clientes?id=eq.${refCli[0].id}`, {
-                method: "PATCH",
-                headers: HEADERS,
-                body: JSON.stringify({ puntos_pendientes: ptsPendActuales + 1 })
-              });
+          // Verificar si ya existe el teléfono
+          try {
+            const resCheck = await fetch(`${API_URL}/clientes?select=id&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
+            const existe = await resCheck.json();
+            if (existe && Array.isArray(existe) && existe.length > 0) {
+              btn.disabled = false;
+              return alert("Este teléfono ya está registrado. Por favor selecciona 'Ya tengo cuenta' para ingresar.");
             }
-          }
+          } catch (eCheck) {}
 
+          const warehouseFinal = warehouseSel || "Amazon Warehouse";
           const nuevoCliente = {
             nombre,
             apellido,
             telefono,
-            email,
-            direccion: warehouseSel,
-            referido_por: (referidoPor && referidoPor.length === 10) ? referidoPor : null,
-            puntos_promo1: 0,
-            puntos_pendientes: 0,
+            email: email || null,
+            direccion: warehouseFinal,
             congelado: false
           };
+
+          if (referidoPor && referidoPor.length === 10 && referidoPor !== telefono) {
+            nuevoCliente.referido_por = referidoPor;
+          }
 
           const res = await fetch(`${API_URL}/clientes`, {
             method: "POST",
@@ -727,16 +706,39 @@
             body: JSON.stringify([nuevoCliente])
           });
 
-          if (res.ok) {
-            const data = await res.json();
-            clienteActual = (data && data[0]) ? data[0] : nuevoCliente;
-            localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
-            actualizarInterfazUsuario();
-            cerrarModalAuth();
-            cargarEstadoPromocionesCliente();
-            alert("¡Bienvenido a Sabor Divino! Tu cuenta ha sido creada exitosamente.");
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            btn.disabled = false;
+            return alert("No se pudo crear la cuenta: " + (errData.message || res.statusText));
           }
+
+          const data = await res.json().catch(() => []);
+          clienteActual = (data && data[0]) ? data[0] : nuevoCliente;
+          localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
+
+          // Alerta interna opcional si seleccionó Otro
+          if (warehouseSel === "Otro") {
+            try {
+              await fetch(`${API_URL}/alertas`, {
+                method: "POST",
+                headers: HEADERS,
+                body: JSON.stringify([{
+                  titulo: "Cliente Requiere Contacto (Warehouse 'Otro')",
+                  tipo: "informativa",
+                  mensaje: `El cliente ${nombre} ${apellido} (${telefono}) indicó que su warehouse no aparece en la lista.`,
+                  activa: true
+                }])
+              });
+            } catch (eAlert) {}
+          }
+
+          actualizarInterfazUsuario();
+          cerrarModalAuth();
+          cargarEstadoPromocionesCliente();
+          alert("¡Bienvenido a Sabor Divino! Tu cuenta ha sido creada exitosamente.");
+
         } else {
+          // MODO LOGIN
           const telefonoRaw = document.getElementById("login-telefono").value.trim();
           const telefono = extraerSoloDigitos(telefonoRaw);
 
@@ -746,11 +748,11 @@
           }
 
           const res = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
-          const clientes = await res.json();
+          const clientes = await res.json().catch(() => []);
 
           if (!clientes || clientes.length === 0) {
             btn.disabled = false;
-            return alert("No encontramos ninguna cuenta con este teléfono. Por favor regístrate.");
+            return alert("No encontramos ninguna cuenta con este teléfono. Por favor selecciona 'Crear cuenta' para registrarte.");
           }
 
           clienteActual = clientes[0];
@@ -803,9 +805,11 @@
       try {
         const res = await fetch(`${API_URL}/alertas?select=*&activa=eq.true&order=creado_en.desc`, { headers: HEADERS });
         const alertas = await res.json() || [];
-        if (alertas.length === 0) return cont.innerHTML = "";
+        const alertasPublicas = alertas.filter(a => !a.titulo.toLowerCase().includes("otro") && !a.mensaje.toLowerCase().includes("registró indicando"));
+        
+        if (alertasPublicas.length === 0) return cont.innerHTML = "";
 
-        cont.innerHTML = alertas.map(a => `
+        cont.innerHTML = alertasPublicas.map(a => `
           <div class="p-3.5 rounded-2xl border-2 flex items-start gap-3 shadow-sm bg-purple-100 border-purple-400 text-purple-950">
             <span class="text-base">📢</span>
             <div>
