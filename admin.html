@@ -15,11 +15,13 @@
         <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">SD</div>
         <div>
           <h1 class="font-extrabold text-lg leading-tight flex items-center gap-2">
-            Sabor Divino <span class="text-xs bg-purple-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">Panel Operativo</span>
+            Sabor Divino
+            <span class="text-xs bg-purple-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">Panel Operativo</span>
           </h1>
-          <p class="text-xs text-purple-200">Límite de pedidos y cambios: hasta las 7:00 AM del mismo día de entrega</p>
+          <p class="text-xs text-purple-200">Límite de pedidos y cambios: hasta 16 horas antes de la entrega</p>
         </div>
       </div>
+      
       <div class="flex items-center gap-2">
         <input type="text" id="admin-operador" placeholder="Tu nombre (Ej: Grisnel)" class="bg-purple-800 border border-purple-600 text-white placeholder-purple-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-yellow-400" />
         <a href="index.html" target="_blank" class="bg-yellow-400 text-purple-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-yellow-300 transition shadow">Ver Menú Clientes ↗</a>
@@ -78,7 +80,7 @@
         <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
       </div>
 
-      <!-- CREAR PLATO EJECUTIVO ($14.99) CON VIÑETA PLATO COMÚN -->
+      <!-- CREAR PLATO EJECUTIVO ($14.99) -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
         <div class="flex justify-between items-center mb-2">
           <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">🍲 Crear Plato Ejecutivo ($14.99)</h2>
@@ -97,7 +99,6 @@
           </select>
         </div>
 
-        <!-- VIÑETA PLATO COMÚN (FIJO TODOS LOS DÍAS) -->
         <div class="mb-4 bg-yellow-50 p-3 rounded-xl border border-yellow-300 flex items-center gap-3">
           <input type="checkbox" id="plato-es-comun" class="h-4 w-4 text-purple-900 rounded focus:ring-yellow-400 cursor-pointer" />
           <label for="plato-es-comun" class="text-xs font-black text-purple-950 cursor-pointer flex items-center gap-1.5">
@@ -105,7 +106,6 @@
           </label>
         </div>
 
-        <!-- SELECCIÓN DE CONTORNOS MODO SIMPLE -->
         <div id="contornos-modo-simple" class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
           <div class="flex justify-between items-center mb-2">
             <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
@@ -118,7 +118,6 @@
           </div>
         </div>
 
-        <!-- SELECCIÓN DE CONTORNOS MODO 2 GRUPOS -->
         <div id="contornos-modo-grupos" class="hidden bg-purple-50/90 p-4 rounded-xl border border-purple-300 mb-4">
           <p class="text-xs font-extrabold text-purple-900 mb-3">Configuración de los 2 Grupos (1 opción del Grupo 1 y 1 del Grupo 2):</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -145,7 +144,7 @@
         </div>
       </div>
 
-      <!-- PLATOS ESPECIALES (PRECIO EDITABLE CON VIÑETA PLATO COMÚN) -->
+      <!-- PLATOS ESPECIALES -->
       <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
         <div class="flex justify-between items-center mb-2">
           <div class="flex items-center gap-2">
@@ -171,7 +170,6 @@
           </select>
         </div>
 
-        <!-- VIÑETA PLATO COMÚN ESPECIAL -->
         <div class="mb-4 bg-purple-800/80 p-3 rounded-xl border border-yellow-400/50 flex items-center gap-3">
           <input type="checkbox" id="plato-esp-es-comun" class="h-4 w-4 text-yellow-400 rounded focus:ring-yellow-300 cursor-pointer" />
           <label for="plato-esp-es-comun" class="text-xs font-black text-yellow-300 cursor-pointer flex items-center gap-1.5">
@@ -212,6 +210,7 @@
         <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados</h3>
         <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
       </div>
+
     </section>
 
     <!-- SECCIÓN 2: MENÚ POR DÍAS -->
@@ -265,13 +264,14 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: REPORTES (NUEVO TÍTULO EN ADMINISTRADORES) -->
+    <!-- SECCIÓN 5: REPORTES -->
     <section id="tab-reporte" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
           <div>
             <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span> Reporte de Ventas y Platos Obsequiados
+              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span>
+              Reporte de Ventas y Platos Obsequiados
             </h2>
             <p class="text-xs text-purple-700 font-medium">Los platos se computan para el día en que se entregan (no cuando se facturan).</p>
           </div>
@@ -290,7 +290,6 @@
           </div>
         </div>
 
-        <!-- RESUMEN DE VENTAS -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
             <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($14.99)</span>
@@ -309,7 +308,6 @@
           </div>
         </div>
 
-        <!-- TABLA PLATOS OBSEQUIADOS POR PROMOCIÓN -->
         <div class="space-y-6">
           <div>
             <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
@@ -363,46 +361,68 @@
             </div>
           </div>
 
-          <!-- TOTAL GENERAL DE OBSEQUIOS -->
           <div class="p-4 bg-gradient-to-r from-yellow-400 to-amber-300 rounded-xl text-purple-950 flex justify-between items-center font-black text-sm shadow">
             <span>TOTAL DE PLATOS OBSEQUIADOS EN TODAS LAS PROMOCIONES:</span>
             <span id="rep-total-obsequiados-general" class="text-lg bg-purple-950 text-yellow-300 px-3 py-1 rounded-lg">0 Platos</span>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS & AVISOS -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS (DIVIDIDA: BANDEJA INTERNA ADMIN Y COMUNICADOS PÚBLICOS) -->
     <section id="tab-alertas" class="hidden space-y-6">
+      
+      <!-- BANDEJA DE NOVEDADES OPERATIVAS ADMIN -->
+      <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+              📥 Bandeja de Novedades Operativas (Privado Admin)
+            </h2>
+            <p class="text-xs text-purple-700">Registros nuevos, clientes que requieren contacto ('Otro' Warehouse) y órdenes recibidas.</p>
+          </div>
+          <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">
+            🔄 Actualizar
+          </button>
+        </div>
+        <div id="lista-alertas-internas" class="space-y-2.5">
+          <p class="text-xs text-slate-400">Cargando novedades...</p>
+        </div>
+      </div>
+
+      <!-- PROGRAMAR COMUNICADOS PÚBLICOS (CLIENTES) -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">🔔 Programar Alertas & Avisos</h2>
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">📢 Publicar Aviso para Clientes</h2>
+        <p class="text-xs text-purple-600 mb-4">Los avisos que crees aquí aparecerán en la pantalla principal de los clientes.</p>
         <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 mb-6">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-            <input type="text" id="alerta-titulo" placeholder="Título (Ej: Horario Límite de Cambios)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
+            <input type="text" id="alerta-titulo" placeholder="Título (Ej: Promoción Especial)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
             <select id="alerta-tipo" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
               <option value="info">ℹ️ Informativa (Morado)</option>
               <option value="importante">⚠️ Importante (Amarillo)</option>
               <option value="urgente">🚨 Urgente (Rojo)</option>
             </select>
-            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Publicar Alerta</button>
+            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Publicar Aviso</button>
           </div>
-          <textarea id="alerta-mensaje" placeholder="Mensaje para los clientes..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+          <textarea id="alerta-mensaje" placeholder="Mensaje visible para los clientes..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
         </div>
-        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Alertas creadas:</h3>
-        <div id="lista-alertas" class="space-y-3">
-          <p class="text-xs text-purple-400">Cargando alertas...</p>
+
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos activos a clientes:</h3>
+        <div id="lista-alertas-publicas" class="space-y-3">
+          <p class="text-xs text-purple-400">Cargando avisos...</p>
         </div>
       </div>
+
     </section>
 
-    <!-- SECCIÓN 7: CONTACTOS DE CLIENTES CON ESTADO DE PUNTOS PROMO 1 -->
+    <!-- SECCIÓN 7: CONTACTOS DE CLIENTES -->
     <section id="tab-clientes" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
           <div>
             <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span> Lista de Contactos de Clientes
+              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
+              Lista de Contactos de Clientes
             </h2>
             <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos (Promo 1), Warehouse y estado de cuenta.</p>
           </div>
@@ -451,6 +471,7 @@
             <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
           </div>
         </div>
+
         <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
         <div id="lista-administradores" class="space-y-2">
           <p class="text-xs text-purple-400">Cargando administradores...</p>
@@ -503,8 +524,8 @@
       });
       document.getElementById(id).classList.remove("hidden");
       document.getElementById("btn-" + id).className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
-
       if (id === 'tab-reporte') generarReporte();
+      if (id === 'tab-alertas') cargarAlertas();
     }
 
     function alternarModoContornos(esEspecial) {
@@ -526,6 +547,7 @@
       const codigo = document.getElementById("wh-codigo").value.trim();
       const nombre = document.getElementById("wh-nombre").value.trim();
       const direccion = document.getElementById("wh-direccion").value.trim();
+
       if (!codigo || !nombre || !direccion) return alert("Completa todos los campos de Warehouse");
 
       const btn = document.getElementById("btn-wh");
@@ -603,6 +625,7 @@
       const codigo = document.getElementById("contorno-codigo").value.trim();
       const nombre = document.getElementById("contorno-nombre").value.trim();
       const descripcion = document.getElementById("contorno-desc").value.trim();
+
       if (!codigo || !nombre) return alert("Completa código y nombre de contorno");
 
       try {
@@ -704,10 +727,11 @@
 
         checkEspG1.innerHTML = checkG1.innerHTML.replace(/contornos_g1/g, 'contornos_esp_g1');
         checkEspG2.innerHTML = checkG2.innerHTML.replace(/contornos_g2/g, 'contornos_esp_g2');
+
       } catch (e) {}
     }
 
-    // ================= PLATOS (CON SOPORTE DE PLATO COMÚN) =================
+    // ================= PLATOS =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const idEditar = document.getElementById(`${pfx}id-editar`).value;
@@ -727,6 +751,7 @@
 
       let max_contornos = 3;
       let contornosSeleccionados = [];
+
       if (modoContornos === "grupos") {
         max_contornos = 2;
         const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
@@ -820,6 +845,7 @@
       try {
         const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
         listaPlatosGlobal = await res.json() || [];
+
         if (listaPlatosGlobal.length === 0) return cont.innerHTML = "No hay platos creados.";
 
         cont.innerHTML = listaPlatosGlobal.map(p => {
@@ -875,6 +901,7 @@
     async function cargarMenuDia(dia) {
       document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${dia}:`;
       const cont = document.getElementById("platos-dia-activos");
+
       try {
         const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${dia}`, { headers: HEADERS });
         const data = await res.json() || [];
@@ -960,10 +987,8 @@
 
         document.getElementById("rep-cant-ejecutivos").innerText = `${cantEjecutivos} platos`;
         document.getElementById("rep-monto-ejecutivos").innerText = `$${montoEjecutivos.toFixed(2)} USD`;
-
         document.getElementById("rep-cant-especiales").innerText = `${cantEspeciales} platos`;
         document.getElementById("rep-monto-especiales").innerText = `$${montoEspeciales.toFixed(2)} USD`;
-
         document.getElementById("rep-cant-total").innerText = `${cantEjecutivos + cantEspeciales} platos`;
         document.getElementById("rep-monto-total").innerText = `$${(montoEjecutivos + montoEspeciales).toFixed(2)} USD`;
 
@@ -1008,7 +1033,6 @@
 
     // ================= LISTA DE CLIENTES Y PUNTOS =================
     async function cargarClientesLista() {
-      const tbody = document.getElementById("tabla-clientes-body");
       try {
         const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
         listaClientesData = await res.json() || [];
@@ -1022,10 +1046,12 @@
         tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">No hay clientes registrados.</td></tr>`;
         return;
       }
+
       tbody.innerHTML = datos.map((c, i) => {
         const estaVetado = c.congelado === true;
         const ptsConcluidos = c.puntos_promo1 || 0;
         const ptsPendientes = c.puntos_pendientes || 0;
+
         return `
           <tr class="hover:bg-purple-100/60 transition ${estaVetado ? 'bg-red-50/80' : 'bg-white'} border-b border-purple-100">
             <td class="p-3.5 font-extrabold text-purple-950">${c.nombre} ${c.apellido || ''}</td>
@@ -1037,7 +1063,9 @@
               ${ptsPendientes > 0 ? `<span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-1.5 py-0.5 rounded ml-1" title="Pendiente de primera compra">${ptsPendientes} pend.</span>` : ''}
             </td>
             <td class="p-3.5 text-center">
-              ${estaVetado ? `<span class="bg-red-600 text-white font-black px-2 py-0.5 rounded-full text-[10px]">⛔ Vetada</span>` : `<span class="bg-purple-200 text-purple-950 font-bold px-2 py-0.5 rounded-full text-[10px]">Activa</span>`}
+              ${estaVetado 
+                ? `<span class="bg-red-600 text-white font-black px-2 py-0.5 rounded-full text-[10px]">⛔ Vetada</span>`
+                : `<span class="bg-purple-200 text-purple-950 font-bold px-2 py-0.5 rounded-full text-[10px]">Activa</span>`}
             </td>
             <td class="p-3.5 text-center">
               <button onclick="toggleVetarCliente(${c.id}, ${estaVetado})" class="${estaVetado ? 'bg-emerald-600' : 'bg-purple-900'} text-white font-bold px-2.5 py-1 rounded-lg text-xs">
@@ -1062,8 +1090,8 @@
     function filtrarClientesTabla() {
       const q = document.getElementById("buscador-clientes").value.toLowerCase().trim();
       const filtrados = listaClientesData.filter(c => 
-        (c.nombre && c.nombre.toLowerCase().includes(q)) || 
-        (c.apellido && c.apellido.toLowerCase().includes(q)) || 
+        (c.nombre && c.nombre.toLowerCase().includes(q)) ||
+        (c.apellido && c.apellido.toLowerCase().includes(q)) ||
         (c.telefono && c.telefono.toLowerCase().includes(q))
       );
       renderizarTablaClientes(filtrados);
@@ -1075,7 +1103,9 @@
       try {
         const res = await fetch(`${API_URL}/pedidos?select=*&entregado=eq.false&order=dia_entrega`, { headers: HEADERS });
         const data = await res.json() || [];
+
         if (data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos pendientes en cocina.</p>`;
+
         cont.innerHTML = data.map(p => `
           <div class="p-4 bg-purple-50/50 border border-purple-200 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
@@ -1094,7 +1124,9 @@
       try {
         const res = await fetch(`${API_URL}/pedidos?select=*&order=dia_entrega`, { headers: HEADERS });
         const data = await res.json() || [];
+
         if (data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos registrados.</p>`;
+
         cont.innerHTML = data.map(p => `
           <div class="p-4 rounded-xl border flex justify-between items-center ${p.entregado ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-purple-200'}">
             <div>
@@ -1113,7 +1145,11 @@
       await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
         method: "PATCH",
         headers: HEADERS,
-        body: JSON.stringify({ entregado: true, entregado_por: operador, fecha_entregado: new Date().toISOString() })
+        body: JSON.stringify({
+          entregado: true,
+          entregado_por: operador,
+          fecha_entregado: new Date().toISOString()
+        })
       });
       cargarEntregas();
       cargarCocina();
@@ -1123,37 +1159,75 @@
       const titulo = document.getElementById("alerta-titulo").value.trim();
       const tipo = document.getElementById("alerta-tipo").value;
       const mensaje = document.getElementById("alerta-mensaje").value.trim();
+
       if (!titulo || !mensaje) return alert("Completa título y mensaje");
+
       await fetch(`${API_URL}/alertas`, {
         method: "POST",
         headers: HEADERS,
         body: JSON.stringify([{ titulo, tipo, mensaje, activa: true }])
       });
+
       document.getElementById("alerta-titulo").value = "";
       document.getElementById("alerta-mensaje").value = "";
       cargarAlertas();
     }
 
     async function cargarAlertas() {
-      const cont = document.getElementById("lista-alertas");
+      const contInternas = document.getElementById("lista-alertas-internas");
+      const contPublicas = document.getElementById("lista-alertas-publicas");
+
       try {
         const res = await fetch(`${API_URL}/alertas?select=*&order=creado_en.desc`, { headers: HEADERS });
         const data = await res.json() || [];
-        if (data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay alertas publicadas.</p>`;
-        cont.innerHTML = data.map(a => `
-          <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 flex justify-between items-center text-xs">
-            <div>
-              <strong class="font-bold text-purple-950">${a.titulo}</strong>
-              <p class="text-slate-600 mt-0.5">${a.mensaje}</p>
+
+        // Separar entre novedades del sistema (privadas admin) y avisos para clientes
+        const internas = data.filter(a => 
+          a.titulo.toLowerCase().includes("otro") || 
+          a.titulo.toLowerCase().includes("registro") || 
+          a.titulo.toLowerCase().includes("pedido") || 
+          a.mensaje.toLowerCase().includes("registró")
+        );
+        const publicas = data.filter(a => !internas.includes(a));
+
+        // Renderizar internas
+        if (internas.length === 0) {
+          contInternas.innerHTML = `<p class="text-xs text-purple-400 italic">No hay novedades operativas pendientes.</p>`;
+        } else {
+          contInternas.innerHTML = internas.map(a => `
+            <div class="p-3 bg-amber-50/80 rounded-xl border border-amber-300 flex justify-between items-center text-xs">
+              <div>
+                <strong class="font-bold text-amber-950 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span> ${a.titulo}
+                </strong>
+                <p class="text-slate-700 mt-0.5">${a.mensaje}</p>
+                <span class="text-[10px] text-amber-800 font-semibold">${new Date(a.creado_en).toLocaleString()}</span>
+              </div>
+              <button onclick="eliminarAlerta(${a.id})" class="text-red-600 font-bold hover:underline ml-2 whitespace-nowrap">Marcar resuelto ✕</button>
             </div>
-            <button onclick="eliminarAlerta(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
-          </div>
-        `).join("");
+          `).join("");
+        }
+
+        // Renderizar públicas
+        if (publicas.length === 0) {
+          contPublicas.innerHTML = `<p class="text-xs text-purple-400 italic">No hay avisos publicados para clientes.</p>`;
+        } else {
+          contPublicas.innerHTML = publicas.map(a => `
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 flex justify-between items-center text-xs">
+              <div>
+                <strong class="font-bold text-purple-950">${a.titulo}</strong>
+                <p class="text-slate-600 mt-0.5">${a.mensaje}</p>
+              </div>
+              <button onclick="eliminarAlerta(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
+            </div>
+          `).join("");
+        }
+
       } catch (e) {}
     }
 
     async function eliminarAlerta(id) {
-      if (confirm("¿Eliminar alerta?")) {
+      if (confirm("¿Eliminar este aviso?")) {
         await fetch(`${API_URL}/alertas?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
         cargarAlertas();
       }
@@ -1165,12 +1239,15 @@
       const usuario = document.getElementById("admin-usuario").value.trim();
       const rol = document.getElementById("admin-rol").value;
       const pin_acceso = document.getElementById("admin-pin").value.trim();
+
       if (!nombre || !usuario || !pin_acceso) return alert("Completa todos los datos");
+
       await fetch(`${API_URL}/administradores`, {
         method: "POST",
         headers: HEADERS,
         body: JSON.stringify([{ nombre, usuario, rol, pin_acceso }])
       });
+
       document.getElementById("admin-nombre").value = "";
       document.getElementById("admin-usuario").value = "";
       document.getElementById("admin-pin").value = "";
