@@ -177,7 +177,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE REGISTRO / LOGIN CON REFERIDO POR Y WAREHOUSE OTRO -->
+  <!-- MODAL DE REGISTRO / LOGIN CON TELÉFONO DE 10 DÍGITOS -->
   <div id="modal-auth" class="hidden fixed inset-0 bg-purple-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-yellow-400 max-h-[90vh] overflow-y-auto">
       
@@ -207,7 +207,8 @@
 
         <div>
           <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono Móvil (WhatsApp):</label>
-          <input type="tel" id="reg-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+          <input type="tel" id="reg-telefono" maxlength="10" inputmode="numeric" oninput="limpiarSoloNumeros(this)" placeholder="10 dígitos (ej: 8185550142)" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400 font-mono tracking-wider" />
+          <p class="text-[10px] text-purple-600 mt-0.5">Ingresa solo los 10 números, sin espacios ni símbolos.</p>
         </div>
 
         <div>
@@ -227,7 +228,7 @@
         <!-- CAMPO REFERIDO POR -->
         <div class="bg-yellow-50 p-3 rounded-2xl border border-yellow-300">
           <label class="block text-[11px] font-black text-purple-950 mb-1">🎁 Referido por (Teléfono de quien te recomendó):</label>
-          <input type="tel" id="reg-referido-por" placeholder="Número de teléfono de tu amigo (opcional)" class="w-full border border-yellow-400 bg-white rounded-xl p-2 text-xs font-mono text-purple-950 focus:ring-2 focus:ring-purple-700" />
+          <input type="tel" id="reg-referido-por" maxlength="10" inputmode="numeric" oninput="limpiarSoloNumeros(this)" placeholder="10 dígitos (opcional)" class="w-full border border-yellow-400 bg-white rounded-xl p-2 text-xs font-mono tracking-wider text-purple-950 focus:ring-2 focus:ring-purple-700" />
           <p class="text-[10px] text-yellow-800 mt-1 font-medium leading-tight">Al realizar tu primera compra, tu amigo sumará 1 punto para su plato gratis.</p>
         </div>
       </div>
@@ -237,7 +238,8 @@
         <p class="text-xs text-purple-700 font-medium">Ingresa tu número de teléfono registrado:</p>
         <div>
           <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono:</label>
-          <input type="tel" id="login-telefono" placeholder="Ej: 818-555-0142" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-black focus:ring-2 focus:ring-yellow-400" />
+          <input type="tel" id="login-telefono" maxlength="10" inputmode="numeric" oninput="limpiarSoloNumeros(this)" placeholder="10 dígitos (ej: 8185550142)" class="w-full border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-black focus:ring-2 focus:ring-yellow-400 font-mono tracking-wider" />
+          <p class="text-[10px] text-purple-600 mt-0.5">Ingresa solo los 10 números.</p>
         </div>
       </div>
 
@@ -331,6 +333,16 @@
     let clienteActual = null;
     let modoEsRegistro = true;
     let carritoPedidos = [];
+
+    // Función auxiliar para que solo acepte números y elimine cualquier símbolo o letra
+    function limpiarSoloNumeros(input) {
+      input.value = input.value.replace(/\D/g, '').slice(0, 10);
+    }
+
+    function extraerSoloDigitos(str) {
+      if (!str) return "";
+      return String(str).replace(/\D/g, '').slice(0, 10);
+    }
 
     window.onload = async function() {
       recuperarSesionCliente();
@@ -521,7 +533,8 @@
         const fechaInicioMes = new Date(año, mesIdx, 1).toISOString().split("T")[0];
         const fechaFinMes = new Date(año, mesIdx + 1, 0).toISOString().split("T")[0];
 
-        const resCompras = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(clienteActual.telefono)}&dia_entrega=gte.${fechaInicioMes}&dia_entrega=lte.${fechaFinMes}&select=dia_entrega`, { headers: HEADERS });
+        const telLimpio = extraerSoloDigitos(clienteActual.telefono);
+        const resCompras = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(telLimpio)}&dia_entrega=gte.${fechaInicioMes}&dia_entrega=lte.${fechaFinMes}&select=dia_entrega`, { headers: HEADERS });
         const compras = await resCompras.json() || [];
 
         const diasUnicos = new Set(Array.isArray(compras) ? compras.map(c => c.dia_entrega) : []);
@@ -646,21 +659,28 @@
         if (modoEsRegistro) {
           const nombre = document.getElementById("reg-nombre").value.trim();
           const apellido = document.getElementById("reg-apellido").value.trim();
-          const telefono = document.getElementById("reg-telefono").value.trim();
+          const telefonoRaw = document.getElementById("reg-telefono").value.trim();
+          const telefono = extraerSoloDigitos(telefonoRaw);
           const email = document.getElementById("reg-email").value.trim();
           const warehouseSel = document.getElementById("reg-warehouse").value;
-          const referidoPor = document.getElementById("reg-referido-por").value.trim();
+          const referidoRaw = document.getElementById("reg-referido-por").value.trim();
+          const referidoPor = extraerSoloDigitos(referidoRaw);
 
-          if (!nombre || !apellido || !telefono) {
+          if (!nombre || !apellido) {
             btn.disabled = false;
-            return alert("Por favor completa Nombre, Apellido y Teléfono.");
+            return alert("Por favor ingresa tu Nombre y Apellido.");
+          }
+
+          if (telefono.length !== 10) {
+            btn.disabled = false;
+            return alert("El número de teléfono debe tener exactamente 10 dígitos numéricos (ej: 8185550142).");
           }
 
           const resCheck = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
           const existe = await resCheck.json();
           if (existe && existe.length > 0) {
             btn.disabled = false;
-            return alert("Este teléfono ya está registrado. Usa 'Ya tengo cuenta'.");
+            return alert("Este teléfono ya está registrado. Usa la opción 'Ya tengo cuenta'.");
           }
 
           if (warehouseSel === "Otro") {
@@ -676,7 +696,7 @@
             });
           }
 
-          if (referidoPor && referidoPor !== telefono) {
+          if (referidoPor && referidoPor.length === 10 && referidoPor !== telefono) {
             const resRef = await fetch(`${API_URL}/clientes?select=id,puntos_pendientes&telefono=eq.${encodeURIComponent(referidoPor)}`, { headers: HEADERS });
             const refCli = await resRef.json();
             if (refCli && refCli.length > 0) {
@@ -695,7 +715,7 @@
             telefono,
             email,
             direccion: warehouseSel,
-            referido_por: referidoPor || null,
+            referido_por: (referidoPor && referidoPor.length === 10) ? referidoPor : null,
             puntos_promo1: 0,
             puntos_pendientes: 0,
             congelado: false
@@ -717,10 +737,12 @@
             alert("¡Bienvenido a Sabor Divino! Tu cuenta ha sido creada exitosamente.");
           }
         } else {
-          const telefono = document.getElementById("login-telefono").value.trim();
-          if (!telefono) {
+          const telefonoRaw = document.getElementById("login-telefono").value.trim();
+          const telefono = extraerSoloDigitos(telefonoRaw);
+
+          if (telefono.length !== 10) {
             btn.disabled = false;
-            return alert("Ingresa tu número de teléfono.");
+            return alert("Por favor ingresa los 10 dígitos numéricos de tu teléfono.");
           }
 
           const res = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${encodeURIComponent(telefono)}`, { headers: HEADERS });
@@ -1052,7 +1074,7 @@
           const codigoEtiqueta = `${warehouseCod}/${item.platoCodigo}/${clienteActual.nombre}/${item.contornos.slice(0, 15)}/${randomNum}`;
           return {
             cliente_nombre: `${clienteActual.nombre} ${clienteActual.apellido || ''}`.trim(),
-            cliente_telefono: clienteActual.telefono,
+            cliente_telefono: extraerSoloDigitos(clienteActual.telefono),
             warehouse_codigo: warehouseCod,
             plato_nombre: item.platoNombre,
             contornos_nombres: item.contornos,
@@ -1074,10 +1096,12 @@
 
         if (res.ok) {
           if (clienteActual.referido_por) {
-            const resHist = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(clienteActual.telefono)}&select=id`, { headers: HEADERS });
+            const telCliLimpio = extraerSoloDigitos(clienteActual.telefono);
+            const resHist = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${encodeURIComponent(telCliLimpio)}&select=id`, { headers: HEADERS });
             const historial = await resHist.json() || [];
             if (historial.length <= pedidosPayload.length) {
-              const resAmigo = await fetch(`${API_URL}/clientes?select=id,puntos_promo1,puntos_pendientes&telefono=eq.${encodeURIComponent(clienteActual.referido_por)}`, { headers: HEADERS });
+              const telAmigoLimpio = extraerSoloDigitos(clienteActual.referido_por);
+              const resAmigo = await fetch(`${API_URL}/clientes?select=id,puntos_promo1,puntos_pendientes&telefono=eq.${encodeURIComponent(telAmigoLimpio)}`, { headers: HEADERS });
               const amigoData = await resAmigo.json();
               if (amigoData && amigoData[0]) {
                 const amigo = amigoData[0];
