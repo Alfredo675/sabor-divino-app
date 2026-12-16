@@ -98,7 +98,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
           <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <input type="number" id="plato-stock" placeholder="Stock / Límite (Ej: 30)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
+          <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
           <input type="text" id="plato-foto" placeholder="URL Foto (ej: https://...)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <select id="plato-max-contornos" onchange="alternarModoContornos(false)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
@@ -167,7 +167,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-3">
           <input type="text" id="plato-esp-codigo" placeholder="Código (ej: EspP1)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-yellow-400" />
           <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
-          <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 20)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
+          <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
           <input type="text" id="plato-esp-foto" placeholder="URL Foto (ej: https://...)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
           <input type="text" id="plato-esp-desc" placeholder="Descripción especial" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
           <div class="relative">
@@ -275,7 +275,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: REPORTES (SIN PROMOCIÓN DE 15 DÍAS) -->
+    <!-- SECCIÓN 5: REPORTES -->
     <section id="tab-reporte" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
@@ -512,15 +512,18 @@
     }
 
     function alternarModoContornos(esEspecial) {
-      const selectVal = document.getElementById(esEspecial ? "plato-esp-max-contornos" : "plato-max-contornos").value;
+      const selectId = esEspecial ? "plato-esp-max-contornos" : "plato-max-contornos";
+      const elSelect = document.getElementById(selectId);
+      if (!elSelect) return;
+      const selectVal = elSelect.value;
       const simple = document.getElementById(esEspecial ? "contornos-esp-modo-simple" : "contornos-modo-simple");
       const grupos = document.getElementById(esEspecial ? "contornos-esp-modo-grupos" : "contornos-modo-grupos");
       if (selectVal === "grupos") {
-        simple.classList.add("hidden");
-        grupos.classList.remove("hidden");
+        if (simple) simple.classList.add("hidden");
+        if (grupos) grupos.classList.remove("hidden");
       } else {
-        simple.classList.remove("hidden");
-        grupos.classList.add("hidden");
+        if (simple) simple.classList.remove("hidden");
+        if (grupos) grupos.classList.add("hidden");
       }
     }
 
@@ -713,9 +716,12 @@
       } catch (e) {}
     }
 
-    // ================= PLATOS (CON ALERTA EXCLUSIVA ADMIN DE STOCK CRÍTICO) =================
+    // ================= PLATOS (CON CONTROL DE ERRORES Y ALERTA DE STOCK) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
+      const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
+      const textoOriginal = btn.innerText;
+
       const idEditar = document.getElementById(`${pfx}id-editar`).value;
       const codigo = document.getElementById(`${pfx}codigo`).value.trim();
       const nombre = document.getElementById(`${pfx}nombre`).value.trim();
@@ -723,7 +729,9 @@
       const descripcion = document.getElementById(`${pfx}desc`).value.trim();
       const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
       const esComun = document.getElementById(`${pfx}es-comun`).checked;
-      const stock = parseInt(document.getElementById(`${pfx}stock`).value) || 0;
+      
+      const stockInput = document.getElementById(`${pfx}stock`);
+      const stock = stockInput && stockInput.value !== "" ? parseInt(stockInput.value) : 50;
 
       let precio = 14.99;
       if (esEspecial) {
@@ -744,12 +752,17 @@
         if (g1.length === 0 || g2.length === 0) return alert("Selecciona al menos 1 contorno por grupo.");
         contornosSeleccionados = { tipo: "grupos", grupo1: g1, grupo2: g2 };
       } else {
-        max_contornos = parseInt(modoContornos);
+        max_contornos = parseInt(modoContornos) || 3;
         const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
         contornosSeleccionados = Array.from(document.querySelectorAll(`input[name="${cbName}"]:checked`)).map(cb => parseInt(cb.value));
       }
 
-      if (!codigo || !nombre) return alert("Completa código y nombre del plato");
+      if (!codigo || !nombre) {
+        return alert("Por favor completa al menos el Código y el Nombre del plato.");
+      }
+
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
 
       try {
         const payload = {
@@ -780,12 +793,18 @@
         }
 
         if (res.ok) {
-          alert("¡Plato guardado con éxito!");
+          alert(idEditar ? "¡Plato actualizado con éxito!" : "¡Plato creado y guardado con éxito!");
           cancelarEdicionPlato(esEspecial);
           cargarPlatos();
+        } else {
+          const errorData = await res.json().catch(() => ({}));
+          alert("Error al guardar: " + (errorData.message || res.statusText));
         }
       } catch (e) {
-        alert("Error: " + e.message);
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = textoOriginal;
+        btn.disabled = false;
       }
     }
 
