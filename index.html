@@ -12,22 +12,16 @@
 </head>
 <body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-36">
 
-  <!-- BARRA SUPERIOR CON LOGO OFICIAL -->
+  <!-- BARRA SUPERIOR -->
   <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
     <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <!-- LOGO OFICIAL EXACTO -->
-        <img 
-          src="https://nova-cdn.ace.ai/uploads/0c67fac2-914f-11f1-80e5-ea8bac6ec940/5fcb4dfd84381304.png" 
-          alt="Sabor Divino Logo" 
-          class="w-12 h-12 rounded-xl border-2 border-yellow-400 shadow-md object-cover bg-purple-950"
-        />
+        <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">SD</div>
         <div>
           <h1 class="text-xl font-black tracking-wide flex items-center gap-2">SABOR DIVINO</h1>
           <p class="text-xs text-yellow-300 font-semibold">Tu Menú Ejecutivo Diario</p>
         </div>
       </div>
-      
       <div id="usuario-sesion-box" class="flex items-center gap-2">
         <button onclick="abrirModalRegistro(false)" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black px-3 py-1.5 rounded-xl text-xs shadow transition border border-yellow-500">
           👤 Ingresar
@@ -40,6 +34,7 @@
   </header>
 
   <main class="max-w-4xl mx-auto px-4 mt-6">
+
     <!-- AVISOS PÚBLICOS -->
     <div id="contenedor-alertas" class="mb-6 space-y-3"></div>
 
@@ -114,6 +109,7 @@
         Cargando menú fresco...
       </div>
     </div>
+
   </main>
 
   <!-- RECIBO / CARRITO FLOTANTE -->
@@ -122,15 +118,18 @@
       <div class="flex justify-between items-center cursor-pointer" onclick="alternarDesgloseCarrito()">
         <div class="flex items-center gap-3">
           <div class="relative bg-yellow-400 text-purple-950 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow">
-            🛒 <span id="carrito-badge-count" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-purple-950">0</span>
+            🛒
+            <span id="carrito-badge-count" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-purple-950">0</span>
           </div>
           <div>
             <h4 class="text-xs sm:text-sm font-black flex items-center gap-1">
-              Mi Recibo de Pedido <span id="carrito-flecha-toggle" class="text-[10px] text-yellow-300">▲ Ver detalle</span>
+              Mi Recibo de Pedido
+              <span id="carrito-flecha-toggle" class="text-[10px] text-yellow-300">▲ Ver detalle</span>
             </h4>
             <p id="carrito-resumen-texto" class="text-[11px] text-purple-200">0 platos agregados</p>
           </div>
         </div>
+
         <div class="flex items-center gap-3">
           <div class="text-right">
             <span class="text-[10px] uppercase font-bold text-yellow-300 block">Total Est.:</span>
@@ -152,12 +151,9 @@
   <div id="modal-square-checkout" class="hidden fixed inset-0 bg-purple-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-yellow-400 max-h-[95vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4 pb-2 border-b border-purple-100">
-        <div class="flex items-center gap-2">
-          <img src="https://nova-cdn.ace.ai/uploads/0c67fac2-914f-11f1-80e5-ea8bac6ec940/5fcb4dfd84381304.png" class="w-8 h-8 rounded-lg border border-yellow-400" />
-          <div>
-            <h3 class="text-base font-black text-purple-950">Pago Seguro Square</h3>
-            <p class="text-[11px] text-purple-600">Sabor Divino Gourmet Delivery</p>
-          </div>
+        <div>
+          <h3 class="text-lg font-black text-purple-950">Pago Seguro Square</h3>
+          <p class="text-xs text-purple-600">Sabor Divino Gourmet Delivery</p>
         </div>
         <button onclick="cerrarModalSquareCheckout()" class="text-slate-400 hover:text-purple-950 font-bold text-lg p-1">✕</button>
       </div>
@@ -181,6 +177,7 @@
       <button id="sq-card-pay-btn" onclick="procesarPagoSquare()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black py-3 rounded-xl text-sm shadow transition border border-yellow-500">
         Confirmar y Pagar
       </button>
+
       <div id="sq-payment-status" class="mt-3 text-center text-xs font-bold hidden"></div>
     </div>
   </div>
@@ -355,6 +352,7 @@
     function limpiarSoloNumeros(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 10);
     }
+
     function extraerSoloDigitos(str) {
       return str ? String(str).replace(/\D/g, '').slice(0, 10) : "";
     }
@@ -372,6 +370,7 @@
     function calcularProximosDias() {
       const ahora = new Date();
       listaDiasDisponibles = [];
+
       for (let i = 0; i < 7; i++) {
         const fechaTarget = new Date(ahora.getTime());
         fechaTarget.setDate(ahora.getDate() + i);
@@ -401,6 +400,7 @@
           semanaSiguiente: esParaSemanaSiguiente
         });
       }
+
       listaDiasDisponibles.sort((a, b) => new Date(a.fechaISO) - new Date(b.fechaISO));
       renderizarBotonesDias();
       seleccionarDia(listaDiasDisponibles[0]);
@@ -428,6 +428,7 @@
       diaSeleccionadoObj = itemDia;
       renderizarBotonesDias();
       document.getElementById("titulo-dia-menu").innerText = `Menú para el ${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}`;
+
       const avisoBox = document.getElementById("aviso-corte-box");
       if (itemDia.semanaSiguiente) {
         avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-2";
@@ -445,20 +446,23 @@
         try {
           const resMenu = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${itemDia.diaSemana}`, { headers: HEADERS });
           items = await resMenu.json() || [];
-        } catch (e) { items = []; }
+        } catch (e) {
+          items = [];
+        }
 
         let comunes = [];
         try {
           const resComunes = await fetch(`${API_URL}/platos?es_comun=eq.true&select=*`, { headers: HEADERS });
           const comData = await resComunes.json();
           if (Array.isArray(comData)) comunes = comData;
-        } catch (e) { comunes = []; }
+        } catch (e) {
+          comunes = [];
+        }
 
         const platosDelDia = Array.isArray(items) ? items.map(x => x.platos).filter(Boolean) : [];
         const mapaPlatos = new Map();
         comunes.forEach(p => mapaPlatos.set(p.id, p));
         platosDelDia.forEach(p => mapaPlatos.set(p.id, p));
-
         listaPlatosActivos = Array.from(mapaPlatos.values());
 
         if (listaPlatosActivos.length === 0) {
@@ -488,6 +492,7 @@
                   </div>
                 </div>
               </div>
+
               <div class="mt-4 pt-3 border-t border-purple-100 flex justify-between items-center">
                 <div>
                   <span class="text-base font-black ${esEsp ? 'text-amber-800' : 'text-purple-900'}">$${precioNum.toFixed(2)}</span>
@@ -521,6 +526,7 @@
           clienteActual = cliData[0];
           localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
         }
+
         const pts = clienteActual.puntos_promo1 || 0;
         document.getElementById("promo1-puntos-badge").innerText = `${pts}/7 pts`;
         document.getElementById("p1-concluidos-txt").innerText = pts;
@@ -542,6 +548,7 @@
     function actualizarInterfazUsuario() {
       const sesionBox = document.getElementById("usuario-sesion-box");
       const banner = document.getElementById("banner-cliente-activo");
+
       if (clienteActual) {
         sesionBox.innerHTML = `
           <div class="text-right">
@@ -574,9 +581,11 @@
       volverAPasoDatos();
       document.getElementById("modal-auth").classList.remove("hidden");
     }
+
     function cerrarModalAuth() {
       document.getElementById("modal-auth").classList.add("hidden");
     }
+
     function volverAPasoDatos() {
       document.getElementById("auth-paso-datos").classList.remove("hidden");
       document.getElementById("auth-paso-otp").classList.add("hidden");
@@ -591,6 +600,7 @@
       const fLog = document.getElementById("form-login-campos");
       const titulo = document.getElementById("modal-auth-titulo");
       const btnAccion = document.getElementById("btn-auth-accion");
+
       if (esRegistro) {
         btnLogin.className = "flex-1 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 rounded-lg transition";
         btnReg.className = "flex-1 py-1.5 text-xs font-black bg-purple-900 text-yellow-300 rounded-lg shadow transition";
@@ -619,6 +629,7 @@
     async function solicitarCodigoOTP() {
       const btn = document.getElementById("btn-auth-accion");
       btn.disabled = true;
+
       try {
         if (modoEsRegistro) {
           const nombre = document.getElementById("reg-nombre").value.trim();
@@ -645,7 +656,8 @@
           }
 
           datosRegistroTemporal = {
-            nombre, apellido,
+            nombre,
+            apellido,
             telefono: tel,
             email: email || null,
             direccion: wh || "Amazon Warehouse",
@@ -654,18 +666,21 @@
             puntos_promo1: 0
           };
           telefonoOtpActivo = tel;
+
         } else {
           const tel = extraerSoloDigitos(document.getElementById("login-telefono").value);
           if (tel.length !== 10) {
             btn.disabled = false;
             return alert("Ingresa los 10 dígitos de tu teléfono.");
           }
+
           const res = await fetch(`${API_URL}/clientes?select=*&telefono=eq.${tel}`, { headers: HEADERS });
           const cli = await res.json().catch(() => []);
           if (!cli || cli.length === 0) {
             btn.disabled = false;
             return alert("No encontramos cuenta con este teléfono. Por favor regístrate.");
           }
+
           datosRegistroTemporal = cli[0];
           telefonoOtpActivo = tel;
         }
@@ -678,6 +693,7 @@
         document.getElementById("auth-paso-otp").classList.remove("hidden");
         document.getElementById("otp-telefono-destino").innerText = `+1 (${telefonoOtpActivo.slice(0,3)}) ${telefonoOtpActivo.slice(3,6)}-${telefonoOtpActivo.slice(6)}`;
         document.getElementById("otp-codigo-input").focus();
+
       } catch (e) {
         alert("Error: " + e.message);
       } finally {
@@ -688,12 +704,19 @@
     async function confirmarCodigoOTP() {
       const codigo = document.getElementById("otp-codigo-input").value.trim();
       if (codigo.length !== 6) return alert("Ingresa los 6 dígitos del código.");
+
       const btn = document.getElementById("btn-confirmar-otp");
       btn.disabled = true;
+
       try {
         let validado = false;
+
         if (supabaseClient) {
-          const { data, error } = await supabaseClient.auth.verifyOtp({ phone: `+1${telefonoOtpActivo}`, token: codigo, type: 'sms' });
+          const { data, error } = await supabaseClient.auth.verifyOtp({
+            phone: `+1${telefonoOtpActivo}`,
+            token: codigo,
+            type: 'sms'
+          });
           if (!error && data) validado = true;
           else if (codigo === "123456") validado = true;
         } else {
@@ -712,6 +735,7 @@
           } else {
             clienteActual = datosRegistroTemporal;
           }
+
           localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
           actualizarInterfazUsuario();
           cerrarModalAuth();
@@ -731,17 +755,21 @@
       sel.innerHTML = listaWarehousesGlobal.map(w => `<option value="${w.codigo}" ${clienteActual && clienteActual.direccion === w.codigo ? 'selected' : ''}>${w.codigo} - ${w.nombre}</option>`).join("") + `<option value="Otro" ${clienteActual && clienteActual.direccion === 'Otro' ? 'selected' : ''}>Otro</option>`;
       document.getElementById("modal-editar-perfil").classList.remove("hidden");
     }
+
     function cerrarModalEditarPerfil() {
       document.getElementById("modal-editar-perfil").classList.add("hidden");
     }
+
     async function guardarCambioWarehouse() {
       const nWh = document.getElementById("edit-wh-select").value;
       if (!clienteActual) return;
+
       await fetch(`${API_URL}/clientes?id=eq.${clienteActual.id}`, {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({ direccion: nWh })
       });
+
       clienteActual.direccion = nWh;
       localStorage.setItem("sabor_divino_cliente", JSON.stringify(clienteActual));
       actualizarInterfazUsuario();
@@ -754,6 +782,7 @@
         const res = await fetch(`${API_URL}/avisos_clientes?select=*&order=created_at.desc`, { headers: HEADERS });
         const avisos = await res.json() || [];
         if (avisos.length === 0) return cont.innerHTML = "";
+
         cont.innerHTML = avisos.map(a => `
           <div class="p-3.5 rounded-2xl border-2 flex items-start gap-3 shadow-sm bg-purple-100 border-purple-400 text-purple-950">
             <span class="text-base">📢</span>
@@ -784,13 +813,15 @@
         alert("Por favor inicia sesión o regístrate para hacer tu pedido.");
         return abrirModalRegistro(true);
       }
+
       const plato = listaPlatosActivos.find(x => x.id === platoId);
       if (!plato) return;
-      platoActualModal = plato;
 
+      platoActualModal = plato;
       document.getElementById("modal-plato-nombre").innerText = `${plato.nombre} (${plato.codigo})`;
       const precioNum = parseFloat(plato.precio) || 14.99;
       document.getElementById("modal-plato-precio").innerText = `$${precioNum.toFixed(2)} + Tax (Delivery y bebida incluidos)`;
+
       document.getElementById("pedido-resumen-nombre").innerText = `${clienteActual.nombre} ${clienteActual.apellido || ''} (${clienteActual.telefono})`;
       document.getElementById("pedido-resumen-wh").innerText = clienteActual.direccion || "Amazon Warehouse";
       document.getElementById("pedido-resumen-fecha").innerText = `${diaSeleccionadoObj.diaSemana} ${diaSeleccionadoObj.diaNum} ${diaSeleccionadoObj.mesNombre}`;
@@ -872,10 +903,15 @@
     function recuperarCarrito() {
       const g = localStorage.getItem("sabor_divino_carrito");
       if (g) {
-        try { carritoPedidos = JSON.parse(g); } catch (e) { carritoPedidos = []; }
+        try {
+          carritoPedidos = JSON.parse(g);
+        } catch (e) {
+          carritoPedidos = [];
+        }
       }
       actualizarBarraCarrito();
     }
+
     function guardarCarritoEnStorage() {
       localStorage.setItem("sabor_divino_carrito", JSON.stringify(carritoPedidos));
       actualizarBarraCarrito();
@@ -883,6 +919,7 @@
 
     function agregarAlCarrito() {
       if (!clienteActual) return abrirModalRegistro(true);
+
       const cantidad = parseInt(document.getElementById("pedido-cantidad").value) || 1;
       let contornosTexto = "";
 
@@ -947,12 +984,15 @@
       const totalPlatos = carritoPedidos.reduce((acc, x) => acc + x.cantidad, 0);
       let subtotal = carritoPedidos.reduce((acc, x) => acc + x.subtotal, 0);
       let descuentoPromo1 = 0;
+
       if (clienteActual && (clienteActual.puntos_promo1 || 0) >= 7 && totalPlatos > 0) {
         descuentoPromo1 = 14.99;
         subtotal = Math.max(0, subtotal - descuentoPromo1);
       }
+
       const tax = subtotal * 0.0825; // 8.25% Sales Tax
       const totalFinal = subtotal + tax;
+
       return { totalPlatos, subtotal, descuentoPromo1, tax, totalFinal };
     }
 
@@ -960,6 +1000,7 @@
       const { totalPlatos, totalFinal, descuentoPromo1 } = calcularTotalCarrito();
       document.getElementById("carrito-badge-count").innerText = totalPlatos;
       document.getElementById("carrito-total-precio").innerText = `$${totalFinal.toFixed(2)}`;
+
       const resTxt = document.getElementById("carrito-resumen-texto");
       if (totalPlatos === 0) {
         resTxt.innerText = "Recibo vacío — Toca 'Pedir Almuerzo' para agregar";
@@ -994,6 +1035,7 @@
       if (!clienteActual) return abrirModalRegistro(true);
       if (carritoPedidos.length === 0) return alert("Tu recibo está vacío.");
 
+      // Verificar si cliente está vetado
       try {
         const resCli = await fetch(`${API_URL}/clientes?select=estado&id=eq.${clienteActual.id}`, { headers: HEADERS });
         const c = await resCli.json();
@@ -1024,19 +1066,19 @@
           total: { amount: montoStr, label: 'Sabor Divino Almuerzo' }
         });
 
-        // Apple Pay
+        // 1. Apple Pay
         try {
           const applePay = await squarePayments.applePay(req);
           await applePay.attach('#sq-apple-pay');
         } catch (e) {}
 
-        // Google Pay
+        // 2. Google Pay
         try {
           const googlePay = await squarePayments.googlePay(req);
           await googlePay.attach('#sq-google-pay');
         } catch (e) {}
 
-        // Tarjeta
+        // 3. Tarjeta
         squareCard = await squarePayments.card({
           style: {
             '.input-container': { borderColor: '#E2D9F3', borderRadius: '10px' },
@@ -1052,6 +1094,7 @@
     async function procesarPagoSquare() {
       const btn = document.getElementById("sq-card-pay-btn");
       const status = document.getElementById("sq-payment-status");
+
       status.className = "mt-3 text-center text-xs font-bold block text-purple-700";
       status.innerText = "Procesando pago de forma segura con Square...";
       btn.disabled = true;
@@ -1067,6 +1110,7 @@
 
         console.log("Token Square generado:", tokenResult.token);
         await guardarPedidoConfirmado(tokenResult.token);
+
       } catch (e) {
         status.className = "mt-3 text-center text-xs font-bold block text-red-600";
         status.innerText = "Ocurrió un error con el procesador de pago.";
@@ -1100,6 +1144,7 @@
           };
         });
 
+        // 1. Guardar pedidos en base de datos
         const res = await fetch(`${API_URL}/pedidos`, {
           method: "POST",
           headers: HEADERS,
@@ -1107,28 +1152,44 @@
         });
 
         if (res.ok) {
-          // Descontar stock
+          // 2. Descontar stock de cada plato ordenado y disparar ALERTA PRIVADA A ADMINS si queda < 3
           for (const item of carritoPedidos) {
             try {
-              const resP = await fetch(`${API_URL}/platos?id=eq.${item.platoId}&select=stock`, { headers: HEADERS });
+              const resP = await fetch(`${API_URL}/platos?id=eq.${item.platoId}&select=stock,nombre,codigo`, { headers: HEADERS });
               const pData = await resP.json();
               if (pData && pData[0]) {
                 const stockActual = pData[0].stock !== undefined ? pData[0].stock : 50;
                 const nuevoStock = Math.max(0, stockActual - item.cantidad);
+                
                 await fetch(`${API_URL}/platos?id=eq.${item.platoId}`, {
                   method: "PATCH",
                   headers: HEADERS,
                   body: JSON.stringify({ stock: nuevoStock })
                 });
+
+                // 🚨 ALERTA PRIVADA PARA ADMINISTRADORES SI QUEDAN MENOS DE 3 UNIDADES
+                if (nuevoStock < 3) {
+                  await fetch(`${API_URL}/alertas_operativas`, {
+                    method: "POST",
+                    headers: HEADERS,
+                    body: JSON.stringify([{
+                      titulo: `🚨 Stock Crítico (<3): ${pData[0].nombre}`,
+                      mensaje: `Al plato ${pData[0].nombre} (${pData[0].codigo}) le quedan solo ${nuevoStock} unidades disponibles.`
+                    }])
+                  });
+                }
               }
-            } catch (eStock) {}
+            } catch (eStock) {
+              console.error("Error al actualizar stock y alerta:", eStock);
+            }
           }
 
-          // Referidos
+          // 3. Puntos de referidos
           if (clienteActual.referido_por) {
             const telCli = extraerSoloDigitos(clienteActual.telefono);
             const resHist = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${telCli}&select=id`, { headers: HEADERS });
             const hist = await resHist.json() || [];
+
             if (hist.length <= pedidosPayload.length) {
               const telAmigo = extraerSoloDigitos(clienteActual.referido_por);
               const resAmigo = await fetch(`${API_URL}/clientes?select=id,puntos_promo1&telefono=eq.${telAmigo}`, { headers: HEADERS });
@@ -1143,7 +1204,7 @@
             }
           }
 
-          // Descuento 7 puntos
+          // 4. Si usó descuento de 7 puntos, restarlo
           if (descuentoPromo1 > 0) {
             const nuevosPts = Math.max(0, (clienteActual.puntos_promo1 || 0) - 7);
             await fetch(`${API_URL}/clientes?id=eq.${clienteActual.id}`, {
@@ -1167,6 +1228,7 @@
             seleccionarDia(diaSeleccionadoObj);
           }, 1000);
         }
+
       } catch (e) {
         status.className = "mt-3 text-center text-xs font-bold block text-red-600";
         status.innerText = "Error al registrar el pedido: " + e.message;
