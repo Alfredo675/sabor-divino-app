@@ -554,7 +554,6 @@
       btn.disabled = true;
 
       try {
-        // Solo se consulta a la base de datos real
         const res = await fetch(`${API_URL}/administradores?usuario=ilike.${user}&pin_acceso=eq.${pass}&select=*`, { headers: HEADERS });
         const admins = await res.json() || [];
 
@@ -679,6 +678,8 @@
           alert(idEditar ? "¡Warehouse actualizado!" : "¡Warehouse guardado con éxito!");
           cancelarEdicionWh();
           cargarWarehouses();
+        } else {
+          alert("No se pudo guardar el warehouse. Verifica tu conexión.");
         }
       } catch (e) {
         alert("Error: " + e.message);
@@ -751,6 +752,8 @@
           alert(idEditar ? "¡Contorno actualizado!" : "¡Contorno guardado!");
           cancelarEdicionContorno();
           cargarContornos();
+        } else {
+          alert("No se pudo guardar el contorno.");
         }
       } catch (e) {
         alert("Error: " + e.message);
@@ -833,7 +836,7 @@
       } catch (e) {}
     }
 
-    // ================= PLATOS (CON CONTROL DE STOCK) =================
+    // ================= PLATOS (CON CONTROL DE STOCK Y EDICIÓN SEGURA) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const idEditar = document.getElementById(`${pfx}id-editar`).value;
@@ -844,6 +847,10 @@
       const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
       const esComun = document.getElementById(`${pfx}es-comun`).checked;
       const stock = parseInt(document.getElementById(`${pfx}stock`).value) || 0;
+
+      if (!codigo || !nombre) {
+        return alert("Por favor completa el código y el nombre del plato.");
+      }
 
       let precio = 14.99;
       if (esEspecial) {
@@ -861,15 +868,31 @@
         const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
         const g1 = Array.from(document.querySelectorAll(`input[name="${g1Name}"]:checked`)).map(cb => parseInt(cb.value));
         const g2 = Array.from(document.querySelectorAll(`input[name="${g2Name}"]:checked`)).map(cb => parseInt(cb.value));
-        if (g1.length === 0 || g2.length === 0) return alert("Selecciona al menos 1 contorno por grupo.");
-        contornosSeleccionados = { tipo: "grupos", grupo1: g1, grupo2: g2 };
+        
+        // Si no seleccionó contornos y está editando, conservamos los que ya tenía
+        if (idEditar && g1.length === 0 && g2.length === 0) {
+          const pExist = listaPlatosGlobal.find(x => x.id == idEditar);
+          contornosSeleccionados = pExist && pExist.contornos_disponibles ? pExist.contornos_disponibles : { tipo: "grupos", grupo1: [], grupo2: [] };
+        } else {
+          contornosSeleccionados = { tipo: "grupos", grupo1: g1, grupo2: g2 };
+        }
       } else {
-        max_contornos = parseInt(modoContornos);
+        max_contornos = parseInt(modoContornos) || 3;
         const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
-        contornosSeleccionados = Array.from(document.querySelectorAll(`input[name="${cbName}"]:checked`)).map(cb => parseInt(cb.value));
+        const marcados = Array.from(document.querySelectorAll(`input[name="${cbName}"]:checked`)).map(cb => parseInt(cb.value));
+        
+        // Si está editando y no tocó contornos, conservamos los anteriores
+        if (idEditar && marcados.length === 0) {
+          const pExist = listaPlatosGlobal.find(x => x.id == idEditar);
+          contornosSeleccionados = pExist && Array.isArray(pExist.contornos_disponibles) ? pExist.contornos_disponibles : [];
+        } else {
+          contornosSeleccionados = marcados;
+        }
       }
 
-      if (!codigo || !nombre) return alert("Completa código y nombre del plato");
+      const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
 
       try {
         const payload = {
@@ -900,12 +923,18 @@
         }
 
         if (res.ok) {
-          alert("¡Plato guardado con éxito!");
+          alert(idEditar ? "¡Plato actualizado con éxito!" : "¡Plato guardado con éxito!");
           cancelarEdicionPlato(esEspecial);
           cargarPlatos();
+        } else {
+          const errData = await res.json();
+          alert("No se pudo guardar el plato: " + (errData.message || res.statusText));
         }
       } catch (e) {
-        alert("Error: " + e.message);
+        alert("Error de conexión al guardar el plato: " + e.message);
+      } finally {
+        btn.innerText = idEditar ? (esEspecial ? "Actualizar Plato Especial" : "Actualizar Plato Ejecutivo") : (esEspecial ? "Guardar Plato Especial" : "Guardar Plato Ejecutivo");
+        btn.disabled = false;
       }
     }
 
@@ -914,6 +943,7 @@
       if (!p) return;
       const esEspecial = parseFloat(p.precio) !== 14.99;
       const pfx = esEspecial ? "plato-esp-" : "plato-";
+      
       document.getElementById(`${pfx}id-editar`).value = p.id;
       document.getElementById(`${pfx}codigo`).value = p.codigo || "";
       document.getElementById(`${pfx}nombre`).value = p.nombre || "";
@@ -922,11 +952,22 @@
       document.getElementById(`${pfx}desc`).value = p.descripcion || "";
       document.getElementById(`${pfx}es-comun`).checked = p.es_comun === true;
 
+      // Cargar modo de contornos
+      if (p.contornos_disponibles && p.contornos_disponibles.tipo === "grupos") {
+        document.getElementById(`${pfx}max-contornos`).value = "grupos";
+        alternarModoContornos(esEspecial);
+      } else {
+        document.getElementById(`${pfx}max-contornos`).value = String(p.max_contornos || 3);
+        alternarModoContornos(esEspecial);
+      }
+
       if (esEspecial) {
         document.getElementById("plato-esp-precio").value = parseFloat(p.precio).toFixed(2);
+        document.getElementById("btn-plato-esp").innerText = "Actualizar Plato Especial";
         document.getElementById("btn-cancelar-plato-esp").classList.remove("hidden");
         document.getElementById("form-plato-especial-card").scrollIntoView({ behavior: "smooth" });
       } else {
+        document.getElementById("btn-plato").innerText = "Actualizar Plato Ejecutivo";
         document.getElementById("btn-cancelar-plato").classList.remove("hidden");
         document.getElementById("form-plato-regular-card").scrollIntoView({ behavior: "smooth" });
       }
@@ -941,7 +982,16 @@
       document.getElementById(`${pfx}foto`).value = "";
       document.getElementById(`${pfx}desc`).value = "";
       document.getElementById(`${pfx}es-comun`).checked = false;
-      document.getElementById(esEspecial ? "btn-cancelar-plato-esp" : "btn-cancelar-plato").classList.add("hidden");
+      document.getElementById(`${pfx}max-contornos`).value = "3";
+      alternarModoContornos(esEspecial);
+
+      if (esEspecial) {
+        document.getElementById("btn-plato-esp").innerText = "Guardar Plato Especial";
+        document.getElementById("btn-cancelar-plato-esp").classList.add("hidden");
+      } else {
+        document.getElementById("btn-plato").innerText = "Guardar Plato Ejecutivo";
+        document.getElementById("btn-cancelar-plato").classList.add("hidden");
+      }
     }
 
     async function cargarPlatos() {
