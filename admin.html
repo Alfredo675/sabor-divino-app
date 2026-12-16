@@ -25,7 +25,7 @@
           <input 
             type="text" 
             id="login-admin-user" 
-            placeholder="Ej: grisnel o admin" 
+            placeholder="Tu usuario" 
             required 
             class="w-full border-2 border-purple-200 bg-purple-50/50 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-yellow-400 focus:outline-none" 
           />
@@ -78,7 +78,7 @@
           Salir 🚪
         </button>
         <a href="index.html" target="_blank" class="bg-yellow-400 text-purple-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-yellow-300 transition shadow">
-          Ver Menú ↗
+          Ver Menú Clientes ↗
         </a>
       </div>
     </div>
@@ -149,7 +149,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
           <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Control de stock / límite de venta" />
+          <input type="number" id="plato-stock" placeholder="Stock / Límite (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
           <input type="text" id="plato-foto" placeholder="URL Foto (ej: https://...)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <select id="plato-max-contornos" onchange="alternarModoContornos(false)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
@@ -214,10 +214,10 @@
           <button onclick="cancelarEdicionPlato(true)" id="btn-cancelar-plato-esp" class="hidden text-xs text-yellow-300 font-bold hover:underline">Cancelar edición</button>
         </div>
         <input type="hidden" id="plato-esp-id-editar" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-3">
           <input type="text" id="plato-esp-codigo" placeholder="Código (ej: EspP1)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-yellow-400" />
           <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
-          <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="50" min="0" class="border border-purple-700 bg-purple-800 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-yellow-400" title="Control de stock" />
+          <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Control de stock" />
           <input type="text" id="plato-esp-foto" placeholder="URL Foto (ej: https://...)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
           <input type="text" id="plato-esp-desc" placeholder="Descripción especial" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
           <div class="relative">
@@ -268,7 +268,7 @@
 
       <!-- LISTA DE PLATOS -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados</h3>
+        <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados y Stock</h3>
         <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
       </div>
     </section>
@@ -331,7 +331,7 @@
           <div>
             <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span>
-              Reporte de Ventas y Platos Obsequiados
+              Reporte de Ventas y Referidos
             </h2>
             <p class="text-xs text-purple-700 font-medium">Los platos se computan para el día en que se entregan (no cuando se facturan).</p>
           </div>
@@ -371,7 +371,7 @@
         <div class="space-y-6">
           <div>
             <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
-              🎁 Platos Obsequiados - Promoción 1 (Referidos 7 Puntos)
+              🎁 Platos Obsequiados - Promoción Referidos (7 Puntos)
             </h3>
             <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
               <table class="w-full text-left text-xs">
@@ -383,21 +383,18 @@
                   </tr>
                 </thead>
                 <tbody id="tabla-rep-promo1-body" class="divide-y divide-purple-100 bg-white">
-                  <tr><td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td></tr>
+                  <tr>
+                    <td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td>
+                  </tr>
                 </tbody>
                 <tfoot class="bg-purple-100 font-black text-purple-950 text-xs">
                   <tr>
-                    <td colspan="2" class="p-2.5 text-right">Subtotal Obsequios Promoción 1:</td>
+                    <td colspan="2" class="p-2.5 text-right">Total Obsequios Referidos:</td>
                     <td id="rep-subtotal-p1" class="p-2.5 text-center text-purple-900">0</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-          </div>
-
-          <div class="p-4 bg-gradient-to-r from-yellow-400 to-amber-300 rounded-xl text-purple-950 flex justify-between items-center font-black text-sm shadow">
-            <span>TOTAL DE PLATOS OBSEQUIADOS:</span>
-            <span id="rep-total-obsequiados-general" class="text-lg bg-purple-950 text-yellow-300 px-3 py-1 rounded-lg">0 Platos</span>
           </div>
         </div>
       </div>
@@ -413,9 +410,7 @@
             </h2>
             <p class="text-xs text-purple-700">Registros nuevos, clientes que requieren contacto ('Otro' Warehouse) y órdenes recibidas.</p>
           </div>
-          <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">
-            🔄 Actualizar
-          </button>
+          <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">🔄 Actualizar</button>
         </div>
         <div id="lista-alertas-internas" class="space-y-2.5">
           <p class="text-xs text-slate-400">Cargando novedades...</p>
@@ -423,7 +418,9 @@
       </div>
 
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">📢 Publicar Aviso para Clientes</h2>
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
+          📢 Publicar Aviso para Clientes
+        </h2>
         <p class="text-xs text-purple-600 mb-4">Los avisos que crees aquí aparecerán en la pantalla principal de los clientes.</p>
         <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 mb-6">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -453,10 +450,10 @@
               <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
               Lista de Contactos de Clientes
             </h2>
-            <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos (Promo 1), Warehouse y estado de cuenta.</p>
+            <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos, Warehouse y estado de cuenta (Activo / Vetado).</p>
           </div>
           <div class="w-full sm:w-72">
-            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400" />
+            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
           </div>
         </div>
 
@@ -468,7 +465,7 @@
                 <th class="p-3.5">Teléfono</th>
                 <th class="p-3.5">Warehouse</th>
                 <th class="p-3.5">Referido Por</th>
-                <th class="p-3.5 text-center">Puntos Promo 1</th>
+                <th class="p-3.5 text-center">Puntos Referido</th>
                 <th class="p-3.5 text-center">Estado</th>
                 <th class="p-3.5 text-center">Acciones</th>
               </tr>
@@ -486,21 +483,23 @@
     <!-- SECCIÓN 8: CONFIGURAR ADMINISTRADORES -->
     <section id="tab-admins" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">👥 Configurar Usuarios Administradores</h2>
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
+          👥 Configurar Usuarios Administradores
+        </h2>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-200">
-          <input type="text" id="admin-nombre" placeholder="Nombre completo (Ej: Grisnel)" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="admin-usuario" placeholder="Usuario de acceso (Ej: grisnel)" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-bold" />
+          <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+          <input type="text" id="admin-usuario" placeholder="Usuario / Teléfono" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-bold" />
           <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-semibold">
             <option value="Super Admin">Super Admin (Acceso Total)</option>
             <option value="Cocina">Cocina & Preparación</option>
             <option value="Repartidor">Repartidor & Entregas</option>
           </select>
           <div class="flex gap-2">
-            <input type="password" id="admin-pin" placeholder="Contraseña / PIN" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1 font-bold" />
+            <input type="password" id="admin-pin" placeholder="PIN / Contraseña" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1 font-bold" />
             <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
           </div>
         </div>
-        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados en el sistema:</h3>
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
         <div id="lista-administradores" class="space-y-2">
           <p class="text-xs text-purple-400">Cargando administradores...</p>
         </div>
@@ -555,26 +554,18 @@
       btn.disabled = true;
 
       try {
-        // Acceso maestro de arranque
-        if (user === "admin" && pass === "1234") {
-          adminActivoSesion = {
-            nombre: "Administrador Maestro",
-            usuario: "admin",
-            rol: "Super Admin"
-          };
-          guardarYArrancarSesion();
-          return;
-        }
-
-        // Buscar en la base de datos de administradores
+        // Solo se consulta a la base de datos real
         const res = await fetch(`${API_URL}/administradores?usuario=ilike.${user}&pin_acceso=eq.${pass}&select=*`, { headers: HEADERS });
         const admins = await res.json() || [];
 
         if (admins.length > 0) {
           adminActivoSesion = admins[0];
-          guardarYArrancarSesion();
+          localStorage.setItem("sabor_divino_admin_sesion", JSON.stringify(adminActivoSesion));
+          document.getElementById("pantalla-login-admin").classList.add("hidden");
+          aplicarSesionAdminUI();
+          iniciarDatosAdmin();
         } else {
-          errorBox.innerText = "Usuario o contraseña incorrectos. Verifica tus datos.";
+          errorBox.innerText = "Usuario o contraseña incorrectos.";
           errorBox.classList.remove("hidden");
         }
       } catch (e) {
@@ -584,13 +575,6 @@
         btn.innerText = "Entrar al Sistema 🔐";
         btn.disabled = false;
       }
-    }
-
-    function guardarYArrancarSesion() {
-      localStorage.setItem("sabor_divino_admin_sesion", JSON.stringify(adminActivoSesion));
-      document.getElementById("pantalla-login-admin").classList.add("hidden");
-      aplicarSesionAdminUI();
-      iniciarDatosAdmin();
     }
 
     function cerrarSesionAdmin() {
@@ -603,9 +587,7 @@
       if (!adminActivoSesion) return;
       document.getElementById("header-admin-nombre").innerText = adminActivoSesion.nombre || adminActivoSesion.usuario;
       document.getElementById("header-admin-rol").innerText = adminActivoSesion.rol || "Super Admin";
-      document.getElementById("admin-operador").value = adminActivoSesion.nombre || adminActivoSesion.usuario;
 
-      // Filtrar vistas según el rol
       const rol = adminActivoSesion.rol;
       if (rol === "Cocina") {
         cambiarPestana('tab-cocina');
@@ -851,17 +833,17 @@
       } catch (e) {}
     }
 
-    // ================= PLATOS =================
+    // ================= PLATOS (CON CONTROL DE STOCK) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const idEditar = document.getElementById(`${pfx}id-editar`).value;
       const codigo = document.getElementById(`${pfx}codigo`).value.trim();
       const nombre = document.getElementById(`${pfx}nombre`).value.trim();
-      const stock = parseInt(document.getElementById(`${pfx}stock`).value) || 50;
       const foto_url = document.getElementById(`${pfx}foto`).value.trim();
       const descripcion = document.getElementById(`${pfx}desc`).value.trim();
       const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
       const esComun = document.getElementById(`${pfx}es-comun`).checked;
+      const stock = parseInt(document.getElementById(`${pfx}stock`).value) || 0;
 
       let precio = 14.99;
       if (esEspecial) {
@@ -893,11 +875,11 @@
         const payload = {
           codigo,
           nombre,
-          stock,
           descripcion,
           foto_url,
           max_contornos,
           precio,
+          stock,
           es_comun: esComun,
           contornos_disponibles: contornosSeleccionados
         };
@@ -973,17 +955,20 @@
         cont.innerHTML = listaPlatosGlobal.map(p => {
           const precioNum = parseFloat(p.precio) || 14.99;
           const esEsp = precioNum !== 14.99;
-          const stock = p.stock !== undefined ? p.stock : 50;
+          const stockActual = p.stock !== undefined ? p.stock : 50;
+          const agotado = stockActual <= 0;
           return `
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3.5 bg-white border ${esEsp ? 'border-yellow-400 bg-yellow-50/20' : 'border-purple-200'} rounded-xl gap-3 shadow-sm">
               <div class="flex items-center gap-3">
                 ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold">${p.codigo}</span>
                     <strong class="text-purple-950 text-sm">${p.nombre}</strong>
                     <span class="text-xs font-black ${esEsp ? 'text-amber-700 bg-yellow-100 px-2 py-0.5 rounded-full border border-yellow-300' : 'text-purple-800'}">$${precioNum.toFixed(2)}</span>
-                    <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-black">Stock: ${stock}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-black ${agotado ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                      ${agotado ? '🚫 AGOTADO (0)' : `📦 Stock: ${stockActual}`}
+                    </span>
                     ${p.es_comun ? '<span class="bg-yellow-300 text-purple-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-sm">📌 Plato Común</span>' : ''}
                   </div>
                   <p class="text-slate-500 text-[11px] mt-0.5">${p.descripcion || "Sin descripción"}</p>
@@ -997,7 +982,7 @@
           `;
         }).join("");
 
-        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio) || 14.99).toFixed(2)}) ${p.es_comun ? '📌 Común' : ''}</option>`).join("");
+        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio)||14.99).toFixed(2)}) (Stock: ${p.stock !== undefined ? p.stock : 50}) ${p.es_comun ? '📌 Común' : ''}</option>`).join("");
       } catch (e) {}
     }
 
@@ -1012,7 +997,9 @@
     function generarBotonesDias() {
       const cont = document.getElementById("dias-botones");
       cont.innerHTML = DIAS.map(d => `
-        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border ${d === diaActual ? 'bg-purple-800 text-white border-purple-800 shadow' : 'bg-white text-purple-800 border-purple-200 hover:bg-purple-50'} transition">${d}</button>
+        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border ${d === diaActual ? 'bg-purple-800 text-white border-purple-800 shadow' : 'bg-white text-purple-800 border-purple-200 hover:bg-purple-50'} transition">
+          ${d}
+        </button>
       `).join("");
     }
 
@@ -1069,7 +1056,7 @@
       cargarMenuDia(diaActual);
     }
 
-    // ================= REPORTE DE VENTAS Y OBSEQUIOS =================
+    // ================= REPORTE DE VENTAS Y REFERIDOS =================
     async function generarReporte() {
       const inicio = document.getElementById("rep-fecha-inicio").value;
       const fin = document.getElementById("rep-fecha-fin").value;
@@ -1117,53 +1104,116 @@
           return `
             <tr>
               <td class="p-2.5 font-bold text-purple-950">${wh}</td>
-              <td class="p-2.5 text-slate-600">${whObj ? whObj.nombre : "Warehouse"}</td>
-              <td class="p-2.5 text-center font-extrabold text-purple-900">${promo1PorWh[wh]}</td>
+              <td class="p-2.5 text-slate-600">${whObj ? whObj.nombre : 'Warehouse'}</td>
+              <td class="p-2.5 text-center font-black text-purple-900">${promo1PorWh[wh]}</td>
             </tr>
           `;
-        });
-        tbodyP1.innerHTML = filasP1.length > 0 ? filasP1.join("") : `<tr><td colspan="3" class="p-3 text-center text-slate-400">No hubo platos obsequiados por Promo 1 en este rango.</td></tr>`;
+        }).join("");
+        tbodyP1.innerHTML = filasP1 || `<tr><td colspan="3" class="p-3 text-center text-slate-400">No hubo obsequios en el período.</td></tr>`;
         document.getElementById("rep-subtotal-p1").innerText = subtotalP1;
-        document.getElementById("rep-total-obsequiados-general").innerText = `${subtotalP1} Platos`;
       } catch (e) {
         alert("Error al generar reporte: " + e.message);
       }
     }
 
-    // ================= LISTA DE CLIENTES Y PUNTOS =================
-    async function cargarClientesLista() {
+    // ================= ALERTAS & AVISOS =================
+    async function cargarAlertas() {
+      const contInterno = document.getElementById("lista-alertas-internas");
+      const contPublico = document.getElementById("lista-alertas-publicas");
       try {
-        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
-        listaClientesData = await res.json() || [];
-        renderizarTablaClientes(listaClientesData);
+        const resNov = await fetch(`${API_URL}/alertas_operativas?select=*&order=created_at.desc&limit=15`, { headers: HEADERS });
+        const novedades = await resNov.json() || [];
+        if (novedades.length === 0) {
+          contInterno.innerHTML = `<p class="text-xs text-slate-400 italic">No hay novedades pendientes.</p>`;
+        } else {
+          contInterno.innerHTML = novedades.map(n => `
+            <div class="p-3 bg-purple-50/70 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
+              <div>
+                <span class="font-bold text-purple-950">${n.titulo || "Novedad"}</span>
+                <p class="text-slate-600 text-[11px]">${n.mensaje || ""}</p>
+                <span class="text-[10px] text-purple-400">${new Date(n.created_at).toLocaleString()}</span>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=created_at.desc`, { headers: HEADERS });
+        const avisos = await resPub.json() || [];
+        if (avisos.length === 0) {
+          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos públicos activos.</p>`;
+        } else {
+          contPublico.innerHTML = avisos.map(a => `
+            <div class="p-3 bg-white border border-purple-200 rounded-xl flex justify-between items-center text-xs shadow-sm">
+              <div>
+                <strong class="text-purple-950">${a.titulo}</strong>
+                <p class="text-slate-600 text-[11px]">${a.mensaje}</p>
+              </div>
+              <button onclick="eliminarAviso(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
+            </div>
+          `).join("");
+        }
       } catch (e) {}
     }
 
-    function renderizarTablaClientes(datos) {
+    async function guardarAlerta() {
+      const titulo = document.getElementById("alerta-titulo").value.trim();
+      const tipo = document.getElementById("alerta-tipo").value;
+      const mensaje = document.getElementById("alerta-mensaje").value.trim();
+      if (!titulo || !mensaje) return alert("Completa título y mensaje del aviso");
+
+      await fetch(`${API_URL}/avisos_clientes`, {
+        method: "POST",
+        headers: HEADERS,
+        body: JSON.stringify([{ titulo, tipo, mensaje }])
+      });
+      document.getElementById("alerta-titulo").value = "";
+      document.getElementById("alerta-mensaje").value = "";
+      cargarAlertas();
+    }
+
+    async function eliminarAviso(id) {
+      if (confirm("¿Eliminar este aviso público?")) {
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarAlertas();
+      }
+    }
+
+    // ================= CONTACTOS CLIENTES =================
+    async function cargarClientesLista() {
       const tbody = document.getElementById("tabla-clientes-body");
-      if (!datos || datos.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">No hay clientes registrados.</td></tr>`;
+      try {
+        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre`, { headers: HEADERS });
+        listaClientesData = await res.json() || [];
+        renderTablaClientes(listaClientesData);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">Error al cargar clientes.</td></tr>`;
+      }
+    }
+
+    function renderTablaClientes(clientes) {
+      const tbody = document.getElementById("tabla-clientes-body");
+      if (clientes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No se encontraron clientes.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = datos.map((c, i) => {
-        const estaVetado = c.congelado === true || c.estado === 'vetado';
-        const ptsConcluidos = c.puntos_promo1 || 0;
+      tbody.innerHTML = clientes.map(c => {
+        const vetado = c.estado === "vetado";
         return `
-          <tr class="hover:bg-purple-100/60 transition ${estaVetado ? 'bg-red-50/80' : 'bg-white'} border-b border-purple-100">
-            <td class="p-3.5 font-extrabold text-purple-950">${c.nombre} ${c.apellido || ''}</td>
-            <td class="p-3.5 font-mono text-purple-900 font-bold">${c.telefono || '-'}</td>
-            <td class="p-3.5 text-slate-700 font-medium">${c.direccion || 'Sin asignar'}</td>
-            <td class="p-3.5 text-slate-500 text-[11px]">${c.referido_por ? '📞 ' + c.referido_por : 'Orgánico'}</td>
-            <td class="p-3.5 text-center">
-              <span class="bg-yellow-400 text-purple-950 font-black px-2 py-0.5 rounded text-xs">${ptsConcluidos} pts</span>
+          <tr class="hover:bg-purple-50/50 transition">
+            <td class="p-3 font-bold text-purple-950">${c.nombre || "Sin nombre"}</td>
+            <td class="p-3 font-mono text-purple-900">${c.telefono || "N/A"}</td>
+            <td class="p-3"><span class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded font-bold">${c.warehouse_codigo || "N/A"}</span></td>
+            <td class="p-3 text-slate-500">${c.referido_por || "Ninguno"}</td>
+            <td class="p-3 text-center font-black text-purple-900">${c.puntos_promo1 || 0} pts</td>
+            <td class="p-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vetado ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                ${vetado ? '🚫 Vetado' : '✅ Activo'}
+              </span>
             </td>
-            <td class="p-3.5 text-center">
-              ${estaVetado ? `<span class="bg-red-600 text-white font-black px-2 py-0.5 rounded-full text-[10px]">⛔ Vetada</span>` : `<span class="bg-purple-200 text-purple-950 font-bold px-2 py-0.5 rounded-full text-[10px]">Activa</span>`}
-            </td>
-            <td class="p-3.5 text-center">
-              <button onclick="toggleVetarCliente(${c.id}, ${estaVetado})" class="${estaVetado ? 'bg-emerald-600' : 'bg-purple-900'} text-white font-bold px-2.5 py-1 rounded-lg text-xs">
-                ${estaVetado ? 'Desvetar' : 'Vetar'}
+            <td class="p-3 text-center">
+              <button onclick="alternarVetoCliente('${c.id}', ${vetado})" class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${vetado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-red-600 text-white hover:bg-red-700'}">
+                ${vetado ? 'Reactivar' : 'Vetar'}
               </button>
             </td>
           </tr>
@@ -1171,152 +1221,106 @@
       }).join("");
     }
 
-    async function toggleVetarCliente(id, estadoActual) {
-      if (!confirm(`¿Deseas ${estadoActual ? 'desvetar' : 'vetar'} a este cliente?`)) return;
-      await fetch(`${API_URL}/clientes?id=eq.${id}`, {
-        method: "PATCH",
-        headers: HEADERS,
-        body: JSON.stringify({ congelado: !estadoActual, estado: !estadoActual ? 'vetado' : 'activo' })
-      });
-      cargarClientesLista();
-    }
-
     function filtrarClientesTabla() {
       const q = document.getElementById("buscador-clientes").value.toLowerCase().trim();
       const filtrados = listaClientesData.filter(c =>
         (c.nombre && c.nombre.toLowerCase().includes(q)) ||
-        (c.apellido && c.apellido.toLowerCase().includes(q)) ||
-        (c.telefono && c.telefono.toLowerCase().includes(q))
+        (c.telefono && c.telefono.toLowerCase().includes(q)) ||
+        (c.warehouse_codigo && c.warehouse_codigo.toLowerCase().includes(q))
       );
-      renderizarTablaClientes(filtrados);
+      renderTablaClientes(filtrados);
     }
 
-    // ================= COCINA, ENTREGAS Y ALERTAS =================
+    async function alternarVetoCliente(clienteId, estaVetado) {
+      const nuevoEstado = estaVetado ? "activo" : "vetado";
+      const accion = estaVetado ? "reactivar" : "VETAR";
+      if (!confirm(`¿Estás seguro de ${accion} a este cliente?`)) return;
+
+      try {
+        await fetch(`${API_URL}/clientes?id=eq.${clienteId}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({ estado: nuevoEstado })
+        });
+        cargarClientesLista();
+      } catch (e) {
+        alert("Error al actualizar cliente: " + e.message);
+      }
+    }
+
+    // ================= COCINA Y ENTREGAS =================
     async function cargarCocina() {
       const cont = document.getElementById("lista-pedidos-cocina");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&entregado=eq.false&order=dia_entrega`, { headers: HEADERS });
-        const data = await res.json() || [];
-        if (data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos pendientes en cocina.</p>`;
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.pendiente&order=created_at.desc`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos pendientes de preparación.</p>`;
 
-        cont.innerHTML = data.map(p => `
-          <div class="p-4 bg-purple-50/50 border border-purple-200 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-purple-50/70 border-2 border-purple-200 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <div class="font-mono text-sm font-extrabold text-purple-900 bg-yellow-300 px-2.5 py-1 rounded inline-block mb-1 shadow-sm">${p.codigo_etiqueta || "SIN-CODIGO"}</div>
-              <p class="text-xs font-bold text-purple-950">${p.plato_nombre} <span class="text-slate-500 font-normal">(${p.contornos_texto || p.contornos_nombres || ''})</span></p>
-              <p class="text-[11px] text-purple-700">Cliente: <strong>${p.cliente_nombre}</strong> | WH: <strong>${p.warehouse_codigo}</strong> | Entrega: <strong>${p.dia_entrega}</strong></p>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-purple-900 text-yellow-300 font-mono font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-extrabold text-sm">${p.plato_nombre || 'Plato'}</strong>
+                <span class="text-xs font-bold text-purple-700">Cant: ${p.cantidad || 1}</span>
+              </div>
+              <p class="text-xs text-slate-700 font-medium"><strong>Cliente:</strong> ${p.cliente_nombre || 'Cliente'} (${p.cliente_telefono || ''})</p>
+              <p class="text-xs text-purple-900 font-semibold mt-1">🥗 <strong>Contornos:</strong> ${p.contornos_texto || 'Estándar'}</p>
             </div>
-            <span class="text-xs font-bold bg-purple-200 text-purple-900 px-3 py-1 rounded-full">Cant: ${p.cantidad}</span>
+            <button onclick="marcarPreparado(${p.id})" class="bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow">
+              Listo para Entrega ✓
+            </button>
           </div>
         `).join("");
       } catch (e) {}
     }
 
+    async function marcarPreparado(id) {
+      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({ estado: "preparado" })
+      });
+      cargarCocina();
+      cargarEntregas();
+    }
+
     async function cargarEntregas() {
       const cont = document.getElementById("lista-entregas");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&order=dia_entrega`, { headers: HEADERS });
-        const data = await res.json() || [];
-        if (data.length === 0) return cont.innerHTML = `<p class="text-xs text-purple-400">No hay pedidos registrados.</p>`;
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.preparado&order=warehouse_codigo`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos en cola de entrega.</p>`;
 
-        cont.innerHTML = data.map(p => `
-          <div class="p-4 rounded-xl border flex justify-between items-center ${p.entregado ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-purple-200'}">
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-yellow-50/60 border-2 border-yellow-300 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.entregado ? 'bg-emerald-200 text-emerald-900' : 'bg-yellow-300 text-purple-950'}">${p.entregado ? 'Entregado' : 'Pendiente'}</span>
-              <h4 class="font-bold text-sm text-purple-950 mt-1">${p.warehouse_codigo} — ${p.plato_nombre}</h4>
-              <p class="text-xs text-slate-500">${p.cliente_nombre} (${p.cliente_telefono}) | Entrega: ${p.dia_entrega}</p>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-yellow-400 text-purple-950 font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-bold">${p.cliente_nombre || 'Cliente'}</strong>
+              </div>
+              <p class="text-xs text-slate-600">${p.plato_nombre || 'Plato'} - ${p.contornos_texto || ''}</p>
             </div>
-            ${!p.entregado ? `<button onclick="marcarEntregado(${p.id})" class="bg-yellow-400 text-purple-950 font-bold px-3 py-1.5 rounded-xl text-xs">Marcar Entregado</button>` : `<span class="text-xs font-bold text-emerald-700">✓ Entregado (${p.entregado_por || 'Repartidor'})</span>`}
+            <button onclick="marcarEntregado(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2 rounded-xl transition shadow">
+              Entregado ✓
+            </button>
           </div>
         `).join("");
       } catch (e) {}
     }
 
     async function marcarEntregado(id) {
-      const operador = (adminActivoSesion && (adminActivoSesion.nombre || adminActivoSesion.usuario)) || "Admin";
+      const operador = (adminActivoSesion && (adminActivoSesion.nombre || adminActivoSesion.usuario)) || "Repartidor";
       await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({
-          entregado: true,
+          estado: "entregado",
           entregado_por: operador,
-          fecha_entregado: new Date().toISOString()
+          fecha_entrega_real: new Date().toISOString()
         })
       });
       cargarEntregas();
-      cargarCocina();
-    }
-
-    async function guardarAlerta() {
-      const titulo = document.getElementById("alerta-titulo").value.trim();
-      const tipo = document.getElementById("alerta-tipo").value;
-      const mensaje = document.getElementById("alerta-mensaje").value.trim();
-      if (!titulo || !mensaje) return alert("Completa título y mensaje");
-
-      await fetch(`${API_URL}/alertas`, {
-        method: "POST",
-        headers: HEADERS,
-        body: JSON.stringify([{ titulo, tipo, mensaje, activa: true }])
-      });
-      document.getElementById("alerta-titulo").value = "";
-      document.getElementById("alerta-mensaje").value = "";
-      cargarAlertas();
-    }
-
-    async function cargarAlertas() {
-      const contInternas = document.getElementById("lista-alertas-internas");
-      const contPublicas = document.getElementById("lista-alertas-publicas");
-      try {
-        const res = await fetch(`${API_URL}/alertas?select=*&order=creado_en.desc`, { headers: HEADERS });
-        const data = await res.json() || [];
-
-        const internas = data.filter(a =>
-          a.titulo.toLowerCase().includes("otro") ||
-          a.titulo.toLowerCase().includes("registro") ||
-          a.titulo.toLowerCase().includes("pedido") ||
-          a.mensaje.toLowerCase().includes("registró")
-        );
-        const publicas = data.filter(a => !internas.includes(a));
-
-        if (internas.length === 0) {
-          contInternas.innerHTML = `<p class="text-xs text-purple-400 italic">No hay novedades operativas pendientes.</p>`;
-        } else {
-          contInternas.innerHTML = internas.map(a => `
-            <div class="p-3 bg-amber-50/80 rounded-xl border border-amber-300 flex justify-between items-center text-xs">
-              <div>
-                <strong class="font-bold text-amber-950 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                  ${a.titulo}
-                </strong>
-                <p class="text-slate-700 mt-0.5">${a.mensaje}</p>
-                <span class="text-[10px] text-amber-800 font-semibold">${new Date(a.creado_en).toLocaleString()}</span>
-              </div>
-              <button onclick="eliminarAlerta(${a.id})" class="text-red-600 font-bold hover:underline ml-2 whitespace-nowrap">Marcar resuelto ✕</button>
-            </div>
-          `).join("");
-        }
-
-        if (publicas.length === 0) {
-          contPublicas.innerHTML = `<p class="text-xs text-purple-400 italic">No hay avisos publicados para clientes.</p>`;
-        } else {
-          contPublicas.innerHTML = publicas.map(a => `
-            <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 flex justify-between items-center text-xs">
-              <div>
-                <strong class="font-bold text-purple-950">${a.titulo}</strong>
-                <p class="text-slate-600 mt-0.5">${a.mensaje}</p>
-              </div>
-              <button onclick="eliminarAlerta(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
-            </div>
-          `).join("");
-        }
-      } catch (e) {}
-    }
-
-    async function eliminarAlerta(id) {
-      if (confirm("¿Eliminar este aviso?")) {
-        await fetch(`${API_URL}/alertas?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        cargarAlertas();
-      }
     }
 
     // ================= ADMINISTRADORES =================
@@ -1326,7 +1330,7 @@
       const rol = document.getElementById("admin-rol").value;
       const pin_acceso = document.getElementById("admin-pin").value.trim();
 
-      if (!nombre || !usuario || !pin_acceso) return alert("Completa todos los datos (nombre, usuario y contraseña)");
+      if (!nombre || !usuario || !pin_acceso) return alert("Completa todos los campos de Administrador");
 
       await fetch(`${API_URL}/administradores`, {
         method: "POST",
@@ -1344,29 +1348,25 @@
     async function cargarAdministradores() {
       const cont = document.getElementById("lista-administradores");
       try {
-        const res = await fetch(`${API_URL}/administradores?select=id,nombre,usuario,rol&order=nombre`, { headers: HEADERS });
-        const data = await res.json() || [];
+        const res = await fetch(`${API_URL}/administradores?select=*&order=nombre`, { headers: HEADERS });
+        const admins = await res.json() || [];
 
-        if (data.length === 0) {
-          cont.innerHTML = `<p class="text-xs text-purple-500 font-bold p-2 bg-purple-50 rounded-xl">No hay administradores registrados aún. Actualmente accedes con el usuario maestro provisional (admin / 1234).</p>`;
-          return;
-        }
+        if (admins.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay administradores registrados.</p>`;
 
-        cont.innerHTML = data.map(adm => `
-          <div class="flex justify-between items-center p-3 bg-white border border-purple-200 rounded-xl text-xs">
+        cont.innerHTML = admins.map(a => `
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
             <div>
-              <strong class="font-bold text-purple-950">${adm.nombre}</strong>
-              <span class="text-purple-700 font-bold ml-2">(@${adm.usuario})</span>
-              <span class="ml-2 bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${adm.rol}</span>
+              <strong class="text-purple-950">${a.nombre}</strong> (@${a.usuario})
+              <span class="bg-purple-800 text-yellow-300 text-[10px] px-2 py-0.5 rounded font-bold ml-2">${a.rol}</span>
             </div>
-            <button onclick="eliminarAdmin(${adm.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
+            <button onclick="eliminarAdmin(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
           </div>
         `).join("");
       } catch (e) {}
     }
 
     async function eliminarAdmin(id) {
-      if (confirm("¿Eliminar administrador?")) {
+      if (confirm("¿Eliminar este administrador?")) {
         await fetch(`${API_URL}/administradores?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
         cargarAdministradores();
       }
