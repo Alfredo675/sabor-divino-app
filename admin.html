@@ -351,7 +351,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS & AVISOS -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS (CON CARGA RESILIENTE) -->
     <section id="tab-alertas" class="hidden space-y-6">
       
       <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
@@ -571,7 +571,6 @@
       cargarAdministradores().catch(() => {});
     };
 
-    // FUNCIÓN DE CAMBIO DE PESTAÑAS BLINDADA
     function cambiarPestana(id) {
       const pestanas = ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"];
       pestanas.forEach(t => {
@@ -1124,7 +1123,7 @@
       }
     }
 
-    // ================= ALERTAS & AVISOS (COMPATIBLE AL 100% CON SUPABASE) =================
+    // ================= ALERTAS & AVISOS =================
     function decodificarMensajeProgramado(rawMensaje) {
       if (!rawMensaje) return { textoLimpio: "", prog: null };
       const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
@@ -1163,11 +1162,12 @@
           }).join("");
         }
 
-        const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=created_at.desc`, { headers: HEADERS });
+        // Consultar avisos de forma universal (ordenado por id descendente)
+        const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=id.desc`, { headers: HEADERS });
         listaAvisosGlobal = await resPub.json() || [];
 
-        if (listaAvisosGlobal.length === 0) {
-          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos programados.</p>`;
+        if (!Array.isArray(listaAvisosGlobal) || listaAvisosGlobal.length === 0) {
+          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos guardados todavía.</p>`;
         } else {
           const ahora = new Date();
 
@@ -1226,7 +1226,9 @@
             `;
           }).join("");
         }
-      } catch (e) {}
+      } catch (e) {
+        contPublico.innerHTML = `<p class="text-xs text-red-500">Error al cargar avisos: ${e.message}</p>`;
+      }
     }
 
     async function guardarAlerta() {
