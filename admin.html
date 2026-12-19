@@ -86,11 +86,11 @@
         <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
       </div>
 
-      <!-- CREAR PLATO EJECUTIVO ($14.99) -->
+      <!-- CREAR PLATO EJECUTIVO ($13.99) -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
         <div class="flex justify-between items-center mb-2">
           <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">
-            🍲 Crear Plato Ejecutivo ($14.99)
+            🍲 Crear Plato Ejecutivo ($13.99)
           </h2>
           <button onclick="cancelarEdicionPlato(false)" id="btn-cancelar-plato" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
         </div>
@@ -100,7 +100,7 @@
           <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
           <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
           
-          <!-- CONTENEDOR DE FOTO: SUBIR ARCHIVO DIRECTO O PEGAR URL -->
+          <!-- SUBIR FOTO O URL -->
           <div class="flex flex-col gap-1">
             <input type="text" id="plato-foto" placeholder="URL Foto o sube un archivo" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
             <div class="flex items-center gap-2">
@@ -161,7 +161,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <p class="text-[11px] text-purple-700 font-medium">✨ Precio fijo plato ejecutivo: <strong>$14.99 + Tax</strong> (Delivery y bebida incluidos).</p>
+          <p class="text-[11px] text-purple-700 font-medium">✨ Precio fijo plato ejecutivo: <strong>$13.99 + Tax</strong> (Delivery y bebida incluidos).</p>
           <button onclick="guardarPlatoCompleto(false)" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Ejecutivo</button>
         </div>
       </div>
@@ -181,7 +181,7 @@
           <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
           <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
           
-          <!-- FOTO ESPECIAL: SUBIR ARCHIVO O URL -->
+          <!-- FOTO ESPECIAL -->
           <div class="flex flex-col gap-1">
             <input type="text" id="plato-esp-foto" placeholder="URL Foto o sube archivo" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
             <div class="flex items-center gap-2">
@@ -327,7 +327,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
-            <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($14.99)</span>
+            <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($13.99)</span>
             <h3 id="rep-cant-ejecutivos" class="text-xl font-black text-purple-950">0 platos</h3>
             <p id="rep-monto-ejecutivos" class="text-xs font-black text-emerald-700">$0.00 USD</p>
           </div>
@@ -574,7 +574,6 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // Redimensionar automáticamente para que cargue instantáneo
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
           const maxDim = 600;
@@ -878,7 +877,7 @@
       } catch (e) {}
     }
 
-    // ================= GUARDAR PLATOS CON RETENCIÓN DE CONTORNOS =================
+    // ================= GUARDAR PLATOS ($13.99 EJECUTIVO) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
@@ -896,7 +895,7 @@
       const stockInput = document.getElementById(`${pfx}stock`);
       const stock = (stockInput && stockInput.value !== "") ? parseInt(stockInput.value) : (esEspecial ? 30 : 50);
 
-      let precio = 14.99;
+      let precio = 13.99;
       if (esEspecial) {
         const precioInput = parseFloat(document.getElementById("plato-esp-precio").value);
         if (isNaN(precioInput) || precioInput <= 0) {
@@ -994,7 +993,7 @@
             }
           }
 
-          alert(idEditar ? "¡Plato actualizado con éxito!" : (esEspecial ? "¡Plato Especial creado y guardado con éxito!" : "¡Plato Ejecutivo guardado con éxito!"));
+          alert(idEditar ? "¡Plato actualizado con éxito!" : (esEspecial ? "¡Plato Especial creado y guardado con éxito!" : "¡Plato Ejecutivo guardado con éxito ($13.99)!"));
           cancelarEdicionPlato(esEspecial);
           cargarPlatos();
           cargarMenuDia(diaActual);
@@ -1013,7 +1012,7 @@
     function editarPlato(id) {
       const p = listaPlatosGlobal.find(x => x.id === id);
       if (!p) return;
-      const esEspecial = parseFloat(p.precio) !== 14.99;
+      const esEspecial = parseFloat(p.precio) !== 13.99 && parseFloat(p.precio) !== 14.99;
       const pfx = esEspecial ? "plato-esp-" : "plato-";
 
       document.getElementById(`${pfx}id-editar`).value = p.id;
@@ -1023,7 +1022,6 @@
       document.getElementById(`${pfx}foto`).value = p.foto_url || "";
       document.getElementById(`${pfx}desc`).value = p.descripcion || "";
 
-      // Preview de foto si existe
       const previewEl = document.getElementById(esEspecial ? "preview-plato-esp-foto" : "preview-plato-foto");
       if (previewEl && p.foto_url) {
         previewEl.src = p.foto_url;
@@ -1032,7 +1030,6 @@
         previewEl.classList.add("hidden");
       }
 
-      // Rehidratar modo de contornos
       const modoSelect = document.getElementById(`${pfx}max-contornos`);
       const contConfig = p.contornos_disponibles;
       const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
@@ -1046,7 +1043,6 @@
       }
       alternarModoContornos(esEspecial);
 
-      // Pre-marcar los contornos que ya tiene guardados
       if (esGrupos) {
         const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
         const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
@@ -1110,8 +1106,8 @@
         if (listaPlatosGlobal.length === 0) return cont.innerHTML = "No hay platos creados.";
 
         cont.innerHTML = listaPlatosGlobal.map(p => {
-          const precioNum = parseFloat(p.precio) || 14.99;
-          const esEsp = precioNum !== 14.99;
+          const precioNum = parseFloat(p.precio) || 13.99;
+          const esEsp = precioNum !== 13.99 && precioNum !== 14.99;
           const stockActual = p.stock !== undefined ? p.stock : 50;
           const agotado = stockActual <= 0;
           const stockCritico = stockActual > 0 && stockActual < 3;
@@ -1145,7 +1141,7 @@
           `;
         }).join("");
 
-        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio)||14.99).toFixed(2)}) (Stock: ${p.stock !== undefined ? p.stock : 50})</option>`).join("");
+        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio)||13.99).toFixed(2)}) (Stock: ${p.stock !== undefined ? p.stock : 50})</option>`).join("");
       } catch (e) {}
     }
 
@@ -1208,7 +1204,7 @@
       cargarMenuDia(diaActual);
     }
 
-    // ================= REPORTE DE VENTAS Y REFERIDOS =================
+    // ================= REPORTE DE VENTAS Y REFERIDOS ($13.99) =================
     async function generarReporte() {
       const inicio = document.getElementById("rep-fecha-inicio").value;
       const fin = document.getElementById("rep-fecha-fin").value;
@@ -1226,8 +1222,8 @@
 
         pedidos.forEach(p => {
           const cant = p.cantidad || 1;
-          const precioPlato = parseFloat(p.precio_unitario || 14.99);
-          if (precioPlato === 14.99) {
+          const precioPlato = parseFloat(p.precio_unitario || 13.99);
+          if (precioPlato === 13.99 || precioPlato === 14.99) {
             cantEjecutivos += cant;
             montoEjecutivos += (precioPlato * cant);
           } else {
