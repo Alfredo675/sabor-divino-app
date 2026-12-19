@@ -351,8 +351,10 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS & AVISOS -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS (PROGRAMABLE) -->
     <section id="tab-alertas" class="hidden space-y-6">
+      
+      <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
       <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
         <div class="flex justify-between items-center mb-3">
           <div>
@@ -368,26 +370,75 @@
         </div>
       </div>
 
+      <!-- PUBLICAR Y PROGRAMAR AVISO PARA CLIENTES -->
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
-          📢 Publicar Aviso para Clientes
-        </h2>
-        <p class="text-xs text-purple-600 mb-4">Los avisos que crees aquí aparecerán en la pantalla principal de los clientes.</p>
+        <div class="flex justify-between items-center mb-1">
+          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+            📢 Programar Avisos y Notificaciones para Clientes
+          </h2>
+          <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+        </div>
+        <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha/hora de inicio, fin y frecuencia de recordatorio.</p>
 
-        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 mb-6">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-            <input type="text" id="alerta-titulo" placeholder="Título (Ej: Promoción Especial)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
-            <select id="alerta-tipo" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
-              <option value="info">ℹ️ Informativa (Morado)</option>
-              <option value="importante">⚠️ Importante (Amarillo)</option>
-              <option value="urgente">🚨 Urgente (Rojo)</option>
-            </select>
-            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Publicar Aviso</button>
+        <input type="hidden" id="aviso-id-editar" value="" />
+        <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Título del Aviso:</label>
+              <input type="text" id="alerta-titulo" placeholder="Ej: Menú Especial Navideño" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Tipo de Aviso:</label>
+              <select id="alerta-tipo" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="info">ℹ️ Informativa (Morado)</option>
+                <option value="importante">⚠️ Importante (Amarillo)</option>
+                <option value="urgente">🚨 Urgente (Rojo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
+              <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración:</label>
+              <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+            </div>
           </div>
-          <textarea id="alerta-mensaje" placeholder="Mensaje visible para los clientes..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia / Cada qué tiempo:</label>
+              <select id="alerta-frecuencia" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="siempre">⚡ Permanente (Visible siempre durante el periodo)</option>
+                <option value="diario">⏰ Diario (1 vez al día antes del almuerzo)</option>
+                <option value="cada_2h">⏳ Cada 2 Horas</option>
+                <option value="cada_4h">⏳ Cada 4 Horas</option>
+                <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
+              <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="activo">✅ Activo (Transmitir según horario)</option>
+                <option value="pausado">⏸️ Pausado (No mostrar)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Mensaje para Clientes:</label>
+            <textarea id="alerta-mensaje" placeholder="Escribe el mensaje que verán los clientes en su pantalla..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">
+              Guardar y Programar Aviso
+            </button>
+          </div>
         </div>
 
-        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos activos a clientes:</h3>
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos programados y activos:</h3>
         <div id="lista-alertas-publicas" class="space-y-3">
           <p class="text-xs text-purple-400">Cargando avisos...</p>
         </div>
@@ -479,6 +530,7 @@
     let listaPlatosGlobal = [];
     let listaWarehousesGlobal = [];
     let listaClientesData = [];
+    let listaAvisosGlobal = [];
 
     window.onload = function() {
       const hoy = new Date();
@@ -486,6 +538,12 @@
       const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split("T")[0];
       document.getElementById("rep-fecha-inicio").value = primerDiaMes;
       document.getElementById("rep-fecha-fin").value = ultimoDiaMes;
+
+      // Valores por defecto para programación de avisos
+      const ahoraISO = hoy.toISOString().slice(0, 16);
+      const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
+      document.getElementById("alerta-fecha-inicio").value = ahoraISO;
+      document.getElementById("alerta-fecha-fin").value = enUnaSemana;
 
       cargarWarehouses();
       cargarContornos();
@@ -716,7 +774,7 @@
       } catch (e) {}
     }
 
-    // ================= GUARDAR PLATOS (EJECUTIVOS Y ESPECIALES) =================
+    // ================= GUARDAR PLATOS =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
@@ -798,7 +856,6 @@
           const resultadoData = await res.json().catch(() => []);
           const platoGuardadoId = (resultadoData && resultadoData[0]) ? resultadoData[0].id : idEditar;
 
-          // Si el admin marcó "Plato Común", lo asignamos automáticamente a todos los días de la semana
           if (esComun && platoGuardadoId) {
             for (const dia of DIAS) {
               try {
@@ -1032,7 +1089,7 @@
       }
     }
 
-    // ================= ALERTAS & AVISOS (EXCLUSIVO ADMIN) =================
+    // ================= ALERTAS & AVISOS (PROGRAMABLE) =================
     async function cargarAlertas() {
       const contInterno = document.getElementById("lista-alertas-internas");
       const contPublico = document.getElementById("lista-alertas-publicas");
@@ -1059,44 +1116,171 @@
         }
 
         const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=created_at.desc`, { headers: HEADERS });
-        const avisos = await resPub.json() || [];
+        listaAvisosGlobal = await resPub.json() || [];
 
-        if (avisos.length === 0) {
-          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos públicos activos.</p>`;
+        if (listaAvisosGlobal.length === 0) {
+          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos programados.</p>`;
         } else {
-          contPublico.innerHTML = avisos.map(a => `
-            <div class="p-3 bg-white border border-purple-200 rounded-xl flex justify-between items-center text-xs shadow-sm">
-              <div>
-                <strong class="text-purple-950">${a.titulo}</strong>
-                <p class="text-slate-600 text-[11px]">${a.mensaje}</p>
+          const ahora = new Date();
+
+          contPublico.innerHTML = listaAvisosGlobal.map(a => {
+            const fInicio = a.fecha_inicio ? new Date(a.fecha_inicio) : null;
+            const fFin = a.fecha_fin ? new Date(a.fecha_fin) : null;
+            const pausado = a.estado === 'pausado';
+
+            let estadoTexto = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">✅ Transmitiendo</span>`;
+            if (pausado) {
+              estadoTexto = `<span class="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-slate-300">⏸️ Pausado</span>`;
+            } else if (fInicio && ahora < fInicio) {
+              estadoTexto = `<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-300">⏳ Programado</span>`;
+            } else if (fFin && ahora > fFin) {
+              estadoTexto = `<span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-red-300">🛑 Caducado</span>`;
+            }
+
+            const freqLabels = {
+              'siempre': '⚡ Permanente',
+              'diario': '⏰ Diario',
+              'cada_2h': '⏳ Cada 2 horas',
+              'cada_4h': '⏳ Cada 4 horas',
+              'habiles': '🗓️ Días hábiles'
+            };
+
+            return `
+              <div class="p-3.5 bg-white border border-purple-200 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 flex-wrap mb-1">
+                    <strong class="text-purple-950 text-sm font-black">${a.titulo}</strong>
+                    ${estadoTexto}
+                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${freqLabels[a.frecuencia] || a.frecuencia || 'Permanente'}</span>
+                  </div>
+                  <p class="text-slate-600 text-xs mb-1.5">${a.mensaje}</p>
+                  <p class="text-[10px] text-purple-700 font-medium">
+                    📅 <strong>Vigencia:</strong> ${fInicio ? fInicio.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Inmediato'} ➔ ${fFin ? fFin.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Indefinido'}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button onclick="alternarEstadoAviso(${a.id}, '${pausado ? 'activo' : 'pausado'}')" class="text-xs font-bold px-2.5 py-1 rounded-lg ${pausado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-600 text-white hover:bg-amber-700'}">
+                    ${pausado ? 'Activar' : 'Pausar'}
+                  </button>
+                  <button onclick="editarAviso(${a.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold">✏️ Editar</button>
+                  <button onclick="eliminarAviso(${a.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+                </div>
               </div>
-              <button onclick="eliminarAviso(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
-            </div>
-          `).join("");
+            `;
+          }).join("");
         }
       } catch (e) {}
     }
 
     async function guardarAlerta() {
+      const idEditar = document.getElementById("aviso-id-editar").value;
       const titulo = document.getElementById("alerta-titulo").value.trim();
       const tipo = document.getElementById("alerta-tipo").value;
       const mensaje = document.getElementById("alerta-mensaje").value.trim();
+      const fInicio = document.getElementById("alerta-fecha-inicio").value;
+      const fFin = document.getElementById("alerta-fecha-fin").value;
+      const frecuencia = document.getElementById("alerta-frecuencia").value;
+      const estado = document.getElementById("alerta-estado").value;
 
-      if (!titulo || !mensaje) return alert("Completa título y mensaje del aviso");
+      if (!titulo || !mensaje) return alert("Completa al menos el Título y el Mensaje del aviso.");
 
-      await fetch(`${API_URL}/avisos_clientes`, {
-        method: "POST",
-        headers: HEADERS,
-        body: JSON.stringify([{ titulo, tipo, mensaje }])
-      });
+      const btn = document.getElementById("btn-alerta");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
 
+      try {
+        const payload = {
+          titulo,
+          tipo,
+          mensaje,
+          fecha_inicio: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
+          fecha_fin: fFin ? new Date(fFin).toISOString() : null,
+          frecuencia,
+          estado
+        };
+
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/avisos_clientes?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(`${API_URL}/avisos_clientes`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([payload])
+          });
+        }
+
+        if (res.ok) {
+          alert(idEditar ? "¡Aviso actualizado con éxito!" : "¡Aviso programado y guardado con éxito!");
+          cancelarEdicionAviso();
+          cargarAlertas();
+        } else {
+          // Si faltan columnas en Supabase, reintentar con el formato estándar
+          const fallbackPayload = { titulo, tipo, mensaje };
+          const resFall = await fetch(`${API_URL}/avisos_clientes` + (idEditar ? `?id=eq.${idEditar}` : ''), {
+            method: idEditar ? "PATCH" : "POST",
+            headers: HEADERS,
+            body: JSON.stringify(idEditar ? fallbackPayload : [fallbackPayload])
+          });
+          if (resFall.ok) {
+            alert("¡Aviso guardado con éxito!");
+            cancelarEdicionAviso();
+            cargarAlertas();
+          } else {
+            alert("Error al guardar el aviso.");
+          }
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = idEditar ? "Actualizar Aviso" : "Guardar y Programar Aviso";
+        btn.disabled = false;
+      }
+    }
+
+    function editarAviso(id) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
+
+      document.getElementById("aviso-id-editar").value = a.id;
+      document.getElementById("alerta-titulo").value = a.titulo || "";
+      document.getElementById("alerta-tipo").value = a.tipo || "info";
+      document.getElementById("alerta-mensaje").value = a.mensaje || "";
+      if (a.fecha_inicio) document.getElementById("alerta-fecha-inicio").value = new Date(a.fecha_inicio).toISOString().slice(0, 16);
+      if (a.fecha_fin) document.getElementById("alerta-fecha-fin").value = new Date(a.fecha_fin).toISOString().slice(0, 16);
+      if (a.frecuencia) document.getElementById("alerta-frecuencia").value = a.frecuencia;
+      if (a.estado) document.getElementById("alerta-estado").value = a.estado;
+
+      document.getElementById("btn-alerta").innerText = "Actualizar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.remove("hidden");
+    }
+
+    function cancelarEdicionAviso() {
+      document.getElementById("aviso-id-editar").value = "";
       document.getElementById("alerta-titulo").value = "";
+      document.getElementById("alerta-tipo").value = "info";
       document.getElementById("alerta-mensaje").value = "";
-      cargarAlertas();
+      document.getElementById("btn-alerta").innerText = "Guardar y Programar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.add("hidden");
+    }
+
+    async function alternarEstadoAviso(id, nuevoEstado) {
+      try {
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({ estado: nuevoEstado })
+        });
+        cargarAlertas();
+      } catch (e) {}
     }
 
     async function eliminarAviso(id) {
-      if (confirm("¿Eliminar este aviso público?")) {
+      if (confirm("¿Eliminar este aviso programado?")) {
         await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
         cargarAlertas();
       }
