@@ -351,7 +351,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS & AVISOS (PROGRAMABLE CON INTERVALO DE DÍAS) -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS (COMPATIBLE AL 100% CON SUPABASE) -->
     <section id="tab-alertas" class="hidden space-y-6">
       
       <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
@@ -1107,7 +1107,20 @@
       }
     }
 
-    // ================= ALERTAS & AVISOS (PROGRAMABLE CADA N DÍAS) =================
+    // ================= ALERTAS & AVISOS (COMPATIBLE AL 100% CON SUPABASE) =================
+    function decodificarMensajeProgramado(rawMensaje) {
+      if (!rawMensaje) return { textoLimpio: "", prog: null };
+      const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
+      if (match) {
+        try {
+          const prog = JSON.parse(match[1]);
+          const textoLimpio = rawMensaje.replace(/\[PROG:(.*?)\]$/, '').trim();
+          return { textoLimpio, prog };
+        } catch (e) {}
+      }
+      return { textoLimpio: rawMensaje, prog: null };
+    }
+
     async function cargarAlertas() {
       const contInterno = document.getElementById("lista-alertas-internas");
       const contPublico = document.getElementById("lista-alertas-publicas");
@@ -1142,9 +1155,13 @@
           const ahora = new Date();
 
           contPublico.innerHTML = listaAvisosGlobal.map(a => {
-            const fInicio = a.fecha_inicio ? new Date(a.fecha_inicio) : null;
-            const fFin = a.fecha_fin ? new Date(a.fecha_fin) : null;
-            const pausado = a.estado === 'pausado';
+            const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+
+            const fInicio = (prog && prog.fIni) ? new Date(prog.fIni) : (a.fecha_inicio ? new Date(a.fecha_inicio) : null);
+            const fFin = (prog && prog.fFin) ? new Date(prog.fFin) : (a.fecha_fin ? new Date(a.fecha_fin) : null);
+            const freq = (prog && prog.freq) ? prog.freq : (a.frecuencia || 'siempre');
+            const intervaloDias = (prog && prog.intDias) ? prog.intDias : (a.intervalo_dias || 2);
+            const pausado = (prog && prog.estado === 'pausado') || a.estado === 'pausado';
 
             let estadoTexto = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">✅ Transmitiendo</span>`;
             if (pausado) {
@@ -1156,15 +1173,15 @@
             }
 
             let textoFreq = '⚡ Permanente';
-            if (a.frecuencia === 'cada_n_dias') {
-              textoFreq = `📅 Cada ${a.intervalo_dias || 2} días`;
-            } else if (a.frecuencia === 'diario') {
+            if (freq === 'cada_n_dias') {
+              textoFreq = `📅 Cada ${intervaloDias} días`;
+            } else if (freq === 'diario') {
               textoFreq = '⏰ Diario';
-            } else if (a.frecuencia === 'cada_2h') {
+            } else if (freq === 'cada_2h') {
               textoFreq = '⏳ Cada 2 horas';
-            } else if (a.frecuencia === 'cada_4h') {
+            } else if (freq === 'cada_4h') {
               textoFreq = '⏳ Cada 4 horas';
-            } else if (a.frecuencia === 'habiles') {
+            } else if (freq === 'habiles') {
               textoFreq = '🗓️ Días hábiles';
             }
 
@@ -1176,7 +1193,7 @@
                     ${estadoTexto}
                     <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${textoFreq}</span>
                   </div>
-                  <p class="text-slate-600 text-xs mb-1.5">${a.mensaje}</p>
+                  <p class="text-slate-600 text-xs mb-1.5">${textoLimpio}</p>
                   <p class="text-[10px] text-purple-700 font-medium">
                     📅 <strong>Vigencia:</strong> ${fInicio ? fInicio.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Inmediato'} ➔ ${fFin ? fFin.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Indefinido'}
                   </p>
@@ -1199,29 +1216,35 @@
       const idEditar = document.getElementById("aviso-id-editar").value;
       const titulo = document.getElementById("alerta-titulo").value.trim();
       const tipo = document.getElementById("alerta-tipo").value;
-      const mensaje = document.getElementById("alerta-mensaje").value.trim();
+      const mensajeTexto = document.getElementById("alerta-mensaje").value.trim();
       const fInicio = document.getElementById("alerta-fecha-inicio").value;
       const fFin = document.getElementById("alerta-fecha-fin").value;
       const frecuencia = document.getElementById("alerta-frecuencia").value;
       const intervaloDias = parseInt(document.getElementById("alerta-intervalo-dias").value) || 2;
       const estado = document.getElementById("alerta-estado").value;
 
-      if (!titulo || !mensaje) return alert("Completa al menos el Título y el Mensaje del aviso.");
+      if (!titulo || !mensajeTexto) return alert("Completa al menos el Título y el Mensaje del aviso.");
 
       const btn = document.getElementById("btn-alerta");
       btn.innerText = "Guardando...";
       btn.disabled = true;
 
+      // Paquete de programación codificado
+      const progObj = {
+        fIni: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
+        fFin: fFin ? new Date(fFin).toISOString() : null,
+        freq: frecuencia,
+        intDias: frecuencia === 'cada_n_dias' ? intervaloDias : null,
+        estado: estado
+      };
+
+      const mensajeCompuesto = `${mensajeTexto} [PROG:${JSON.stringify(progObj)}]`;
+
       try {
-        const payload = {
+        const payloadSeguro = {
           titulo,
           tipo,
-          mensaje,
-          fecha_inicio: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
-          fecha_fin: fFin ? new Date(fFin).toISOString() : null,
-          frecuencia,
-          intervalo_dias: frecuencia === 'cada_n_dias' ? intervaloDias : null,
-          estado
+          mensaje: mensajeCompuesto
         };
 
         let res;
@@ -1229,13 +1252,13 @@
           res = await fetch(`${API_URL}/avisos_clientes?id=eq.${idEditar}`, {
             method: "PATCH",
             headers: HEADERS,
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payloadSeguro)
           });
         } else {
           res = await fetch(`${API_URL}/avisos_clientes`, {
             method: "POST",
             headers: HEADERS,
-            body: JSON.stringify([payload])
+            body: JSON.stringify([payloadSeguro])
           });
         }
 
@@ -1244,19 +1267,8 @@
           cancelarEdicionAviso();
           cargarAlertas();
         } else {
-          const fallbackPayload = { titulo, tipo, mensaje };
-          const resFall = await fetch(`${API_URL}/avisos_clientes` + (idEditar ? `?id=eq.${idEditar}` : ''), {
-            method: idEditar ? "PATCH" : "POST",
-            headers: HEADERS,
-            body: JSON.stringify(idEditar ? fallbackPayload : [fallbackPayload])
-          });
-          if (resFall.ok) {
-            alert("¡Aviso guardado con éxito!");
-            cancelarEdicionAviso();
-            cargarAlertas();
-          } else {
-            alert("Error al guardar el aviso.");
-          }
+          const errorData = await res.json().catch(() => ({}));
+          alert("Error al guardar aviso: " + (errorData.message || res.statusText));
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
@@ -1270,15 +1282,20 @@
       const a = listaAvisosGlobal.find(x => x.id === id);
       if (!a) return;
 
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+
       document.getElementById("aviso-id-editar").value = a.id;
       document.getElementById("alerta-titulo").value = a.titulo || "";
       document.getElementById("alerta-tipo").value = a.tipo || "info";
-      document.getElementById("alerta-mensaje").value = a.mensaje || "";
-      if (a.fecha_inicio) document.getElementById("alerta-fecha-inicio").value = new Date(a.fecha_inicio).toISOString().slice(0, 16);
-      if (a.fecha_fin) document.getElementById("alerta-fecha-fin").value = new Date(a.fecha_fin).toISOString().slice(0, 16);
-      if (a.frecuencia) document.getElementById("alerta-frecuencia").value = a.frecuencia;
-      if (a.intervalo_dias) document.getElementById("alerta-intervalo-dias").value = a.intervalo_dias;
-      if (a.estado) document.getElementById("alerta-estado").value = a.estado;
+      document.getElementById("alerta-mensaje").value = textoLimpio || "";
+
+      if (prog) {
+        if (prog.fIni) document.getElementById("alerta-fecha-inicio").value = new Date(prog.fIni).toISOString().slice(0, 16);
+        if (prog.fFin) document.getElementById("alerta-fecha-fin").value = new Date(prog.fFin).toISOString().slice(0, 16);
+        if (prog.freq) document.getElementById("alerta-frecuencia").value = prog.freq;
+        if (prog.intDias) document.getElementById("alerta-intervalo-dias").value = prog.intDias;
+        if (prog.estado) document.getElementById("alerta-estado").value = prog.estado;
+      }
 
       alternarFrecuenciaDias();
       document.getElementById("btn-alerta").innerText = "Actualizar Aviso";
@@ -1298,11 +1315,25 @@
     }
 
     async function alternarEstadoAviso(id, nuevoEstado) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
+
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+      const nuevoProg = prog || {
+        fIni: new Date().toISOString(),
+        fFin: null,
+        freq: 'siempre',
+        intDias: null
+      };
+      nuevoProg.estado = nuevoEstado;
+
+      const mensajeCompuesto = `${textoLimpio} [PROG:${JSON.stringify(nuevoProg)}]`;
+
       try {
         await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
           method: "PATCH",
           headers: HEADERS,
-          body: JSON.stringify({ estado: nuevoEstado })
+          body: JSON.stringify({ mensaje: mensajeCompuesto })
         });
         cargarAlertas();
       } catch (e) {}
