@@ -154,7 +154,7 @@
         </div>
       </div>
 
-      <!-- PLATOS ESPECIALES -->
+      <!-- PLATOS ESPECIALES (PRECIO LIBRE) -->
       <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
         <div class="flex justify-between items-center mb-2">
           <div class="flex items-center gap-2">
@@ -716,7 +716,7 @@
       } catch (e) {}
     }
 
-    // ================= PLATOS (COMPATIBLE AL 100% CON ESQUEMA SUPABASE) =================
+    // ================= GUARDAR PLATOS (EJECUTIVOS Y ESPECIALES) =================
     async function guardarPlatoCompleto(esEspecial = false) {
       const pfx = esEspecial ? "plato-esp-" : "plato-";
       const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
@@ -728,15 +728,18 @@
       const foto_url = document.getElementById(`${pfx}foto`).value.trim();
       const descripcion = document.getElementById(`${pfx}desc`).value.trim();
       const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
-      const esComun = document.getElementById(`${pfx}es-comun`).checked;
+      const esComunCheckbox = document.getElementById(`${pfx}es-comun`);
+      const esComun = esComunCheckbox ? esComunCheckbox.checked : false;
       
       const stockInput = document.getElementById(`${pfx}stock`);
-      const stock = stockInput && stockInput.value !== "" ? parseInt(stockInput.value) : 50;
+      const stock = (stockInput && stockInput.value !== "") ? parseInt(stockInput.value) : (esEspecial ? 30 : 50);
 
       let precio = 14.99;
       if (esEspecial) {
         const precioInput = parseFloat(document.getElementById("plato-esp-precio").value);
-        if (!precioInput || precioInput <= 0) return alert("Ingresa un precio válido para el plato especial.");
+        if (isNaN(precioInput) || precioInput <= 0) {
+          return alert("Por favor ingresa un precio válido para el plato especial (ejemplo: 18.50).");
+        }
         precio = precioInput;
       }
 
@@ -765,7 +768,6 @@
       btn.disabled = true;
 
       try {
-        // Enviar solo las columnas reales existentes en la tabla 'platos'
         const payload = {
           codigo,
           nombre,
@@ -809,7 +811,7 @@
             }
           }
 
-          alert(idEditar ? "¡Plato actualizado con éxito!" : "¡Plato creado y guardado con éxito!");
+          alert(idEditar ? "¡Plato actualizado con éxito!" : (esEspecial ? "¡Plato Especial creado y guardado con éxito!" : "¡Plato Ejecutivo guardado con éxito!"));
           cancelarEdicionPlato(esEspecial);
           cargarPlatos();
           cargarMenuDia(diaActual);
@@ -834,7 +836,7 @@
       document.getElementById(`${pfx}id-editar`).value = p.id;
       document.getElementById(`${pfx}codigo`).value = p.codigo || "";
       document.getElementById(`${pfx}nombre`).value = p.nombre || "";
-      document.getElementById(`${pfx}stock`).value = p.stock !== undefined ? p.stock : 50;
+      document.getElementById(`${pfx}stock`).value = p.stock !== undefined ? p.stock : (esEspecial ? 30 : 50);
       document.getElementById(`${pfx}foto`).value = p.foto_url || "";
       document.getElementById(`${pfx}desc`).value = p.descripcion || "";
 
@@ -853,10 +855,11 @@
       document.getElementById(`${pfx}id-editar`).value = "";
       document.getElementById(`${pfx}codigo`).value = "";
       document.getElementById(`${pfx}nombre`).value = "";
-      document.getElementById(`${pfx}stock`).value = "50";
+      document.getElementById(`${pfx}stock`).value = esEspecial ? "30" : "50";
       document.getElementById(`${pfx}foto`).value = "";
       document.getElementById(`${pfx}desc`).value = "";
-      document.getElementById(`${pfx}es-comun`).checked = false;
+      const chk = document.getElementById(`${pfx}es-comun`);
+      if (chk) chk.checked = false;
       document.getElementById(esEspecial ? "btn-cancelar-plato-esp" : "btn-cancelar-plato").classList.add("hidden");
     }
 
