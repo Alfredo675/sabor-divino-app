@@ -775,7 +775,7 @@
       cerrarModalEditarPerfil();
     }
 
-    // ================= AVISOS PÚBLICOS PROGRAMABLES (CLIENTES) =================
+    // ================= AVISOS PÚBLICOS PROGRAMABLES (CON CÁLCULO DE DÍAS) =================
     async function cargarAlertasCliente() {
       const cont = document.getElementById("contenedor-alertas");
       try {
@@ -787,21 +787,27 @@
         const diaSemana = ahora.getDay(); // 0: Dom, 1: Lun, ..., 6: Sab
         const esDiaHabil = diaSemana >= 1 && diaSemana <= 5;
 
-        // Filtrar según programación activa
         const avisosVisibles = avisos.filter(a => {
           if (a.estado === 'pausado') return false;
 
-          if (a.fecha_inicio) {
-            const fIni = new Date(a.fecha_inicio);
-            if (ahora < fIni) return false;
-          }
+          const fIni = a.fecha_inicio ? new Date(a.fecha_inicio) : null;
+          const fFin = a.fecha_fin ? new Date(a.fecha_fin) : null;
 
-          if (a.fecha_fin) {
-            const fFin = new Date(a.fecha_fin);
-            if (ahora > fFin) return false;
-          }
+          if (fIni && ahora < fIni) return false;
+          if (fFin && ahora > fFin) return false;
 
+          // Regla días hábiles
           if (a.frecuencia === 'habiles' && !esDiaHabil) return false;
+
+          // Regla matemática: Cada N días desde la fecha de inicio
+          if (a.frecuencia === 'cada_n_dias' && fIni) {
+            const intervalo = parseInt(a.intervalo_dias) || 2;
+            const diffTiempo = ahora.getTime() - fIni.getTime();
+            const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
+            if (diffDias % intervalo !== 0) {
+              return false; // No le toca hoy
+            }
+          }
 
           return true;
         });
@@ -1184,7 +1190,6 @@
           };
         });
 
-        // 1. Guardar pedidos en base de datos
         const res = await fetch(`${API_URL}/pedidos`, {
           method: "POST",
           headers: HEADERS,
@@ -1192,7 +1197,6 @@
         });
 
         if (res.ok) {
-          // 2. Descontar stock de cada plato ordenado y disparar ALERTA PRIVADA A ADMINS si queda < 3
           for (const item of carritoPedidos) {
             try {
               const resP = await fetch(`${API_URL}/platos?id=eq.${item.platoId}&select=stock,nombre,codigo`, { headers: HEADERS });
@@ -1207,7 +1211,6 @@
                   body: JSON.stringify({ stock: nuevoStock })
                 });
 
-                // 🚨 ALERTA PRIVADA PARA ADMINISTRADORES SI QUEDAN MENOS DE 3 UNIDADES
                 if (nuevoStock < 3) {
                   await fetch(`${API_URL}/alertas_operativas`, {
                     method: "POST",
@@ -1224,7 +1227,6 @@
             }
           }
 
-          // 3. Puntos de referidos
           if (clienteActual.referido_por) {
             const telCli = extraerSoloDigitos(clienteActual.telefono);
             const resHist = await fetch(`${API_URL}/pedidos?cliente_telefono=eq.${telCli}&select=id`, { headers: HEADERS });
@@ -1244,7 +1246,6 @@
             }
           }
 
-          // 4. Si usó descuento de 7 puntos, restarlo
           if (descuentoPromo1 > 0) {
             const nuevosPts = Math.max(0, (clienteActual.puntos_promo1 || 0) - 7);
             await fetch(`${API_URL}/clientes?id=eq.${clienteActual.id}`, {
