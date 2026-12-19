@@ -35,7 +35,7 @@
 
   <main class="max-w-4xl mx-auto px-4 mt-6">
 
-    <!-- AVISOS PÚBLICOS -->
+    <!-- AVISOS PÚBLICOS PROGRAMABLES -->
     <div id="contenedor-alertas" class="mb-6 space-y-3"></div>
 
     <!-- TARJETA CLIENTE ACTIVO Y REFERIDOS (SOLO PROMO 1) -->
@@ -775,6 +775,7 @@
       cerrarModalEditarPerfil();
     }
 
+    // ================= AVISOS PÚBLICOS PROGRAMABLES (CLIENTES) =================
     async function cargarAlertasCliente() {
       const cont = document.getElementById("contenedor-alertas");
       try {
@@ -782,12 +783,53 @@
         const avisos = await res.json() || [];
         if (avisos.length === 0) return cont.innerHTML = "";
 
-        cont.innerHTML = avisos.map(a => `
-          <div class="p-3.5 rounded-2xl border-2 flex items-start gap-3 shadow-sm bg-purple-100 border-purple-400 text-purple-950">
-            <span class="text-base">📢</span>
-            <div><strong class="text-xs font-black uppercase tracking-wide block">${a.titulo}</strong><p class="text-xs mt-0.5 font-medium leading-relaxed">${a.mensaje}</p></div>
-          </div>
-        `).join("");
+        const ahora = new Date();
+        const diaSemana = ahora.getDay(); // 0: Dom, 1: Lun, ..., 6: Sab
+        const esDiaHabil = diaSemana >= 1 && diaSemana <= 5;
+
+        // Filtrar según programación activa
+        const avisosVisibles = avisos.filter(a => {
+          if (a.estado === 'pausado') return false;
+
+          if (a.fecha_inicio) {
+            const fIni = new Date(a.fecha_inicio);
+            if (ahora < fIni) return false;
+          }
+
+          if (a.fecha_fin) {
+            const fFin = new Date(a.fecha_fin);
+            if (ahora > fFin) return false;
+          }
+
+          if (a.frecuencia === 'habiles' && !esDiaHabil) return false;
+
+          return true;
+        });
+
+        if (avisosVisibles.length === 0) return cont.innerHTML = "";
+
+        cont.innerHTML = avisosVisibles.map(a => {
+          let estilo = "bg-purple-100 border-purple-400 text-purple-950";
+          let icono = "📢";
+
+          if (a.tipo === "urgente") {
+            estilo = "bg-red-100 border-red-500 text-red-950";
+            icono = "🚨";
+          } else if (a.tipo === "importante") {
+            estilo = "bg-yellow-100 border-yellow-400 text-yellow-950";
+            icono = "⚠️";
+          }
+
+          return `
+            <div class="p-3.5 rounded-2xl border-2 flex items-start gap-3 shadow-sm ${estilo}">
+              <span class="text-base">${icono}</span>
+              <div>
+                <strong class="text-xs font-black uppercase tracking-wide block">${a.titulo}</strong>
+                <p class="text-xs mt-0.5 font-medium leading-relaxed">${a.mensaje}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
       } catch (e) {}
     }
 
@@ -1034,7 +1076,6 @@
       if (!clienteActual) return abrirModalRegistro(true);
       if (carritoPedidos.length === 0) return alert("Tu recibo está vacío.");
 
-      // Verificar si cliente está vetado
       try {
         const resCli = await fetch(`${API_URL}/clientes?select=estado&id=eq.${clienteActual.id}`, { headers: HEADERS });
         const c = await resCli.json();
