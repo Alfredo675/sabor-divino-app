@@ -312,166 +312,212 @@
             <h3 id="rep-cant-especiales" class="text-xl font-black text-purple-950">0 platos</h3>
             <p id="rep-monto-especiales" class="text-xs font-black text-emerald-700">$0.00 USD</p>
           </div>
-          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-300">
-            <span class="text-[10px] font-bold text-emerald-800 uppercase block">Total Recaudado (con Tax)</span>
-            <h3 id="rep-monto-total" class="text-xl font-black text-emerald-900">$0.00 USD</h3>
-            <p class="text-[10px] text-emerald-700 font-medium">Incluye 8.25% de Sales Tax</p>
+          <div class="bg-purple-900 text-white p-4 rounded-xl border-2 border-yellow-400">
+            <span class="text-[10px] font-bold text-yellow-300 uppercase block">Total General Ventas</span>
+            <h3 id="rep-cant-total" class="text-xl font-black text-yellow-400">0 platos</h3>
+            <p id="rep-monto-total" class="text-xs font-black text-white">$0.00 USD</p>
           </div>
         </div>
 
-        <div class="border-t border-purple-100 pt-4">
-          <h4 class="text-xs font-extrabold text-purple-900 uppercase mb-2">🎁 Control de Referidos (Promo 1 - Almuerzo Gratis)</h4>
-          <div id="rep-referidos-lista" class="space-y-2 text-xs">
-            <p class="text-slate-400 italic">Haz clic en 'Generar Reporte' para cargar los referidos.</p>
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
+              🎁 Platos Obsequiados - Promoción Referidos (7 Puntos)
+            </h3>
+            <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-purple-900 text-yellow-300 font-bold uppercase text-[10px]">
+                  <tr>
+                    <th class="p-2.5">Código Warehouse</th>
+                    <th class="p-2.5">Nombre Warehouse</th>
+                    <th class="p-2.5 text-center">Platos Obsequiados</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-rep-promo1-body" class="divide-y divide-purple-100 bg-white">
+                  <tr>
+                    <td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td>
+                  </tr>
+                </tbody>
+                <tfoot class="bg-purple-100 font-black text-purple-950 text-xs">
+                  <tr>
+                    <td colspan="2" class="p-2.5 text-right">Total Obsequios Referidos:</td>
+                    <td id="rep-subtotal-p1" class="p-2.5 text-center text-purple-900">0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS Y AVISOS -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS -->
     <section id="tab-alertas" class="hidden space-y-6">
-      <!-- AVISOS PÚBLICOS PROGRAMABLES PARA CLIENTES -->
-      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+      
+      <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
+      <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
         <div class="flex justify-between items-center mb-3">
           <div>
-            <h2 class="text-base font-extrabold text-purple-950 flex items-center gap-2">
-              📢 Programar Avisos para Clientes
+            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+              📥 Bandeja de Novedades Operativas (Privado Administradores)
             </h2>
-            <p class="text-xs text-purple-600">Aparecerán fijados en la parte superior del menú de los clientes según el horario y frecuencia que programes.</p>
+            <p class="text-xs text-purple-700">Stock crítico (<3 unidades), registros nuevos, warehouse 'Otro' y pedidos.</p>
           </div>
-          <button onclick="cancelarEdicionAlerta()" id="btn-cancelar-alerta" class="hidden text-xs text-red-600 font-bold hover:underline">
-            Cancelar edición
-          </button>
+          <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">🔄 Actualizar</button>
         </div>
-
-        <input type="hidden" id="alerta-id-editar" value="" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3">
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Título del aviso:</label>
-            <input type="text" id="alerta-titulo" placeholder="Ej: Menú de Hoy / Promoción Especial" class="w-full border-2 border-purple-200 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Tipo de aviso (color):</label>
-            <select id="alerta-tipo" class="w-full border-2 border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-yellow-400">
-              <option value="info">ℹ️ Informativo (Morado Suave)</option>
-              <option value="promo">🎁 Promoción / Oferta (Amarillo)</option>
-              <option value="urgente">⚠️ Importante / Urgente (Rojo)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Estado inicial:</label>
-            <select id="alerta-estado" class="w-full border-2 border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-yellow-400">
-              <option value="activo">✅ Activo (Listo para transmitir)</option>
-              <option value="pausado">⏸️ Pausado (Borrador)</option>
-            </select>
-          </div>
+        <div id="lista-alertas-internas" class="space-y-2.5">
+          <p class="text-xs text-slate-400">Cargando novedades...</p>
         </div>
+      </div>
 
-        <!-- PROGRAMACIÓN DE FECHA, HORA Y FRECUENCIA -->
-        <div class="bg-purple-50/80 p-4 rounded-2xl border border-purple-200 mb-4">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-            <h4 class="text-xs font-black text-purple-950 uppercase tracking-wide">Configuración de Transmisión & Horarios</h4>
-          </div>
+      <!-- PUBLICAR Y PROGRAMAR AVISO PARA CLIENTES -->
+      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+        <div class="flex justify-between items-center mb-1">
+          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+            📢 Programar Avisos y Notificaciones para Clientes
+          </h2>
+          <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+        </div>
+        <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha de inicio, expiración y frecuencia personalizada de días.</p>
 
+        <input type="hidden" id="aviso-id-editar" value="" />
+        <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
+          
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
-              <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950 bg-white" />
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Título del Aviso:</label>
+              <input type="text" id="alerta-titulo" placeholder="Ej: Menú Especial Navideño" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
             </div>
-
             <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración (Opcional):</label>
-              <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950 bg-white" />
-            </div>
-
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia de Transmisión:</label>
-              <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950 bg-white">
-                <option value="siempre">⚡ Permanente (Visible siempre)</option>
-                <option value="cada_dias">📅 Cada N Días (Personalizado)</option>
-                <option value="diario">⏰ Diario (1 vez al día)</option>
-                <option value="cada_2h">🔄 Cada 2 horas</option>
-                <option value="cada_4h">🔄 Cada 4 horas</option>
-                <option value="dias_habiles">🗓️ Días hábiles (Lunes a Viernes)</option>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Tipo de Aviso:</label>
+              <select id="alerta-tipo" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="info">ℹ️ Informativa (Morado)</option>
+                <option value="importante">⚠️ Importante (Amarillo)</option>
+                <option value="urgente">🚨 Urgente (Rojo)</option>
               </select>
             </div>
-
-            <div id="caja-intervalo-dias" class="hidden">
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Cada cuántos días:</label>
-              <div class="flex items-center gap-1.5">
-                <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="90" class="w-full border border-yellow-400 bg-yellow-50 rounded-xl p-2 text-xs font-black text-purple-950" />
-                <span class="text-xs font-bold text-purple-900">días</span>
-              </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
+              <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración:</label>
+              <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
             </div>
           </div>
-        </div>
 
-        <div class="mb-4">
-          <label class="block text-[11px] font-bold text-purple-900 mb-1">Mensaje para los clientes:</label>
-          <textarea id="alerta-mensaje" rows="2" placeholder="Escribe aquí el aviso o novedad que verán los clientes..." class="w-full border-2 border-purple-200 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400"></textarea>
-        </div>
-
-        <div class="flex justify-end">
-          <button onclick="guardarAlerta()" id="btn-guardar-alerta" class="bg-purple-900 hover:bg-purple-800 text-yellow-300 font-extrabold text-xs px-6 py-2.5 rounded-xl transition shadow border border-yellow-400 flex items-center gap-2">
-            <span>💾</span>
-            <span id="btn-guardar-alerta-txt">Guardar y Programar Aviso</span>
-          </button>
-        </div>
-
-        <!-- LISTA DE AVISOS PROGRAMADOS -->
-        <div class="mt-6 border-t border-purple-100 pt-4">
-          <h3 class="text-xs font-black text-purple-950 uppercase mb-3">Avisos programados y activos:</h3>
-          <div id="lista-alertas" class="space-y-2.5 text-xs">Cargando avisos...</div>
-        </div>
-      </div>
-
-      <!-- BANDEJA DE NOVEDADES OPERATIVAS PRIVADA DE ADMINISTRADORES -->
-      <div class="bg-white p-6 rounded-2xl border-2 border-amber-300 shadow-sm">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded">EXCLUSIVO ADMIN</span>
-          <h3 class="text-base font-extrabold text-purple-950">🚨 Novedades Operativas Privadas</h3>
-        </div>
-        <p class="text-xs text-purple-700 mb-4">Registro automático de incidencias internas (pedidos fuera de corte, stock crítico menor a 3 unidades, cancelaciones urgentes). <strong>Los clientes NUNCA ven esta bandeja.</strong></p>
-        <div id="lista-alertas-operativas" class="space-y-2 text-xs">
-          <p class="text-slate-400 italic">No hay novedades operativas registradas.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 7: CONTACTOS CLIENTES -->
-    <section id="tab-clientes" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-purple-900">👥 Directorio de Clientes</h2>
-            <p class="text-xs text-purple-600">Base de datos de clientes registrados para delivery.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia:</label>
+              <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="siempre">⚡ Permanente (Visible siempre)</option>
+                <option value="cada_n_dias">📅 Cada N Días (Personalizado)</option>
+                <option value="diario">⏰ Diario (1 vez al día)</option>
+                <option value="cada_2h">⏳ Cada 2 Horas</option>
+                <option value="cada_4h">⏳ Cada 4 Horas</option>
+                <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
+              </select>
+            </div>
+            <div id="caja-intervalo-dias" class="hidden">
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Transmitir cada cuántos días:</label>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-purple-950">Cada</span>
+                <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="60" class="w-20 border border-purple-200 rounded-xl p-2 text-xs font-black text-purple-950 text-center bg-white focus:ring-2 focus:ring-purple-700" />
+                <span class="text-xs font-bold text-purple-950">días</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
+              <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="activo">✅ Activo (Transmitir)</option>
+                <option value="pausado">⏸️ Pausado (No mostrar)</option>
+              </select>
+            </div>
           </div>
-          <input type="text" id="filtro-clientes" oninput="filtrarClientes()" placeholder="Buscar por nombre o teléfono..." class="border border-purple-200 rounded-xl p-2 text-xs w-full sm:w-64" />
+
+          <div>
+            <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Mensaje para Clientes:</label>
+            <textarea id="alerta-mensaje" placeholder="Escribe el mensaje que verán los clientes en su pantalla..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">
+              Guardar y Programar Aviso
+            </button>
+          </div>
         </div>
-        <div id="lista-clientes-tabla" class="space-y-2 text-xs">Cargando directorio de clientes...</div>
+
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos programados y activos:</h3>
+        <div id="lista-alertas-publicas" class="space-y-3">
+          <p class="text-xs text-purple-400">Cargando avisos...</p>
+        </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 8: ADMINISTRADORES -->
+    <!-- SECCIÓN 7: CONTACTOS DE CLIENTES -->
+    <section id="tab-clientes" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
+          <div>
+            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
+              Lista de Contactos de Clientes
+            </h2>
+            <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos, Warehouse y estado de cuenta (Activo / Vetado).</p>
+          </div>
+          <div class="w-full sm:w-72">
+            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+          <table class="w-full text-left text-xs text-slate-800">
+            <thead class="bg-purple-900 text-yellow-300 font-black uppercase text-[11px] tracking-wide border-b-2 border-yellow-400">
+              <tr>
+                <th class="p-3.5">Nombre</th>
+                <th class="p-3.5">Teléfono</th>
+                <th class="p-3.5">Warehouse</th>
+                <th class="p-3.5">Referido Por</th>
+                <th class="p-3.5 text-center">Puntos Referido</th>
+                <th class="p-3.5 text-center">Estado</th>
+                <th class="p-3.5 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-clientes-body" class="divide-y divide-purple-100 bg-white">
+              <tr>
+                <td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">Cargando contactos de clientes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8: CONFIGURAR ADMINISTRADORES -->
     <section id="tab-admins" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex justify-between items-center mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-purple-900">🔐 Administradores del Panel</h2>
-            <p class="text-xs text-purple-600">Usuarios con acceso a este panel de control y recepción de SMS de stock crítico.</p>
+        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
+          👥 Configurar Usuarios Administradores
+        </h2>
+        <p class="text-xs text-purple-600 mb-4">Los administradores aquí registrados reciben las alertas operativas y notificaciones de stock crítico.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+          <input type="text" id="admin-usuario" placeholder="Teléfono Móvil (10 dígitos)" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+          <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-semibold">
+            <option value="Super Admin">Super Admin (Acceso Total)</option>
+            <option value="Cocina">Cocina & Preparación</option>
+            <option value="Repartidor">Repartidor & Entregas</option>
+          </select>
+          <div class="flex gap-2">
+            <input type="password" id="admin-pin" placeholder="PIN / Clave" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1" />
+            <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl">
-          <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-          <input type="tel" id="admin-telefono" placeholder="Teléfono Móvil (WhatsApp/SMS)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-          <input type="text" id="admin-rol" placeholder="Rol (Ej: Cocina, Repartidor, Gerente)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-          <button onclick="guardarAdmin()" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition">Agregar Administrador</button>
+
+        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
+        <div id="lista-administradores" class="space-y-2">
+          <p class="text-xs text-purple-400">Cargando administradores...</p>
         </div>
-        <div id="lista-admins" class="space-y-2 text-xs">Cargando administradores...</div>
       </div>
     </section>
 
@@ -487,1041 +533,1098 @@
       "Prefer": "return=representation"
     };
 
-    const DIAS_SEMANA = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
-    let diaSeleccionado = "Lunes";
-    let contornosGlobal = [];
-    let platosGlobal = [];
-    let clientesGlobal = [];
-    let pedidosGlobal = [];
-    let avisosGlobal = [];
+    let diaActual = "Lunes";
+    const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
+    let listaContornosGlobal = [];
+    let listaPlatosGlobal = [];
+    let listaWarehousesGlobal = [];
+    let listaClientesData = [];
+    let listaAvisosGlobal = [];
 
-    window.onload = async function() {
-      establecerOperadorDefecto();
-      renderizarBotonesDias();
-      
-      const hoy = new Date();
-      const hace7Dias = new Date();
-      hace7Dias.setDate(hoy.getDate() - 7);
-      if (document.getElementById("rep-fecha-inicio")) document.getElementById("rep-fecha-inicio").value = hace7Dias.toISOString().split("T")[0];
-      if (document.getElementById("rep-fecha-fin")) document.getElementById("rep-fecha-fin").value = hoy.toISOString().split("T")[0];
+    window.onload = function() {
+      try {
+        const hoy = new Date();
+        const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split("T")[0];
+        const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split("T")[0];
+        const rIni = document.getElementById("rep-fecha-inicio");
+        const rFin = document.getElementById("rep-fecha-fin");
+        if (rIni) rIni.value = primerDiaMes;
+        if (rFin) rFin.value = ultimoDiaMes;
 
-      try { await cargarWarehouses(); } catch(e){}
-      try { await cargarContornos(); } catch(e){}
-      try { await cargarPlatos(); } catch(e){}
-      try { await cargarMenuDia(); } catch(e){}
-      try { await cargarCocina(); } catch(e){}
-      try { await cargarEntregas(); } catch(e){}
-      try { await cargarAlertas(); } catch(e){}
-      try { await cargarAlertasOperativas(); } catch(e){}
-      try { await cargarClientes(); } catch(e){}
-      try { await cargarAdmins(); } catch(e){}
-      try { await generarReporte(); } catch(e){}
+        const ahoraISO = hoy.toISOString().slice(0, 16);
+        const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
+        const aIni = document.getElementById("alerta-fecha-inicio");
+        const aFin = document.getElementById("alerta-fecha-fin");
+        if (aIni) aIni.value = ahoraISO;
+        if (aFin) aFin.value = enUnaSemana;
+      } catch (e) {}
+
+      cargarWarehouses().catch(() => {});
+      cargarContornos().catch(() => {});
+      cargarPlatos().catch(() => {});
+      generarBotonesDias();
+      cargarMenuDia(diaActual).catch(() => {});
+      cargarCocina().catch(() => {});
+      cargarEntregas().catch(() => {});
+      cargarAlertas().catch(() => {});
+      cargarClientesLista().catch(() => {});
+      cargarAdministradores().catch(() => {});
     };
 
-    function establecerOperadorDefecto() {
-      const opInput = document.getElementById("admin-operador");
-      const guardado = localStorage.getItem("sd_admin_operador");
-      if (guardado) opInput.value = guardado;
-      opInput.addEventListener("change", () => {
-        localStorage.setItem("sd_admin_operador", opInput.value.trim());
-      });
-    }
-
     function cambiarPestana(id) {
-      const secciones = [
-        'tab-catalogos', 'tab-menu-dias', 'tab-cocina', 'tab-entregas',
-        'tab-reporte', 'tab-alertas', 'tab-clientes', 'tab-admins'
-      ];
-      secciones.forEach(sec => {
-        const el = document.getElementById(sec);
-        if (el) el.classList.add('hidden');
-        const btn = document.getElementById('btn-' + sec);
-        if (btn) {
-          btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
-        }
+      const pestanas = ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"];
+      pestanas.forEach(t => {
+        const sec = document.getElementById(t);
+        const btn = document.getElementById("btn-" + t);
+        if (sec) sec.classList.add("hidden");
+        if (btn) btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
       });
 
-      const actual = document.getElementById(id);
-      if (actual) actual.classList.remove('hidden');
-      const btnActual = document.getElementById('btn-' + id);
-      if (btnActual) {
-        btnActual.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
+      const secActiva = document.getElementById(id);
+      const btnActivo = document.getElementById("btn-" + id);
+      if (secActiva) secActiva.classList.remove("hidden");
+      if (btnActivo) btnActivo.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
+
+      if (id === 'tab-reporte') {
+        try { generarReporte(); } catch (e) {}
+      }
+      if (id === 'tab-alertas') {
+        try { cargarAlertas(); } catch (e) {}
       }
     }
 
-    // ==========================================
-    // ALERTAS & AVISOS (PESTAÑA 6) - ROBUSTO
-    // ==========================================
+    function alternarModoContornos(esEspecial) {
+      const selectId = esEspecial ? "plato-esp-max-contornos" : "plato-max-contornos";
+      const elSelect = document.getElementById(selectId);
+      if (!elSelect) return;
+      const selectVal = elSelect.value;
+      const simple = document.getElementById(esEspecial ? "contornos-esp-modo-simple" : "contornos-modo-simple");
+      const grupos = document.getElementById(esEspecial ? "contornos-esp-modo-grupos" : "contornos-modo-grupos");
+      if (selectVal === "grupos") {
+        if (simple) simple.classList.add("hidden");
+        if (grupos) grupos.classList.remove("hidden");
+      } else {
+        if (simple) simple.classList.remove("hidden");
+        if (grupos) grupos.classList.add("hidden");
+      }
+    }
+
     function alternarFrecuenciaDias() {
-      const frec = document.getElementById("alerta-frecuencia").value;
+      const freq = document.getElementById("alerta-frecuencia").value;
       const caja = document.getElementById("caja-intervalo-dias");
-      if (frec === "cada_dias") {
+      if (freq === "cada_n_dias") {
         caja.classList.remove("hidden");
       } else {
         caja.classList.add("hidden");
       }
     }
 
-    function cancelarEdicionAlerta() {
-      document.getElementById("alerta-id-editar").value = "";
-      document.getElementById("alerta-titulo").value = "";
-      document.getElementById("alerta-tipo").value = "info";
-      document.getElementById("alerta-estado").value = "activo";
-      document.getElementById("alerta-fecha-inicio").value = "";
-      document.getElementById("alerta-fecha-fin").value = "";
-      document.getElementById("alerta-frecuencia").value = "siempre";
-      document.getElementById("alerta-intervalo-dias").value = "2";
-      alternarFrecuenciaDias();
-      document.getElementById("alerta-mensaje").value = "";
-      document.getElementById("btn-guardar-alerta-txt").innerText = "Guardar y Programar Aviso";
-      document.getElementById("btn-cancelar-alerta").classList.add("hidden");
-    }
+    // ================= WAREHOUSES =================
+    async function guardarWarehouse() {
+      const idEditar = document.getElementById("wh-id-editar").value;
+      const codigo = document.getElementById("wh-codigo").value.trim();
+      const nombre = document.getElementById("wh-nombre").value.trim();
+      const direccion = document.getElementById("wh-direccion").value.trim();
 
-    async function guardarAlerta() {
-      const idEditar = document.getElementById("alerta-id-editar").value;
-      const titulo = document.getElementById("alerta-titulo").value.trim();
-      const tipo = document.getElementById("alerta-tipo").value;
-      const estado = document.getElementById("alerta-estado").value;
-      const fechaInicio = document.getElementById("alerta-fecha-inicio").value || null;
-      const fechaFin = document.getElementById("alerta-fecha-fin").value || null;
-      const frecuencia = document.getElementById("alerta-frecuencia").value;
-      const intervaloDias = parseInt(document.getElementById("alerta-intervalo-dias").value) || 2;
-      const mensajeTexto = document.getElementById("alerta-mensaje").value.trim();
+      if (!codigo || !nombre || !direccion) return alert("Completa todos los campos de Warehouse");
 
-      if (!titulo || !mensajeTexto) {
-        alert("Por favor completa el título y el mensaje del aviso.");
-        return;
-      }
-
-      const metaProg = {
-        estado: estado,
-        inicio: fechaInicio,
-        fin: fechaFin,
-        frecuencia: frecuencia,
-        intervalo: intervaloDias
-      };
-
-      const mensajeFinal = `${mensajeTexto}\n[PROG:${JSON.stringify(metaProg)}]`;
-
-      const payload = {
-        titulo: titulo,
-        tipo: tipo,
-        mensaje: mensajeFinal
-      };
-
-      const btn = document.getElementById("btn-guardar-alerta");
+      const btn = document.getElementById("btn-wh");
+      btn.innerText = "Guardando...";
       btn.disabled = true;
 
       try {
         let res;
         if (idEditar) {
-          res = await fetch(`${API_URL}/avisos_clientes?id=eq.${idEditar}`, {
+          res = await fetch(`${API_URL}/warehouses?id=eq.${idEditar}`, {
             method: "PATCH",
             headers: HEADERS,
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ codigo, nombre, direccion })
           });
         } else {
-          res = await fetch(`${API_URL}/avisos_clientes`, {
+          res = await fetch(`${API_URL}/warehouses`, {
             method: "POST",
             headers: HEADERS,
-            body: JSON.stringify(payload)
+            body: JSON.stringify([{ codigo, nombre, direccion }])
           });
         }
-
-        if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.message || "Error en la petición a Supabase");
+        if (res.ok) {
+          alert(idEditar ? "¡Warehouse actualizado!" : "¡Warehouse guardado con éxito!");
+          cancelarEdicionWh();
+          cargarWarehouses();
         }
-
-        alert(idEditar ? "✅ Aviso actualizado correctamente." : "✅ Aviso guardado y programado.");
-        cancelarEdicionAlerta();
-        await cargarAlertas();
-      } catch (err) {
-        alert("Error al guardar aviso: " + err.message);
+      } catch (e) {
+        alert("Error: " + e.message);
       } finally {
+        btn.innerText = idEditar ? "Actualizar Warehouse" : "Guardar Warehouse";
         btn.disabled = false;
       }
     }
 
-    async function cargarAlertas() {
-      const contenedor = document.getElementById("lista-alertas");
-      contenedor.innerHTML = `<p class="text-purple-400">Consultando avisos...</p>`;
+    function editarWh(id) {
+      const w = listaWarehousesGlobal.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById("wh-id-editar").value = w.id;
+      document.getElementById("wh-codigo").value = w.codigo;
+      document.getElementById("wh-nombre").value = w.nombre;
+      document.getElementById("wh-direccion").value = w.direccion || "";
+      document.getElementById("btn-wh").innerText = "Actualizar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.remove("hidden");
+    }
 
+    function cancelarEdicionWh() {
+      document.getElementById("wh-id-editar").value = "";
+      document.getElementById("wh-codigo").value = "";
+      document.getElementById("wh-nombre").value = "";
+      document.getElementById("wh-direccion").value = "";
+      document.getElementById("btn-wh").innerText = "Guardar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.add("hidden");
+    }
+
+    async function cargarWarehouses() {
+      const cont = document.getElementById("lista-warehouses");
       try {
-        const res = await fetch(`${API_URL}/avisos_clientes?select=*`, { headers: HEADERS });
-        const novedades = await res.json();
-
-        if (!res.ok) {
-          contenedor.innerHTML = `<p class="text-red-500 font-bold">Error al cargar avisos: ${novedades.message || 'Error de conexión'}</p>`;
-          return;
-        }
-
-        if (!Array.isArray(novedades)) {
-          contenedor.innerHTML = `<p class="text-slate-400 italic">No hay avisos guardados aún.</p>`;
-          return;
-        }
-
-        avisosGlobal = novedades;
-
-        if (novedades.length === 0) {
-          contenedor.innerHTML = `<p class="text-slate-400 italic">No hay avisos públicos creados actualmente.</p>`;
-          return;
-        }
-
-        contenedor.innerHTML = novedades.map(a => {
-          let textoLimpio = a.mensaje || "";
-          let meta = { estado: 'activo', inicio: null, fin: null, frecuencia: 'siempre', intervalo: 2 };
-
-          const match = textoLimpio.match(/\[PROG:(.*?)\]$/s);
-          if (match) {
-            try {
-              meta = JSON.parse(match[1]);
-              textoLimpio = textoLimpio.replace(/\[PROG:(.*?)\]$/s, "").trim();
-            } catch(e) {}
-          }
-
-          let colorBadge = "bg-purple-100 text-purple-900 border-purple-300";
-          let tipoLabel = "Informativo";
-          if (a.tipo === "promo") {
-            colorBadge = "bg-yellow-100 text-yellow-900 border-yellow-400";
-            tipoLabel = "Promoción";
-          } else if (a.tipo === "urgente") {
-            colorBadge = "bg-red-100 text-red-900 border-red-300";
-            tipoLabel = "Urgente";
-          }
-
-          let estadoBadge = meta.estado === 'activo'
-            ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">✅ Activo</span>`
-            : `<span class="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-slate-300">⏸️ Pausado</span>`;
-
-          let detallesHorario = [];
-          if (meta.inicio) detallesHorario.push(`Desde: <strong>${meta.inicio.replace("T", " ")}</strong>`);
-          if (meta.fin) detallesHorario.push(`Hasta: <strong>${meta.fin.replace("T", " ")}</strong>`);
-          
-          let frecTxt = "Permanente";
-          if (meta.frecuencia === "cada_dias") frecTxt = `Cada ${meta.intervalo || 2} días`;
-          else if (meta.frecuencia === "diario") frecTxt = "Diario";
-          else if (meta.frecuencia === "cada_2h") frecTxt = "Cada 2 horas";
-          else if (meta.frecuencia === "cada_4h") frecTxt = "Cada 4 horas";
-          else if (meta.frecuencia === "dias_habiles") frecTxt = "Lunes a Viernes";
-          detallesHorario.push(`Frecuencia: <strong>${frecTxt}</strong>`);
-
-          return `
-            <div class="bg-white p-3.5 rounded-2xl border-2 ${colorBadge} shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${colorBadge}">${tipoLabel}</span>
-                  <h4 class="font-extrabold text-purple-950 text-sm">${a.titulo}</h4>
-                  ${estadoBadge}
-                </div>
-                <p class="text-slate-700 text-xs">${textoLimpio}</p>
-                <div class="text-[11px] text-purple-900 font-medium flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-purple-50">
-                  ${detallesHorario.join(" | ")}
-                </div>
-              </div>
-              <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                <button onclick="alternarEstadoAlerta(${a.id})" class="px-2.5 py-1.5 text-xs font-bold rounded-xl border ${meta.estado === 'activo' ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200'} transition">
-                  ${meta.estado === 'activo' ? 'Pausar' : 'Activar'}
-                </button>
-                <button onclick="editarAlerta(${a.id})" class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-purple-100 text-purple-900 border border-purple-200 hover:bg-purple-200 transition">
-                  Editar
-                </button>
-                <button onclick="eliminarAlerta(${a.id})" class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-red-100 text-red-700 border border-red-200 hover:bg-red-200 transition">
-                  ✕
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
+        const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
+        listaWarehousesGlobal = await res.json() || [];
+        if (listaWarehousesGlobal.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
+        cont.innerHTML = listaWarehousesGlobal.map(w => `
+          <span class="bg-purple-100 border border-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${w.codigo}</strong>: ${w.nombre}
+            <button onclick="editarWh(${w.id})" class="text-purple-700 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
+        `).join("");
       } catch (e) {
-        contenedor.innerHTML = `<p class="text-red-500 font-bold">Error de conexión al cargar avisos: ${e.message}</p>`;
+        cont.innerHTML = `<span class="text-red-500">Error al cargar warehouses</span>`;
       }
     }
 
-    function editarAlerta(id) {
-      const a = avisosGlobal.find(x => x.id === id);
-      if (!a) return;
+    // ================= CONTORNOS =================
+    async function guardarContorno() {
+      const idEditar = document.getElementById("contorno-id-editar").value;
+      const codigo = document.getElementById("contorno-codigo").value.trim();
+      const nombre = document.getElementById("contorno-nombre").value.trim();
+      const descripcion = document.getElementById("contorno-desc").value.trim();
 
-      document.getElementById("alerta-id-editar").value = a.id;
-      document.getElementById("alerta-titulo").value = a.titulo;
-      document.getElementById("alerta-tipo").value = a.tipo || "info";
-
-      let textoLimpio = a.mensaje || "";
-      let meta = { estado: 'activo', inicio: '', fin: '', frecuencia: 'siempre', intervalo: 2 };
-
-      const match = textoLimpio.match(/\[PROG:(.*?)\]$/s);
-      if (match) {
-        try {
-          meta = JSON.parse(match[1]);
-          textoLimpio = textoLimpio.replace(/\[PROG:(.*?)\]$/s, "").trim();
-        } catch(e) {}
-      }
-
-      document.getElementById("alerta-mensaje").value = textoLimpio;
-      document.getElementById("alerta-estado").value = meta.estado || "activo";
-      document.getElementById("alerta-fecha-inicio").value = meta.inicio || "";
-      document.getElementById("alerta-fecha-fin").value = meta.fin || "";
-      document.getElementById("alerta-frecuencia").value = meta.frecuencia || "siempre";
-      document.getElementById("alerta-intervalo-dias").value = meta.intervalo || 2;
-      alternarFrecuenciaDias();
-
-      document.getElementById("btn-guardar-alerta-txt").innerText = "Guardar Cambios de Aviso";
-      document.getElementById("btn-cancelar-alerta").classList.remove("hidden");
-      window.scrollTo({ top: document.getElementById("alerta-titulo").offsetTop - 120, behavior: "smooth" });
-    }
-
-    async function alternarEstadoAlerta(id) {
-      const a = avisosGlobal.find(x => x.id === id);
-      if (!a) return;
-
-      let textoLimpio = a.mensaje || "";
-      let meta = { estado: 'activo', inicio: null, fin: null, frecuencia: 'siempre', intervalo: 2 };
-
-      const match = textoLimpio.match(/\[PROG:(.*?)\]$/s);
-      if (match) {
-        try {
-          meta = JSON.parse(match[1]);
-          textoLimpio = textoLimpio.replace(/\[PROG:(.*?)\]$/s, "").trim();
-        } catch(e) {}
-      }
-
-      meta.estado = meta.estado === 'activo' ? 'pausado' : 'activo';
-      const nuevoMensaje = `${textoLimpio}\n[PROG:${JSON.stringify(meta)}]`;
+      if (!codigo || !nombre) return alert("Completa código y nombre de contorno");
 
       try {
-        const res = await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
-          method: "PATCH",
-          headers: HEADERS,
-          body: JSON.stringify({ mensaje: nuevoMensaje })
-        });
-        if (!res.ok) throw new Error("No se pudo actualizar el estado");
-        await cargarAlertas();
-      } catch (err) {
-        alert("Error al cambiar estado: " + err.message);
-      }
-    }
-
-    async function eliminarAlerta(id) {
-      if (!confirm("¿Eliminar este aviso de forma permanente?")) return;
-      try {
-        const res = await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
-          method: "DELETE",
-          headers: HEADERS
-        });
-        if (!res.ok) throw new Error("No se pudo eliminar");
-        await cargarAlertas();
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/contornos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify({ codigo, nombre, descripcion })
+          });
+        } else {
+          res = await fetch(`${API_URL}/contornos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([{ codigo, nombre, descripcion }])
+          });
+        }
+        if (res.ok) {
+          alert(idEditar ? "¡Contorno actualizado!" : "¡Contorno guardado!");
+          cancelarEdicionContorno();
+          cargarContornos();
+        }
       } catch (e) {
         alert("Error: " + e.message);
       }
     }
 
-    // ==========================================
-    // ALERTAS OPERATIVAS (BANDEJA PRIVADA ADMIN)
-    // ==========================================
-    async function cargarAlertasOperativas() {
-      const cont = document.getElementById("lista-alertas-operativas");
+    function editarContorno(id) {
+      const c = listaContornosGlobal.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("contorno-id-editar").value = c.id;
+      document.getElementById("contorno-codigo").value = c.codigo;
+      document.getElementById("contorno-nombre").value = c.nombre;
+      document.getElementById("contorno-desc").value = c.descripcion || "";
+      document.getElementById("btn-contorno").innerText = "Actualizar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.remove("hidden");
+    }
+
+    function cancelarEdicionContorno() {
+      document.getElementById("contorno-id-editar").value = "";
+      document.getElementById("contorno-codigo").value = "";
+      document.getElementById("contorno-nombre").value = "";
+      document.getElementById("contorno-desc").value = "";
+      document.getElementById("btn-contorno").innerText = "Guardar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.add("hidden");
+    }
+
+    async function cargarContornos() {
+      const cont = document.getElementById("lista-contornos");
+      const checkCont = document.getElementById("check-opciones-contornos");
+      const checkContEsp = document.getElementById("check-opciones-contornos-esp");
+      const checkG1 = document.getElementById("check-contornos-g1");
+      const checkG2 = document.getElementById("check-contornos-g2");
+      const checkEspG1 = document.getElementById("check-contornos-esp-g1");
+      const checkEspG2 = document.getElementById("check-contornos-esp-g2");
+
       try {
-        const res = await fetch(`${API_URL}/alertas_operativas?select=*&order=id.desc&limit=20`, { headers: HEADERS });
-        if (!res.ok) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay novedades operativas registradas.</p>`;
-          return;
-        }
-        const data = await res.json();
-        if (!Array.isArray(data) || data.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay novedades operativas registradas.</p>`;
-          return;
-        }
-        cont.innerHTML = data.map(item => `
-          <div class="bg-amber-50 border border-amber-300 p-3 rounded-xl flex justify-between items-center">
-            <div>
-              <span class="text-[10px] bg-red-600 text-white font-black px-1.5 py-0.5 rounded">${item.tipo || 'ALERTA'}</span>
-              <p class="text-xs font-bold text-purple-950 mt-1">${item.mensaje}</p>
-              <span class="text-[10px] text-amber-800">${item.created_at ? new Date(item.created_at).toLocaleString() : ''}</span>
-            </div>
-            <button onclick="resolverAlertaOperativa(${item.id})" class="text-xs font-bold text-amber-900 bg-amber-200 px-2.5 py-1 rounded-lg hover:bg-amber-300">
-              Descartar ✓
-            </button>
-          </div>
+        const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
+        listaContornosGlobal = await res.json() || [];
+
+        cont.innerHTML = listaContornosGlobal.map(c => `
+          <span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${c.codigo}</strong>: ${c.nombre}
+            <button onclick="editarContorno(${c.id})" class="text-purple-800 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
         `).join("");
-      } catch(e) {
-        cont.innerHTML = `<p class="text-slate-400 italic">Bandeja operativa lista.</p>`;
+
+        checkCont.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-2 bg-white border border-purple-200 rounded-lg cursor-pointer hover:bg-purple-100/50 transition">
+            <input type="checkbox" name="contornos_plato" value="${c.id}" data-nombre="${c.nombre}" class="rounded text-purple-800 h-4 w-4" checked />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="text-slate-600 truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkContEsp.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-2 bg-purple-100/90 border border-purple-400 rounded-lg cursor-pointer hover:bg-purple-200 transition">
+            <input type="checkbox" name="contornos_plato_esp" value="${c.id}" data-nombre="${c.nombre}" class="rounded text-purple-900 h-4 w-4" checked />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="text-purple-950 font-medium truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkG1.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-1.5 bg-purple-50 rounded border border-purple-100 text-[11px] cursor-pointer">
+            <input type="checkbox" name="contornos_g1" value="${c.id}" data-nombre="${c.nombre}" class="h-3.5 w-3.5 text-purple-800" />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkG2.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-1.5 bg-yellow-50 rounded border border-yellow-200 text-[11px] cursor-pointer">
+            <input type="checkbox" name="contornos_g2" value="${c.id}" data-nombre="${c.nombre}" class="h-3.5 w-3.5 text-purple-900" />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkEspG1.innerHTML = checkG1.innerHTML.replace(/contornos_g1/g, 'contornos_esp_g1');
+        checkEspG2.innerHTML = checkG2.innerHTML.replace(/contornos_g2/g, 'contornos_esp_g2');
+      } catch (e) {}
+    }
+
+    // ================= GUARDAR PLATOS CON RETENCIÓN DE CONTORNOS =================
+    async function guardarPlatoCompleto(esEspecial = false) {
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
+      const textoOriginal = btn.innerText;
+
+      const idEditar = document.getElementById(`${pfx}id-editar`).value;
+      const codigo = document.getElementById(`${pfx}codigo`).value.trim();
+      const nombre = document.getElementById(`${pfx}nombre`).value.trim();
+      const foto_url = document.getElementById(`${pfx}foto`).value.trim();
+      const descripcion = document.getElementById(`${pfx}desc`).value.trim();
+      const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
+      const esComunCheckbox = document.getElementById(`${pfx}es-comun`);
+      const esComun = esComunCheckbox ? esComunCheckbox.checked : false;
+      
+      const stockInput = document.getElementById(`${pfx}stock`);
+      const stock = (stockInput && stockInput.value !== "") ? parseInt(stockInput.value) : (esEspecial ? 30 : 50);
+
+      let precio = 14.99;
+      if (esEspecial) {
+        const precioInput = parseFloat(document.getElementById("plato-esp-precio").value);
+        if (isNaN(precioInput) || precioInput <= 0) {
+          return alert("Por favor ingresa un precio válido para el plato especial (ejemplo: 18.50).");
+        }
+        precio = precioInput;
+      }
+
+      let max_contornos = 3;
+      let contornosSeleccionados = [];
+
+      if (modoContornos === "grupos") {
+        max_contornos = 2;
+        const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
+        const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
+        const g1 = Array.from(document.querySelectorAll(`input[name="${g1Name}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+        const g2 = Array.from(document.querySelectorAll(`input[name="${g2Name}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+
+        // Si se está editando y no tocó las casillas, recuperar las que ya tenía
+        if (g1.length === 0 && g2.length === 0 && idEditar) {
+          const pExist = listaPlatosGlobal.find(x => String(x.id) === String(idEditar));
+          if (pExist && pExist.contornos_disponibles && pExist.contornos_disponibles.tipo === "grupos") {
+            contornosSeleccionados = pExist.contornos_disponibles;
+          } else {
+            return alert("Selecciona al menos 1 contorno por grupo.");
+          }
+        } else if (g1.length === 0 || g2.length === 0) {
+          return alert("Selecciona al menos 1 contorno por grupo.");
+        } else {
+          contornosSeleccionados = { tipo: "grupos", grupo1: g1, grupo2: g2 };
+        }
+      } else {
+        max_contornos = parseInt(modoContornos) || 3;
+        const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+        const marcados = Array.from(document.querySelectorAll(`input[name="${cbName}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+
+        // Si se está editando y no había ninguno marcado, mantener los contornos previos del plato
+        if (marcados.length === 0 && idEditar) {
+          const pExist = listaPlatosGlobal.find(x => String(x.id) === String(idEditar));
+          if (pExist && pExist.contornos_disponibles) {
+            contornosSeleccionados = pExist.contornos_disponibles;
+          } else {
+            contornosSeleccionados = listaContornosGlobal.map(c => c.id);
+          }
+        } else {
+          contornosSeleccionados = marcados.length > 0 ? marcados : listaContornosGlobal.map(c => c.id);
+        }
+      }
+
+      if (!codigo || !nombre) {
+        return alert("Por favor completa al menos el Código y el Nombre del plato.");
+      }
+
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          codigo,
+          nombre,
+          descripcion,
+          foto_url,
+          max_contornos,
+          precio,
+          stock,
+          contornos_disponibles: contornosSeleccionados
+        };
+
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/platos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(`${API_URL}/platos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([payload])
+          });
+        }
+
+        if (res.ok) {
+          const resultadoData = await res.json().catch(() => []);
+          const platoGuardadoId = (resultadoData && resultadoData[0]) ? resultadoData[0].id : idEditar;
+
+          if (esComun && platoGuardadoId) {
+            for (const dia of DIAS) {
+              try {
+                await fetch(`${API_URL}/menu_dias`, {
+                  method: "POST",
+                  headers: HEADERS,
+                  body: JSON.stringify([{ dia_semana: dia, plato_id: platoGuardadoId }])
+                });
+              } catch (eCom) {}
+            }
+          }
+
+          alert(idEditar ? "¡Plato actualizado con éxito (contornos preservados)!" : (esEspecial ? "¡Plato Especial creado y guardado con éxito!" : "¡Plato Ejecutivo guardado con éxito!"));
+          cancelarEdicionPlato(esEspecial);
+          cargarPlatos();
+          cargarMenuDia(diaActual);
+        } else {
+          const errorData = await res.json().catch(() => ({}));
+          alert("Error al guardar: " + (errorData.message || res.statusText));
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = textoOriginal;
+        btn.disabled = false;
       }
     }
 
-    async function resolverAlertaOperativa(id) {
-      try {
-        await fetch(`${API_URL}/alertas_operativas?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
-        cargarAlertasOperativas();
-      } catch(e){}
+    function editarPlato(id) {
+      const p = listaPlatosGlobal.find(x => x.id === id);
+      if (!p) return;
+      const esEspecial = parseFloat(p.precio) !== 14.99;
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+
+      document.getElementById(`${pfx}id-editar`).value = p.id;
+      document.getElementById(`${pfx}codigo`).value = p.codigo || "";
+      document.getElementById(`${pfx}nombre`).value = p.nombre || "";
+      document.getElementById(`${pfx}stock`).value = p.stock !== undefined ? p.stock : (esEspecial ? 30 : 50);
+      document.getElementById(`${pfx}foto`).value = p.foto_url || "";
+      document.getElementById(`${pfx}desc`).value = p.descripcion || "";
+
+      // Rehidratar modo de contornos
+      const modoSelect = document.getElementById(`${pfx}max-contornos`);
+      const contConfig = p.contornos_disponibles;
+      const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
+
+      if (esGrupos) {
+        modoSelect.value = "grupos";
+      } else if (p.max_contornos == 1) {
+        modoSelect.value = "1";
+      } else {
+        modoSelect.value = "3";
+      }
+      alternarModoContornos(esEspecial);
+
+      // Pre-marcar los contornos que ya tiene guardados
+      if (esGrupos) {
+        const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
+        const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
+        const g1Vals = (contConfig.grupo1 || []).map(String);
+        const g2Vals = (contConfig.grupo2 || []).map(String);
+
+        document.querySelectorAll(`input[name="${g1Name}"]`).forEach(cb => {
+          cb.checked = g1Vals.includes(String(cb.value)) || g1Vals.includes(cb.dataset.nombre);
+        });
+        document.querySelectorAll(`input[name="${g2Name}"]`).forEach(cb => {
+          cb.checked = g2Vals.includes(String(cb.value)) || g2Vals.includes(cb.dataset.nombre);
+        });
+      } else {
+        const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+        if (Array.isArray(contConfig) && contConfig.length > 0) {
+          const vals = contConfig.map(String);
+          document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => {
+            cb.checked = vals.includes(String(cb.value)) || vals.includes(cb.dataset.nombre);
+          });
+        } else {
+          // Si no tenía configuración previa, marcar todos por defecto
+          document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => cb.checked = true);
+        }
+      }
+
+      if (esEspecial) {
+        document.getElementById("plato-esp-precio").value = parseFloat(p.precio).toFixed(2);
+        document.getElementById("btn-cancelar-plato-esp").classList.remove("hidden");
+        document.getElementById("form-plato-especial-card").scrollIntoView({ behavior: "smooth" });
+      } else {
+        document.getElementById("btn-cancelar-plato").classList.remove("hidden");
+        document.getElementById("form-plato-regular-card").scrollIntoView({ behavior: "smooth" });
+      }
     }
 
-    // ==========================================
-    // REPORTE DE VENTAS Y REFERIDOS
-    // ==========================================
+    function cancelarEdicionPlato(esEspecial) {
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      document.getElementById(`${pfx}id-editar`).value = "";
+      document.getElementById(`${pfx}codigo`).value = "";
+      document.getElementById(`${pfx}nombre`).value = "";
+      document.getElementById(`${pfx}stock`).value = esEspecial ? "30" : "50";
+      document.getElementById(`${pfx}foto`).value = "";
+      document.getElementById(`${pfx}desc`).value = "";
+      const chk = document.getElementById(`${pfx}es-comun`);
+      if (chk) chk.checked = false;
+      document.getElementById(esEspecial ? "btn-cancelar-plato-esp" : "btn-cancelar-plato").classList.add("hidden");
+
+      // Restaurar contornos marcados
+      const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+      document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => cb.checked = true);
+    }
+
+    async function cargarPlatos() {
+      const cont = document.getElementById("lista-platos-tabla");
+      const sel = document.getElementById("select-agregar-plato");
+      try {
+        const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
+        listaPlatosGlobal = await res.json() || [];
+
+        if (listaPlatosGlobal.length === 0) return cont.innerHTML = "No hay platos creados.";
+
+        cont.innerHTML = listaPlatosGlobal.map(p => {
+          const precioNum = parseFloat(p.precio) || 14.99;
+          const esEsp = precioNum !== 14.99;
+          const stockActual = p.stock !== undefined ? p.stock : 50;
+          const agotado = stockActual <= 0;
+          const stockCritico = stockActual > 0 && stockActual < 3;
+
+          let badgeStock = `<span class="text-[10px] px-2 py-0.5 rounded-full font-black bg-emerald-100 text-emerald-800 border border-emerald-300">📦 Stock: ${stockActual}</span>`;
+          if (agotado) {
+            badgeStock = `<span class="text-[10px] px-2 py-0.5 rounded-full font-black bg-red-100 text-red-700 border border-red-300">🚫 AGOTADO (0)</span>`;
+          } else if (stockCritico) {
+            badgeStock = `<span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-red-600 text-white animate-pulse shadow-sm">🚨 Stock Crítico: ${stockActual} restante${stockActual === 1 ? '' : 's'}</span>`;
+          }
+
+          return `
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3.5 bg-white border ${stockCritico ? 'border-red-500 bg-red-50/30' : esEsp ? 'border-yellow-400 bg-yellow-50/20' : 'border-purple-200'} rounded-xl gap-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold">${p.codigo}</span>
+                    <strong class="text-purple-950 text-sm">${p.nombre}</strong>
+                    <span class="text-xs font-black ${esEsp ? 'text-amber-700 bg-yellow-100 px-2 py-0.5 rounded-full border border-yellow-300' : 'text-purple-800'}">$${precioNum.toFixed(2)}</span>
+                    ${badgeStock}
+                  </div>
+                  <p class="text-slate-500 text-[11px] mt-0.5">${p.descripcion || "Sin descripción"}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="editarPlato(${p.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold transition">✏️ Editar</button>
+                <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio)||14.99).toFixed(2)}) (Stock: ${p.stock !== undefined ? p.stock : 50})</option>`).join("");
+      } catch (e) {}
+    }
+
+    async function eliminarPlato(id) {
+      if (confirm("¿Eliminar este plato?")) {
+        await fetch(`${API_URL}/platos?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarPlatos();
+      }
+    }
+
+    // ================= MENÚ POR DÍAS =================
+    function generarBotonesDias() {
+      const cont = document.getElementById("dias-botones");
+      cont.innerHTML = DIAS.map(d => `
+        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border ${d === diaActual ? 'bg-purple-800 text-white border-purple-800 shadow' : 'bg-white text-purple-800 border-purple-200 hover:bg-purple-50'} transition">
+          ${d}
+        </button>
+      `).join("");
+    }
+
+    function seleccionarDia(d) {
+      diaActual = d;
+      generarBotonesDias();
+      cargarMenuDia(d);
+    }
+
+    async function cargarMenuDia(dia) {
+      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${dia}:`;
+      const cont = document.getElementById("platos-dia-activos");
+      try {
+        const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${dia}`, { headers: HEADERS });
+        const data = await res.json() || [];
+
+        const htmlEspecificos = data.map(item => `
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
+            <div>
+              <strong class="font-bold text-purple-950">${item.platos ? item.platos.nombre : "Plato"}</strong>
+              <p class="text-[10px] text-purple-600">Cód: ${item.platos ? item.platos.codigo : ""}</p>
+            </div>
+            <button onclick="quitarPlatoDeDia(${item.id})" class="text-red-600 font-bold hover:underline">Quitar</button>
+          </div>
+        `).join("");
+
+        cont.innerHTML = htmlEspecificos || `<p class="text-xs text-purple-400 col-span-3">No hay platos asignados para este día.</p>`;
+      } catch (e) {}
+    }
+
+    async function asignarPlatoADia() {
+      const plato_id = document.getElementById("select-agregar-plato").value;
+      await fetch(`${API_URL}/menu_dias`, {
+        method: "POST",
+        headers: HEADERS,
+        body: JSON.stringify([{ dia_semana: diaActual, plato_id }])
+      });
+      cargarMenuDia(diaActual);
+    }
+
+    async function quitarPlatoDeDia(id) {
+      await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+      cargarMenuDia(diaActual);
+    }
+
+    // ================= REPORTE DE VENTAS Y REFERIDOS =================
     async function generarReporte() {
-      const fechaIni = document.getElementById("rep-fecha-inicio").value;
-      const fechaFin = document.getElementById("rep-fecha-fin").value;
+      const inicio = document.getElementById("rep-fecha-inicio").value;
+      const fin = document.getElementById("rep-fecha-fin").value;
+      if (!inicio || !fin) return alert("Selecciona fecha de inicio y fecha de fin.");
 
       try {
-        let url = `${API_URL}/pedidos?select=*`;
-        if (fechaIni) url += `&fecha_entrega=gte.${fechaIni}`;
-        if (fechaFin) url += `&fecha_entrega=lte.${fechaFin}`;
-
-        const res = await fetch(url, { headers: HEADERS });
+        const res = await fetch(`${API_URL}/pedidos?dia_entrega=gte.${inicio}&dia_entrega=lte.${fin}&select=*`, { headers: HEADERS });
         const pedidos = await res.json() || [];
 
         let cantEjecutivos = 0;
-        let cantEspeciales = 0;
         let montoEjecutivos = 0;
+        let cantEspeciales = 0;
         let montoEspeciales = 0;
-        let totalGeneral = 0;
+        const promo1PorWh = {};
 
         pedidos.forEach(p => {
-          const precio = parseFloat(p.precio_unitario) || 14.99;
-          const cant = parseInt(p.cantidad) || 1;
-          const sub = precio * cant;
-          const totalConTax = parseFloat(p.total) || (sub * 1.0825);
-
-          if (precio <= 15.00) {
+          const cant = p.cantidad || 1;
+          const precioPlato = parseFloat(p.precio_unitario || 14.99);
+          if (precioPlato === 14.99) {
             cantEjecutivos += cant;
-            montoEjecutivos += sub;
+            montoEjecutivos += (precioPlato * cant);
           } else {
             cantEspeciales += cant;
-            montoEspeciales += sub;
+            montoEspeciales += (precioPlato * cant);
           }
-          totalGeneral += totalConTax;
+
+          const whCod = p.warehouse_codigo || "W1";
+          if (p.tipo_promocion === 'promo1' || p.descuento_promo1) {
+            promo1PorWh[whCod] = (promo1PorWh[whCod] || 0) + cant;
+          }
         });
 
         document.getElementById("rep-cant-ejecutivos").innerText = `${cantEjecutivos} platos`;
         document.getElementById("rep-monto-ejecutivos").innerText = `$${montoEjecutivos.toFixed(2)} USD`;
         document.getElementById("rep-cant-especiales").innerText = `${cantEspeciales} platos`;
         document.getElementById("rep-monto-especiales").innerText = `$${montoEspeciales.toFixed(2)} USD`;
-        document.getElementById("rep-monto-total").innerText = `$${totalGeneral.toFixed(2)} USD`;
+        document.getElementById("rep-cant-total").innerText = `${cantEjecutivos + cantEspeciales} platos`;
+        document.getElementById("rep-monto-total").innerText = `$${(montoEjecutivos + montoEspeciales).toFixed(2)} USD`;
 
-        cargarReporteReferidos();
-      } catch(e) {
-        console.error("Error reporte:", e);
-      }
-    }
-
-    async function cargarReporteReferidos() {
-      const cont = document.getElementById("rep-referidos-lista");
-      try {
-        const res = await fetch(`${API_URL}/clientes?select=*`, { headers: HEADERS });
-        const clientes = await res.json() || [];
-
-        const conReferidos = clientes.filter(c => (c.referidos_concluidos > 0 || c.referidos_pendientes > 0));
-        if (conReferidos.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay clientes con actividad de referidos aún.</p>`;
-          return;
-        }
-
-        cont.innerHTML = conReferidos.map(c => `
-          <div class="bg-purple-50 p-2.5 rounded-xl border border-purple-200 flex justify-between items-center">
-            <div>
-              <span class="font-bold text-purple-950">${c.nombre} ${c.apellido || ''}</span>
-              <span class="text-[11px] text-purple-600 block">${c.telefono} | Warehouse: ${c.warehouse_codigo || 'N/A'}</span>
-            </div>
-            <div class="text-right">
-              <span class="text-xs font-black text-emerald-700 block">Puntos: ${c.referidos_concluidos || 0}/7</span>
-              <span class="text-[10px] text-amber-600">Pendientes: ${c.referidos_pendientes || 0}</span>
-            </div>
-          </div>
-        `).join("");
-      } catch(e) {
-        cont.innerHTML = `<p class="text-slate-400 italic">No se pudo cargar la lista de referidos.</p>`;
-      }
-    }
-
-    // ==========================================
-    // MENÚ POR DÍAS (PESTAÑA 2)
-    // ==========================================
-    function renderizarBotonesDias() {
-      const cont = document.getElementById("dias-botones");
-      cont.innerHTML = DIAS_SEMANA.map(d => `
-        <button onclick="seleccionarDiaSemana('${d}')" class="px-4 py-2 text-xs font-bold rounded-xl transition ${d === diaSeleccionado ? 'bg-purple-900 text-yellow-300 shadow' : 'bg-purple-100 text-purple-900 hover:bg-purple-200'}">
-          ${d}
-        </button>
-      `).join("");
-    }
-
-    function seleccionarDiaSemana(d) {
-      diaSeleccionado = d;
-      renderizarBotonesDias();
-      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${d}:`;
-      cargarMenuDia();
-    }
-
-    async function cargarMenuDia() {
-      const cont = document.getElementById("platos-dia-activos");
-      cont.innerHTML = `<p class="text-purple-400 text-xs">Cargando platos del ${diaSeleccionado}...</p>`;
-
-      try {
-        const res = await fetch(`${API_URL}/menu_dias?dia_semana=eq.${diaSeleccionado}&select=id,plato_id,platos(*)`, { headers: HEADERS });
-        const items = await res.json() || [];
-
-        if (items.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic text-xs col-span-full">No hay platos específicos asignados para el ${diaSeleccionado}. (Los platos comunes se agregan solos).</p>`;
-          return;
-        }
-
-        cont.innerHTML = items.map(it => {
-          const p = it.platos;
-          if (!p) return "";
+        let subtotalP1 = 0;
+        const tbodyP1 = document.getElementById("tabla-rep-promo1-body");
+        const filasP1 = Object.keys(promo1PorWh).map(wh => {
+          subtotalP1 += promo1PorWh[wh];
+          const whObj = listaWarehousesGlobal.find(w => w.codigo === wh);
           return `
-            <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 flex justify-between items-center text-xs">
-              <div>
-                <strong class="text-purple-950 block">${p.nombre}</strong>
-                <span class="text-[10px] text-purple-700">${p.codigo} | $${parseFloat(p.precio || 14.99).toFixed(2)}</span>
-              </div>
-              <button onclick="removerPlatoDeDia(${it.id})" class="text-red-600 hover:text-red-800 font-bold px-2 py-1">✕</button>
-            </div>
+            <tr>
+              <td class="p-2.5 font-bold text-purple-950">${wh}</td>
+              <td class="p-2.5 text-slate-600">${whObj ? whObj.nombre : 'Warehouse'}</td>
+              <td class="p-2.5 text-center font-black text-purple-900">${promo1PorWh[wh]}</td>
+            </tr>
           `;
         }).join("");
-      } catch(e) {
-        cont.innerHTML = `<p class="text-red-400 text-xs">Error al cargar platos del día.</p>`;
+
+        tbodyP1.innerHTML = filasP1 || `<tr><td colspan="3" class="p-3 text-center text-slate-400">No hubo obsequios en el período.</td></tr>`;
+        document.getElementById("rep-subtotal-p1").innerText = subtotalP1;
+      } catch (e) {
+        alert("Error al generar reporte: " + e.message);
       }
     }
 
-    async function asignarPlatoADia() {
-      const platoId = document.getElementById("select-agregar-plato").value;
-      if (!platoId) return;
+    // ================= ALERTAS & AVISOS =================
+    function decodificarMensajeProgramado(rawMensaje) {
+      if (!rawMensaje) return { textoLimpio: "", prog: null };
+      const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
+      if (match) {
+        try {
+          const prog = JSON.parse(match[1]);
+          const textoLimpio = rawMensaje.replace(/\[PROG:(.*?)\]$/, '').trim();
+          return { textoLimpio, prog };
+        } catch (e) {}
+      }
+      return { textoLimpio: rawMensaje, prog: null };
+    }
+
+    async function cargarAlertas() {
+      const contInterno = document.getElementById("lista-alertas-internas");
+      const contPublico = document.getElementById("lista-alertas-publicas");
 
       try {
-        await fetch(`${API_URL}/menu_dias`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify({ dia_semana: diaSeleccionado, plato_id: platoId })
-        });
-        cargarMenuDia();
-      } catch(e) {
-        alert("Error al asignar plato: " + e.message);
-      }
-    }
+        const resNov = await fetch(`${API_URL}/alertas_operativas?select=*&order=created_at.desc&limit=20`, { headers: HEADERS });
+        const novedades = await resNov.json() || [];
 
-    async function removerPlatoDeDia(id) {
-      if (!confirm("¿Quitar este plato del día?")) return;
-      try {
-        await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        cargarMenuDia();
-      } catch(e){}
-    }
-
-    // ==========================================
-    // CATÁLOGO DE PLATOS & CONTORNOS & WH (PESTAÑA 1)
-    // ==========================================
-    function alternarModoContornos(esEspecial) {
-      const prefix = esEspecial ? "plato-esp-" : "plato-";
-      const val = document.getElementById(`${prefix}max-contornos`).value;
-      const simple = document.getElementById(esEspecial ? "contornos-esp-modo-simple" : "contornos-modo-simple");
-      const grupos = document.getElementById(esEspecial ? "contornos-esp-modo-grupos" : "contornos-modo-grupos");
-
-      if (val === "grupos") {
-        simple.classList.add("hidden");
-        grupos.classList.remove("hidden");
-      } else {
-        simple.classList.remove("hidden");
-        grupos.classList.add("hidden");
-      }
-    }
-
-    async function guardarPlatoCompleto(esEspecial) {
-      const prefix = esEspecial ? "plato-esp-" : "plato-";
-      const idEditar = document.getElementById(`${prefix}id-editar`).value;
-      const codigo = document.getElementById(`${prefix}codigo`).value.trim();
-      const nombre = document.getElementById(`${prefix}nombre`).value.trim();
-      const stock = parseInt(document.getElementById(`${prefix}stock`).value) || 0;
-      const foto = document.getElementById(`${prefix}foto`).value.trim();
-      const desc = document.getElementById(`${prefix}desc`).value.trim();
-      const maxContornosVal = document.getElementById(`${prefix}max-contornos`).value;
-      const esComun = document.getElementById(`${prefix}es-comun`).checked;
-
-      let precio = 14.99;
-      if (esEspecial) {
-        precio = parseFloat(document.getElementById("plato-esp-precio").value);
-        if (isNaN(precio) || precio <= 0) {
-          alert("Por favor ingresa un precio válido para el plato especial.");
-          return;
+        if (!Array.isArray(novedades) || novedades.length === 0) {
+          contInterno.innerHTML = `<p class="text-xs text-slate-400 italic">No hay novedades pendientes.</p>`;
+        } else {
+          contInterno.innerHTML = novedades.map(n => {
+            const esCritico = (n.titulo && n.titulo.includes("Stock Crítico"));
+            return `
+              <div class="p-3 ${esCritico ? 'bg-red-50 border-2 border-red-400' : 'bg-purple-50/70 border border-purple-200'} rounded-xl flex justify-between items-center text-xs">
+                <div>
+                  <span class="font-black ${esCritico ? 'text-red-700' : 'text-purple-950'}">${n.titulo || "Novedad"}</span>
+                  <p class="${esCritico ? 'text-red-950 font-semibold' : 'text-slate-600'} text-[11px]">${n.mensaje || ""}</p>
+                  <span class="text-[10px] text-purple-400">${new Date(n.created_at).toLocaleString()}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
         }
+
+        const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=id.desc`, { headers: HEADERS });
+        listaAvisosGlobal = await resPub.json() || [];
+
+        if (!Array.isArray(listaAvisosGlobal) || listaAvisosGlobal.length === 0) {
+          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos guardados todavía.</p>`;
+        } else {
+          const ahora = new Date();
+
+          contPublico.innerHTML = listaAvisosGlobal.map(a => {
+            const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+
+            const fInicio = (prog && prog.fIni) ? new Date(prog.fIni) : (a.fecha_inicio ? new Date(a.fecha_inicio) : null);
+            const fFin = (prog && prog.fFin) ? new Date(prog.fFin) : (a.fecha_fin ? new Date(a.fecha_fin) : null);
+            const freq = (prog && prog.freq) ? prog.freq : (a.frecuencia || 'siempre');
+            const intervaloDias = (prog && prog.intDias) ? prog.intDias : (a.intervalo_dias || 2);
+            const pausado = (prog && prog.estado === 'pausado') || a.estado === 'pausado';
+
+            let estadoTexto = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">✅ Transmitiendo</span>`;
+            if (pausado) {
+              estadoTexto = `<span class="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-slate-300">⏸️ Pausado</span>`;
+            } else if (fInicio && ahora < fInicio) {
+              estadoTexto = `<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-300">⏳ Programado</span>`;
+            } else if (fFin && ahora > fFin) {
+              estadoTexto = `<span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-red-300">🛑 Caducado</span>`;
+            }
+
+            let textoFreq = '⚡ Permanente';
+            if (freq === 'cada_n_dias') {
+              textoFreq = `📅 Cada ${intervaloDias} días`;
+            } else if (freq === 'diario') {
+              textoFreq = '⏰ Diario';
+            } else if (freq === 'cada_2h') {
+              textoFreq = '⏳ Cada 2 horas';
+            } else if (freq === 'cada_4h') {
+              textoFreq = '⏳ Cada 4 horas';
+            } else if (freq === 'habiles') {
+              textoFreq = '🗓️ Días hábiles';
+            }
+
+            return `
+              <div class="p-3.5 bg-white border border-purple-200 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 flex-wrap mb-1">
+                    <strong class="text-purple-950 text-sm font-black">${a.titulo}</strong>
+                    ${estadoTexto}
+                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${textoFreq}</span>
+                  </div>
+                  <p class="text-slate-600 text-xs mb-1.5">${textoLimpio}</p>
+                  <p class="text-[10px] text-purple-700 font-medium">
+                    📅 <strong>Vigencia:</strong> ${fInicio ? fInicio.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Inmediato'} ➔ ${fFin ? fFin.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Indefinido'}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button onclick="alternarEstadoAviso(${a.id}, '${pausado ? 'activo' : 'pausado'}')" class="text-xs font-bold px-2.5 py-1 rounded-lg ${pausado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-600 text-white hover:bg-amber-700'}">
+                    ${pausado ? 'Activar' : 'Pausar'}
+                  </button>
+                  <button onclick="editarAviso(${a.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold">✏️ Editar</button>
+                  <button onclick="eliminarAviso(${a.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (e) {
+        contPublico.innerHTML = `<p class="text-xs text-red-500">Error al cargar avisos: ${e.message}</p>`;
       }
+    }
 
-      if (!codigo || !nombre) {
-        alert("El código y nombre del plato son obligatorios.");
-        return;
-      }
+    async function guardarAlerta() {
+      const idEditar = document.getElementById("aviso-id-editar").value;
+      const titulo = document.getElementById("alerta-titulo").value.trim();
+      const tipo = document.getElementById("alerta-tipo").value;
+      const mensajeTexto = document.getElementById("alerta-mensaje").value.trim();
+      const fInicio = document.getElementById("alerta-fecha-inicio").value;
+      const fFin = document.getElementById("alerta-fecha-fin").value;
+      const frecuencia = document.getElementById("alerta-frecuencia").value;
+      const intervaloDias = parseInt(document.getElementById("alerta-intervalo-dias").value) || 2;
+      const estado = document.getElementById("alerta-estado").value;
 
-      let contornosDisponibles = [];
-      if (maxContornosVal === "grupos") {
-        const g1 = Array.from(document.querySelectorAll(esEspecial ? ".check-esp-g1:checked" : ".check-g1:checked")).map(c => c.value);
-        const g2 = Array.from(document.querySelectorAll(esEspecial ? ".check-esp-g2:checked" : ".check-g2:checked")).map(c => c.value);
-        contornosDisponibles = { grupo1: g1, grupo2: g2 };
-      } else {
-        const checkBoxes = document.querySelectorAll(esEspecial ? ".check-esp-simple:checked" : ".check-simple:checked");
-        contornosDisponibles = Array.from(checkBoxes).map(c => c.value);
-      }
+      if (!titulo || !mensajeTexto) return alert("Completa al menos el Título y el Mensaje del aviso.");
 
-      const payload = {
-        codigo: codigo,
-        nombre: nombre,
-        descripcion: desc,
-        foto_url: foto,
-        max_contornos: maxContornosVal,
-        precio: precio,
-        stock: stock,
-        contornos_disponibles: contornosDisponibles
-      };
-
-      const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
+      const btn = document.getElementById("btn-alerta");
+      btn.innerText = "Guardando...";
       btn.disabled = true;
 
-      try {
-        let resPlato;
-        let platoId = idEditar;
+      const progObj = {
+        fIni: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
+        fFin: fFin ? new Date(fFin).toISOString() : null,
+        freq: frecuencia,
+        intDias: frecuencia === 'cada_n_dias' ? intervaloDias : null,
+        estado: estado
+      };
 
+      const mensajeCompuesto = `${mensajeTexto} [PROG:${JSON.stringify(progObj)}]`;
+
+      try {
+        const payloadSeguro = {
+          titulo,
+          tipo,
+          mensaje: mensajeCompuesto
+        };
+
+        let res;
         if (idEditar) {
-          resPlato = await fetch(`${API_URL}/platos?id=eq.${idEditar}`, {
+          res = await fetch(`${API_URL}/avisos_clientes?id=eq.${idEditar}`, {
             method: "PATCH",
             headers: HEADERS,
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payloadSeguro)
           });
         } else {
-          resPlato = await fetch(`${API_URL}/platos`, {
+          res = await fetch(`${API_URL}/avisos_clientes`, {
             method: "POST",
             headers: HEADERS,
-            body: JSON.stringify(payload)
+            body: JSON.stringify([payloadSeguro])
           });
-          const dataPlato = await resPlato.json();
-          if (Array.isArray(dataPlato) && dataPlato[0]) platoId = dataPlato[0].id;
         }
 
-        if (!resPlato.ok) throw new Error("No se pudo guardar el plato en Supabase.");
-
-        if (esComun && platoId) {
-          for (const dia of DIAS_SEMANA) {
-            try {
-              await fetch(`${API_URL}/menu_dias`, {
-                method: "POST",
-                headers: HEADERS,
-                body: JSON.stringify({ dia_semana: dia, plato_id: platoId })
-              });
-            } catch(e){}
-          }
+        if (res.ok) {
+          alert(idEditar ? "¡Aviso actualizado con éxito!" : "¡Aviso programado y guardado con éxito!");
+          cancelarEdicionAviso();
+          cargarAlertas();
+        } else {
+          const errorData = await res.json().catch(() => ({}));
+          const errMsg = errorData.message || errorData.details || res.statusText || "Error desconocido";
+          alert("Error de Supabase: " + errMsg);
         }
-
-        alert(idEditar ? "✅ Plato actualizado exitosamente." : "✅ Plato guardado con éxito.");
-        cancelarEdicionPlato(esEspecial);
-        await cargarPlatos();
-      } catch(err) {
-        alert("Error al guardar plato: " + err.message);
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
       } finally {
+        btn.innerText = idEditar ? "Actualizar Aviso" : "Guardar y Programar Aviso";
         btn.disabled = false;
       }
     }
 
-    function cancelarEdicionPlato(esEspecial) {
-      const prefix = esEspecial ? "plato-esp-" : "plato-";
-      document.getElementById(`${prefix}id-editar`).value = "";
-      document.getElementById(`${prefix}codigo`).value = "";
-      document.getElementById(`${prefix}nombre`).value = "";
-      document.getElementById(`${prefix}stock`).value = esEspecial ? "30" : "50";
-      document.getElementById(`${prefix}foto`).value = "";
-      document.getElementById(`${prefix}desc`).value = "";
-      document.getElementById(`${prefix}max-contornos`).value = "3";
-      document.getElementById(`${prefix}es-comun`).checked = false;
-      if (esEspecial) document.getElementById("plato-esp-precio").value = "";
+    function editarAviso(id) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
 
-      alternarModoContornos(esEspecial);
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
 
-      const cancelBtn = document.getElementById(esEspecial ? "btn-cancelar-plato-esp" : "btn-cancelar-plato");
-      cancelBtn.classList.add("hidden");
+      document.getElementById("aviso-id-editar").value = a.id;
+      document.getElementById("alerta-titulo").value = a.titulo || "";
+      document.getElementById("alerta-tipo").value = a.tipo || "info";
+      document.getElementById("alerta-mensaje").value = textoLimpio || "";
 
-      const title = document.getElementById(esEspecial ? "plato-esp-form-title" : "plato-form-title");
-      title.innerText = esEspecial ? "🌟 Crear Plato Especial" : "🍲 Crear Plato Ejecutivo ($14.99)";
-    }
-
-    async function cargarPlatos() {
-      const cont = document.getElementById("lista-platos-tabla");
-      try {
-        const res = await fetch(`${API_URL}/platos?select=*&order=id.desc`, { headers: HEADERS });
-        const platos = await res.json() || [];
-        platosGlobal = platos;
-
-        const selDia = document.getElementById("select-agregar-plato");
-        if (selDia) {
-          selDia.innerHTML = `<option value="">-- Elige un plato para agregar --</option>` +
-            platos.map(p => `<option value="${p.id}">${p.nombre} (${p.codigo}) - $${parseFloat(p.precio || 14.99).toFixed(2)}</option>`).join("");
-        }
-
-        if (platos.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay platos registrados en el catálogo.</p>`;
-          return;
-        }
-
-        cont.innerHTML = platos.map(p => {
-          const precio = parseFloat(p.precio || 14.99).toFixed(2);
-          const esEsp = parseFloat(p.precio) > 15;
-          const stockCritico = (p.stock < 3);
-
-          return `
-            <div class="bg-purple-50/70 p-3 rounded-2xl border ${stockCritico ? 'border-red-400 bg-red-50/50' : 'border-purple-200'} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-              <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 font-black flex items-center justify-center text-xs shadow">${p.codigo}</span>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <strong class="text-purple-950 text-xs">${p.nombre}</strong>
-                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${esEsp ? 'bg-yellow-400 text-purple-950' : 'bg-purple-200 text-purple-900'}">$${precio}</span>
-                    ${stockCritico ? '<span class="bg-red-600 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full animate-pulse">STOCK CRÍTICO (&lt;3)</span>' : ''}
-                  </div>
-                  <p class="text-[11px] text-purple-700 font-medium">Stock: <strong>${p.stock} unidades</strong> | Modo contornos: ${p.max_contornos}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 self-end sm:self-auto">
-                <button onclick="editarPlato(${p.id})" class="text-xs bg-purple-200 hover:bg-purple-300 text-purple-950 px-2.5 py-1 rounded-xl font-bold transition">Editar</button>
-                <button onclick="eliminarPlato(${p.id})" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded-xl font-bold transition">✕</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      } catch(e) {
-        cont.innerHTML = `<p class="text-red-400 text-xs">Error al cargar catálogo de platos.</p>`;
+      if (prog) {
+        if (prog.fIni) document.getElementById("alerta-fecha-inicio").value = new Date(prog.fIni).toISOString().slice(0, 16);
+        if (prog.fFin) document.getElementById("alerta-fecha-fin").value = new Date(prog.fFin).toISOString().slice(0, 16);
+        if (prog.freq) document.getElementById("alerta-frecuencia").value = prog.freq;
+        if (prog.intDias) document.getElementById("alerta-intervalo-dias").value = prog.intDias;
+        if (prog.estado) document.getElementById("alerta-estado").value = prog.estado;
       }
+
+      alternarFrecuenciaDias();
+      document.getElementById("btn-alerta").innerText = "Actualizar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.remove("hidden");
     }
 
-    function editarPlato(id) {
-      const p = platosGlobal.find(x => x.id === id);
-      if (!p) return;
-
-      const esEsp = parseFloat(p.precio) > 15;
-      const prefix = esEsp ? "plato-esp-" : "plato-";
-
-      document.getElementById(`${prefix}id-editar`).value = p.id;
-      document.getElementById(`${prefix}codigo`).value = p.codigo || "";
-      document.getElementById(`${prefix}nombre`).value = p.nombre || "";
-      document.getElementById(`${prefix}stock`).value = p.stock || 0;
-      document.getElementById(`${prefix}foto`).value = p.foto_url || "";
-      document.getElementById(`${prefix}desc`).value = p.descripcion || "";
-      document.getElementById(`${prefix}max-contornos`).value = p.max_contornos || "3";
-      if (esEsp) document.getElementById("plato-esp-precio").value = p.precio || "";
-
-      alternarModoContornos(esEsp);
-
-      document.getElementById(esEsp ? "btn-cancelar-plato-esp" : "btn-cancelar-plato").classList.remove("hidden");
-      document.getElementById(esEsp ? "plato-esp-form-title" : "plato-form-title").innerText = `✏️ Editando: ${p.nombre}`;
-
-      const targetCard = document.getElementById(esEsp ? "form-plato-especial-card" : "form-plato-regular-card");
-      targetCard.scrollIntoView({ behavior: "smooth" });
+    function cancelarEdicionAviso() {
+      document.getElementById("aviso-id-editar").value = "";
+      document.getElementById("alerta-titulo").value = "";
+      document.getElementById("alerta-tipo").value = "info";
+      document.getElementById("alerta-mensaje").value = "";
+      document.getElementById("alerta-frecuencia").value = "siempre";
+      document.getElementById("alerta-intervalo-dias").value = "2";
+      alternarFrecuenciaDias();
+      document.getElementById("btn-alerta").innerText = "Guardar y Programar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.add("hidden");
     }
 
-    async function eliminarPlato(id) {
-      if (!confirm("¿Eliminar este plato del sistema permanentemente?")) return;
-      try {
-        await fetch(`${API_URL}/platos?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        await cargarPlatos();
-      } catch(e){
-        alert("Error al eliminar plato: " + e.message);
-      }
-    }
+    async function alternarEstadoAviso(id, nuevoEstado) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
 
-    // ==========================================
-    // WAREHOUSES & CONTORNOS AUXILIARES
-    // ==========================================
-    async function cargarWarehouses() {
-      const cont = document.getElementById("lista-warehouses");
-      try {
-        const res = await fetch(`${API_URL}/warehouses?select=*&order=id.asc`, { headers: HEADERS });
-        const data = await res.json() || [];
-        cont.innerHTML = data.map(w => `
-          <span class="bg-purple-100 border border-purple-200 text-purple-950 font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5">
-            <strong>[${w.codigo}]</strong> ${w.nombre}
-            <button onclick="eliminarWh(${w.id})" class="text-red-500 font-bold hover:text-red-700 ml-1">✕</button>
-          </span>
-        `).join("");
-      } catch(e){ cont.innerHTML = "Error al cargar warehouses."; }
-    }
-
-    async function guardarWarehouse() {
-      const cod = document.getElementById("wh-codigo").value.trim();
-      const nom = document.getElementById("wh-nombre").value.trim();
-      const dir = document.getElementById("wh-direccion").value.trim();
-      if (!cod || !nom) { alert("Ingresa código y nombre del warehouse."); return; }
-
-      try {
-        await fetch(`${API_URL}/warehouses`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify({ codigo: cod, nombre: nom, direccion: dir })
-        });
-        document.getElementById("wh-codigo").value = "";
-        document.getElementById("wh-nombre").value = "";
-        document.getElementById("wh-direccion").value = "";
-        cargarWarehouses();
-      } catch(e){ alert("Error: " + e.message); }
-    }
-
-    async function eliminarWh(id) {
-      if (!confirm("¿Eliminar este warehouse?")) return;
-      try {
-        await fetch(`${API_URL}/warehouses?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        cargarWarehouses();
-      } catch(e){}
-    }
-
-    async function cargarContornos() {
-      const cont = document.getElementById("lista-contornos");
-      try {
-        const res = await fetch(`${API_URL}/contornos?select=*&order=id.asc`, { headers: HEADERS });
-        const data = await res.json() || [];
-        contornosGlobal = data;
-
-        cont.innerHTML = data.map(c => `
-          <span class="bg-purple-100 border border-purple-200 text-purple-950 font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5">
-            <strong>[${c.codigo}]</strong> ${c.nombre}
-            <button onclick="eliminarContorno(${c.id})" class="text-red-500 font-bold hover:text-red-700 ml-1">✕</button>
-          </span>
-        `).join("");
-
-        renderizarChecksContornos();
-      } catch(e){ cont.innerHTML = "Error al cargar contornos."; }
-    }
-
-    function renderizarChecksContornos() {
-      const render = (contId, checkClass) => {
-        const el = document.getElementById(contId);
-        if (!el) return;
-        el.innerHTML = contornosGlobal.map(c => `
-          <label class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-purple-200 cursor-pointer">
-            <input type="checkbox" value="${c.nombre}" class="${checkClass} h-4 w-4 text-purple-900 rounded" />
-            <span class="truncate">[${c.codigo}] ${c.nombre}</span>
-          </label>
-        `).join("");
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+      const nuevoProg = prog || {
+        fIni: new Date().toISOString(),
+        fFin: null,
+        freq: 'siempre',
+        intDias: null
       };
+      nuevoProg.estado = nuevoEstado;
 
-      render("check-opciones-contornos", "check-simple");
-      render("check-contornos-g1", "check-g1");
-      render("check-contornos-g2", "check-g2");
-      render("check-opciones-contornos-esp", "check-esp-simple");
-      render("check-contornos-esp-g1", "check-esp-g1");
-      render("check-contornos-esp-g2", "check-esp-g2");
-    }
-
-    async function guardarContorno() {
-      const cod = document.getElementById("contorno-codigo").value.trim();
-      const nom = document.getElementById("contorno-nombre").value.trim();
-      const desc = document.getElementById("contorno-desc").value.trim();
-      if (!cod || !nom) { alert("Ingresa código y nombre del contorno."); return; }
+      const mensajeCompuesto = `${textoLimpio} [PROG:${JSON.stringify(nuevoProg)}]`;
 
       try {
-        await fetch(`${API_URL}/contornos`, {
-          method: "POST",
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
+          method: "PATCH",
           headers: HEADERS,
-          body: JSON.stringify({ codigo: cod, nombre: nom, descripcion: desc })
+          body: JSON.stringify({ mensaje: mensajeCompuesto })
         });
-        document.getElementById("contorno-codigo").value = "";
-        document.getElementById("contorno-nombre").value = "";
-        document.getElementById("contorno-desc").value = "";
-        cargarContornos();
-      } catch(e){ alert("Error: " + e.message); }
+        cargarAlertas();
+      } catch (e) {}
     }
 
-    async function eliminarContorno(id) {
-      if (!confirm("¿Eliminar este contorno?")) return;
+    async function eliminarAviso(id) {
+      if (confirm("¿Eliminar este aviso programado?")) {
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarAlertas();
+      }
+    }
+
+    // ================= CONTACTOS CLIENTES =================
+    async function cargarClientesLista() {
+      const tbody = document.getElementById("tabla-clientes-body");
       try {
-        await fetch(`${API_URL}/contornos?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        cargarContornos();
-      } catch(e){}
+        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre`, { headers: HEADERS });
+        listaClientesData = await res.json() || [];
+        renderTablaClientes(listaClientesData);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">Error al cargar clientes.</td></tr>`;
+      }
     }
 
-    // ==========================================
-    // COCINA, ENTREGAS, CLIENTES Y ADMINS
-    // ==========================================
+    function renderTablaClientes(clientes) {
+      const tbody = document.getElementById("tabla-clientes-body");
+      if (clientes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No se encontraron clientes.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = clientes.map(c => {
+        const vetado = c.estado === "vetado";
+        return `
+          <tr class="hover:bg-purple-50/50 transition">
+            <td class="p-3 font-bold text-purple-950">${c.nombre || "Sin nombre"}</td>
+            <td class="p-3 font-mono text-purple-900">${c.telefono || "N/A"}</td>
+            <td class="p-3"><span class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded font-bold">${c.warehouse_codigo || "N/A"}</span></td>
+            <td class="p-3 text-slate-500">${c.referido_por || "Ninguno"}</td>
+            <td class="p-3 text-center font-black text-purple-900">${c.puntos_promo1 || 0} pts</td>
+            <td class="p-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vetado ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                ${vetado ? '🚫 Vetado' : '✅ Activo'}
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              <button onclick="alternarVetoCliente('${c.id}', ${vetado})" class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${vetado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-red-600 text-white hover:bg-red-700'}">
+                ${vetado ? 'Reactivar' : 'Vetar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filtrarClientesTabla() {
+      const q = document.getElementById("buscador-clientes").value.toLowerCase().trim();
+      const filtrados = listaClientesData.filter(c => 
+        (c.nombre && c.nombre.toLowerCase().includes(q)) ||
+        (c.telefono && c.telefono.toLowerCase().includes(q)) ||
+        (c.warehouse_codigo && c.warehouse_codigo.toLowerCase().includes(q))
+      );
+      renderTablaClientes(filtrados);
+    }
+
+    async function alternarVetoCliente(clienteId, estaVetado) {
+      const nuevoEstado = estaVetado ? "activo" : "vetado";
+      const accion = estaVetado ? "reactivar" : "VETAR";
+      if (!confirm(`¿Estás seguro de ${accion} a este cliente?`)) return;
+
+      try {
+        await fetch(`${API_URL}/clientes?id=eq.${clienteId}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({ estado: nuevoEstado })
+        });
+        cargarClientesLista();
+      } catch (e) {
+        alert("Error al actualizar cliente: " + e.message);
+      }
+    }
+
+    // ================= COCINA Y ENTREGAS =================
     async function cargarCocina() {
       const cont = document.getElementById("lista-pedidos-cocina");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&order=id.desc&limit=30`, { headers: HEADERS });
-        const data = await res.json() || [];
-        pedidosGlobal = data;
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.pendiente&order=created_at.desc`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
 
-        if (data.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay pedidos registrados para cocina hoy.</p>`;
-          return;
-        }
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos pendientes de preparación.</p>`;
 
-        cont.innerHTML = data.map((p, idx) => {
-          const numSeq = String(idx + 1).padStart(3, '0');
-          const etiqueta = `${p.warehouse_codigo || 'WH'}/${p.plato_codigo || 'P'}/${p.cliente_nombre || 'Cliente'}/${Array.isArray(p.contornos) ? p.contornos.join('+') : (p.contornos || 'SinCont')}/${numSeq}`;
-
-          return `
-            <div class="bg-purple-50 p-4 rounded-2xl border-2 border-purple-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div>
-                <span class="bg-purple-900 text-yellow-300 font-mono font-black text-xs px-2.5 py-1 rounded-xl block sm:inline-block mb-1 shadow-sm">${etiqueta}</span>
-                <p class="text-xs text-purple-950 font-bold mt-1">Plato: ${p.plato_nombre || 'Plato'} | Cantidad: <strong>${p.cantidad || 1}</strong></p>
-                <p class="text-[11px] text-purple-700">Contornos: <strong>${Array.isArray(p.contornos) ? p.contornos.join(', ') : (p.contornos || 'Ninguno')}</strong></p>
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-purple-50/70 border-2 border-purple-200 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-purple-900 text-yellow-300 font-mono font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-extrabold text-sm">${p.plato_nombre || 'Plato'}</strong>
+                <span class="text-xs font-bold text-purple-700">Cant: ${p.cantidad || 1}</span>
               </div>
-              <div class="text-right">
-                <span class="text-xs font-black text-purple-900 block">${p.fecha_entrega || 'Hoy'}</span>
-                <span class="text-[10px] text-purple-600">WH: ${p.warehouse_codigo || '-'}</span>
-              </div>
+              <p class="text-xs text-slate-700 font-medium"><strong>Cliente:</strong> ${p.cliente_nombre || 'Cliente'} (${p.cliente_telefono || ''})</p>
+              <p class="text-xs text-purple-900 font-semibold mt-1">🥗 <strong>Contornos:</strong> ${p.contornos_texto || 'Estándar'}</p>
             </div>
-          `;
-        }).join("");
-      } catch(e) { cont.innerHTML = "Error al cargar pedidos de cocina."; }
+            <button onclick="marcarPreparado(${p.id})" class="bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow">
+              Listo para Entrega ✓
+            </button>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }
+
+    async function marcarPreparado(id) {
+      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({ estado: "preparado" })
+      });
+      cargarCocina();
+      cargarEntregas();
     }
 
     async function cargarEntregas() {
       const cont = document.getElementById("lista-entregas");
       try {
-        const res = await fetch(`${API_URL}/pedidos?select=*&order=id.desc&limit=30`, { headers: HEADERS });
-        const data = await res.json() || [];
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.preparado&order=warehouse_codigo`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
 
-        if (data.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay entregas registradas para hoy.</p>`;
-          return;
-        }
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos en cola de entrega.</p>`;
 
-        cont.innerHTML = data.map(p => {
-          const entregado = (p.estado === 'entregado');
-          return `
-            <div class="p-4 rounded-2xl border-2 transition ${entregado ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-purple-200'} flex justify-between items-center">
-              <div>
-                <div class="flex items-center gap-2">
-                  <strong class="text-purple-950 text-xs">${p.cliente_nombre || 'Cliente'}</strong>
-                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-purple-100 text-purple-900">${p.warehouse_codigo || 'WH'}</span>
-                  ${entregado ? `<span class="text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ Entregado por ${p.repartidor || 'Repartidor'}</span>` : ''}
-                </div>
-                <p class="text-[11px] text-purple-700 mt-1">${p.plato_nombre} (x${p.cantidad || 1})</p>
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-yellow-50/60 border-2 border-yellow-300 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-yellow-400 text-purple-950 font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-bold">${p.cliente_nombre || 'Cliente'}</strong>
               </div>
-              <div>
-                ${!entregado ? `
-                  <button onclick="marcarEntregado(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs px-4 py-2 rounded-xl shadow transition">
-                    Marcar Entregado ✓
-                  </button>
-                ` : `
-                  <span class="text-xs text-emerald-800 font-bold">Completado</span>
-                `}
-              </div>
+              <p class="text-xs text-slate-600">${p.plato_nombre || 'Plato'} - ${p.contornos_texto || ''}</p>
             </div>
-          `;
-        }).join("");
-      } catch(e) { cont.innerHTML = "Error al cargar entregas."; }
+            <button onclick="marcarEntregado(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2 rounded-xl transition shadow">
+              Entregado ✓
+            </button>
+          </div>
+        `).join("");
+      } catch (e) {}
     }
 
     async function marcarEntregado(id) {
-      const operador = document.getElementById("admin-operador").value.trim() || "Grisnel";
-      try {
-        await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
-          method: "PATCH",
-          headers: HEADERS,
-          body: JSON.stringify({ estado: "entregado", repartidor: operador })
-        });
-        cargarEntregas();
-      } catch(e){ alert("Error: " + e.message); }
+      const operador = document.getElementById("admin-operador").value.trim() || "Repartidor";
+      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({
+          estado: "entregado",
+          entregado_por: operador,
+          fecha_entrega_real: new Date().toISOString()
+        })
+      });
+      cargarEntregas();
     }
 
-    async function cargarClientes() {
-      const cont = document.getElementById("lista-clientes-tabla");
-      try {
-        const res = await fetch(`${API_URL}/clientes?select=*&order=id.desc`, { headers: HEADERS });
-        const data = await res.json() || [];
-        clientesGlobal = data;
+    // ================= ADMINISTRADORES =================
+    async function guardarAdmin() {
+      const nombre = document.getElementById("admin-nombre").value.trim();
+      const usuario = document.getElementById("admin-usuario").value.trim();
+      const rol = document.getElementById("admin-rol").value;
+      const pin = document.getElementById("admin-pin").value.trim();
 
-        if (data.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay clientes registrados aún.</p>`;
-          return;
-        }
+      if (!nombre || !usuario || !pin) return alert("Completa todos los campos de Administrador");
 
-        renderizarClientesTabla(data);
-      } catch(e){ cont.innerHTML = "Error al cargar clientes."; }
+      await fetch(`${API_URL}/administradores`, {
+        method: "POST",
+        headers: HEADERS,
+        body: JSON.stringify([{ nombre, usuario, rol, pin }])
+      });
+
+      document.getElementById("admin-nombre").value = "";
+      document.getElementById("admin-usuario").value = "";
+      document.getElementById("admin-pin").value = "";
+      cargarAdministradores();
     }
 
-    function renderizarClientesTabla(lista) {
-      const cont = document.getElementById("lista-clientes-tabla");
-      cont.innerHTML = lista.map(c => `
-        <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200 flex justify-between items-center text-xs">
-          <div>
-            <strong class="text-purple-950 text-xs">${c.nombre} ${c.apellido || ''}</strong>
-            <span class="text-[11px] text-purple-700 block">${c.telefono} | WH: ${c.warehouse_codigo || 'N/A'}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            ${c.vetado ? `
-              <span class="bg-red-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full">VETADO</span>
-              <button onclick="alternarVetoCliente(${c.id}, false)" class="text-xs text-purple-700 hover:underline font-bold">Desvetar</button>
-            ` : `
-              <button onclick="alternarVetoCliente(${c.id}, true)" class="text-xs bg-red-100 text-red-700 font-bold px-2 py-1 rounded-lg hover:bg-red-200">Vetar</button>
-            `}
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function filtrarClientes() {
-      const query = document.getElementById("filtro-clientes").value.toLowerCase();
-      const filtrados = clientesGlobal.filter(c => 
-        (c.nombre && c.nombre.toLowerCase().includes(query)) ||
-        (c.telefono && c.telefono.includes(query))
-      );
-      renderizarClientesTabla(filtrados);
-    }
-
-    async function alternarVetoCliente(id, vetar) {
-      if (!confirm(`¿${vetar ? 'Vetar' : 'Desvetar'} a este cliente?`)) return;
-      try {
-        await fetch(`${API_URL}/clientes?id=eq.${id}`, {
-          method: "PATCH",
-          headers: HEADERS,
-          body: JSON.stringify({ vetado: vetar })
-        });
-        cargarClientes();
-      } catch(e){}
-    }
-
-    async function cargarAdmins() {
-      const cont = document.getElementById("lista-admins");
+    async function cargarAdministradores() {
+      const cont = document.getElementById("lista-administradores");
       try {
         const res = await fetch(`${API_URL}/administradores?select=*`, { headers: HEADERS });
-        const data = await res.json() || [];
+        const admins = await res.json() || [];
 
-        if (data.length === 0) {
-          cont.innerHTML = `<p class="text-slate-400 italic">No hay administradores registrados.</p>`;
-          return;
-        }
+        if (admins.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay administradores registrados.</p>`;
 
-        cont.innerHTML = data.map(a => `
-          <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200 flex justify-between items-center">
+        cont.innerHTML = admins.map(a => `
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
             <div>
-              <strong class="text-purple-950 text-xs">${a.nombre}</strong>
-              <span class="text-[11px] text-purple-700 block">${a.telefono} | Rol: ${a.rol || 'Operador'}</span>
+              <strong class="text-purple-950">${a.nombre}</strong> (${a.usuario})
+              <span class="bg-purple-800 text-yellow-300 text-[10px] px-2 py-0.5 rounded font-bold ml-2">${a.rol}</span>
             </div>
-            <button onclick="eliminarAdmin(${a.id})" class="text-red-500 font-bold text-xs hover:text-red-700">✕</button>
+            <button onclick="eliminarAdmin(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
           </div>
         `).join("");
-      } catch(e){ cont.innerHTML = "Error al cargar administradores."; }
-    }
-
-    async function guardarAdmin() {
-      const nom = document.getElementById("admin-nombre").value.trim();
-      const tel = document.getElementById("admin-telefono").value.trim();
-      const rol = document.getElementById("admin-rol").value.trim();
-      if (!nom || !tel) { alert("Ingresa nombre y teléfono del administrador."); return; }
-
-      try {
-        await fetch(`${API_URL}/administradores`, {
-          method: "POST",
-          headers: HEADERS,
-          body: JSON.stringify({ nombre: nom, telefono: tel, rol: rol || "Operador" })
-        });
-        document.getElementById("admin-nombre").value = "";
-        document.getElementById("admin-telefono").value = "";
-        document.getElementById("admin-rol").value = "";
-        cargarAdmins();
-      } catch(e){ alert("Error: " + e.message); }
+      } catch (e) {}
     }
 
     async function eliminarAdmin(id) {
-      if (!confirm("¿Eliminar este administrador?")) return;
-      try {
+      if (confirm("¿Eliminar este administrador?")) {
         await fetch(`${API_URL}/administradores?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-        cargarAdmins();
-      } catch(e){}
+        cargarAdministradores();
+      }
     }
   </script>
 </body>
