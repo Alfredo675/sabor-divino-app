@@ -775,7 +775,20 @@
       cerrarModalEditarPerfil();
     }
 
-    // ================= AVISOS PÚBLICOS PROGRAMABLES (CON CÁLCULO DE DÍAS) =================
+    // ================= AVISOS PÚBLICOS PROGRAMABLES (COMPATIBLE AL 100%) =================
+    function decodificarMensajeProgramado(rawMensaje) {
+      if (!rawMensaje) return { textoLimpio: "", prog: null };
+      const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
+      if (match) {
+        try {
+          const prog = JSON.parse(match[1]);
+          const textoLimpio = rawMensaje.replace(/\[PROG:(.*?)\]$/, '').trim();
+          return { textoLimpio, prog };
+        } catch (e) {}
+      }
+      return { textoLimpio: rawMensaje, prog: null };
+    }
+
     async function cargarAlertasCliente() {
       const cont = document.getElementById("contenedor-alertas");
       try {
@@ -787,24 +800,29 @@
         const diaSemana = ahora.getDay(); // 0: Dom, 1: Lun, ..., 6: Sab
         const esDiaHabil = diaSemana >= 1 && diaSemana <= 5;
 
-        const avisosVisibles = avisos.filter(a => {
-          if (a.estado === 'pausado') return false;
+        const avisosVisibles = avisos.map(a => {
+          const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+          return { ...a, textoLimpio, prog };
+        }).filter(a => {
+          const prog = a.prog;
+          const pausado = (prog && prog.estado === 'pausado') || a.estado === 'pausado';
+          if (pausado) return false;
 
-          const fIni = a.fecha_inicio ? new Date(a.fecha_inicio) : null;
-          const fFin = a.fecha_fin ? new Date(a.fecha_fin) : null;
+          const fIni = (prog && prog.fIni) ? new Date(prog.fIni) : (a.fecha_inicio ? new Date(a.fecha_inicio) : null);
+          const fFin = (prog && prog.fFin) ? new Date(prog.fFin) : (a.fecha_fin ? new Date(a.fecha_fin) : null);
+          const freq = (prog && prog.freq) ? prog.freq : (a.frecuencia || 'siempre');
+          const intervaloDias = (prog && prog.intDias) ? prog.intDias : (a.intervalo_dias || 2);
 
           if (fIni && ahora < fIni) return false;
           if (fFin && ahora > fFin) return false;
 
-          // Regla días hábiles
-          if (a.frecuencia === 'habiles' && !esDiaHabil) return false;
+          if (freq === 'habiles' && !esDiaHabil) return false;
 
-          // Regla matemática: Cada N días desde la fecha de inicio
-          if (a.frecuencia === 'cada_n_dias' && fIni) {
-            const intervalo = parseInt(a.intervalo_dias) || 2;
+          // Regla matemática: Cada N días
+          if (freq === 'cada_n_dias' && fIni) {
             const diffTiempo = ahora.getTime() - fIni.getTime();
             const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
-            if (diffDias % intervalo !== 0) {
+            if (diffDias % intervaloDias !== 0) {
               return false; // No le toca hoy
             }
           }
@@ -831,7 +849,7 @@
               <span class="text-base">${icono}</span>
               <div>
                 <strong class="text-xs font-black uppercase tracking-wide block">${a.titulo}</strong>
-                <p class="text-xs mt-0.5 font-medium leading-relaxed">${a.mensaje}</p>
+                <p class="text-xs mt-0.5 font-medium leading-relaxed">${a.textoLimpio}</p>
               </div>
             </div>
           `;
