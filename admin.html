@@ -351,7 +351,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: ALERTAS & AVISOS (PROGRAMABLE) -->
+    <!-- SECCIÓN 6: ALERTAS & AVISOS (PROGRAMABLE CON INTERVALO DE DÍAS) -->
     <section id="tab-alertas" class="hidden space-y-6">
       
       <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
@@ -378,7 +378,7 @@
           </h2>
           <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
         </div>
-        <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha/hora de inicio, fin y frecuencia de recordatorio.</p>
+        <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha de inicio, expiración y frecuencia personalizada de días.</p>
 
         <input type="hidden" id="aviso-id-editar" value="" />
         <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
@@ -406,21 +406,30 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia / Cada qué tiempo:</label>
-              <select id="alerta-frecuencia" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
-                <option value="siempre">⚡ Permanente (Visible siempre durante el periodo)</option>
-                <option value="diario">⏰ Diario (1 vez al día antes del almuerzo)</option>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia:</label>
+              <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                <option value="siempre">⚡ Permanente (Visible siempre)</option>
+                <option value="cada_n_dias">📅 Cada N Días (Personalizado)</option>
+                <option value="diario">⏰ Diario (1 vez al día)</option>
                 <option value="cada_2h">⏳ Cada 2 Horas</option>
                 <option value="cada_4h">⏳ Cada 4 Horas</option>
                 <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
               </select>
             </div>
+            <div id="caja-intervalo-dias" class="hidden">
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Transmitir cada cuántos días:</label>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-purple-950">Cada</span>
+                <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="60" class="w-20 border border-purple-200 rounded-xl p-2 text-xs font-black text-purple-950 text-center bg-white focus:ring-2 focus:ring-purple-700" />
+                <span class="text-xs font-bold text-purple-950">días</span>
+              </div>
+            </div>
             <div>
               <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
               <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
-                <option value="activo">✅ Activo (Transmitir según horario)</option>
+                <option value="activo">✅ Activo (Transmitir)</option>
                 <option value="pausado">⏸️ Pausado (No mostrar)</option>
               </select>
             </div>
@@ -539,7 +548,6 @@
       document.getElementById("rep-fecha-inicio").value = primerDiaMes;
       document.getElementById("rep-fecha-fin").value = ultimoDiaMes;
 
-      // Valores por defecto para programación de avisos
       const ahoraISO = hoy.toISOString().slice(0, 16);
       const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
       document.getElementById("alerta-fecha-inicio").value = ahoraISO;
@@ -582,6 +590,16 @@
       } else {
         if (simple) simple.classList.remove("hidden");
         if (grupos) grupos.classList.add("hidden");
+      }
+    }
+
+    function alternarFrecuenciaDias() {
+      const freq = document.getElementById("alerta-frecuencia").value;
+      const caja = document.getElementById("caja-intervalo-dias");
+      if (freq === "cada_n_dias") {
+        caja.classList.remove("hidden");
+      } else {
+        caja.classList.add("hidden");
       }
     }
 
@@ -1089,7 +1107,7 @@
       }
     }
 
-    // ================= ALERTAS & AVISOS (PROGRAMABLE) =================
+    // ================= ALERTAS & AVISOS (PROGRAMABLE CADA N DÍAS) =================
     async function cargarAlertas() {
       const contInterno = document.getElementById("lista-alertas-internas");
       const contPublico = document.getElementById("lista-alertas-publicas");
@@ -1137,13 +1155,18 @@
               estadoTexto = `<span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-red-300">🛑 Caducado</span>`;
             }
 
-            const freqLabels = {
-              'siempre': '⚡ Permanente',
-              'diario': '⏰ Diario',
-              'cada_2h': '⏳ Cada 2 horas',
-              'cada_4h': '⏳ Cada 4 horas',
-              'habiles': '🗓️ Días hábiles'
-            };
+            let textoFreq = '⚡ Permanente';
+            if (a.frecuencia === 'cada_n_dias') {
+              textoFreq = `📅 Cada ${a.intervalo_dias || 2} días`;
+            } else if (a.frecuencia === 'diario') {
+              textoFreq = '⏰ Diario';
+            } else if (a.frecuencia === 'cada_2h') {
+              textoFreq = '⏳ Cada 2 horas';
+            } else if (a.frecuencia === 'cada_4h') {
+              textoFreq = '⏳ Cada 4 horas';
+            } else if (a.frecuencia === 'habiles') {
+              textoFreq = '🗓️ Días hábiles';
+            }
 
             return `
               <div class="p-3.5 bg-white border border-purple-200 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm">
@@ -1151,7 +1174,7 @@
                   <div class="flex items-center gap-2 flex-wrap mb-1">
                     <strong class="text-purple-950 text-sm font-black">${a.titulo}</strong>
                     ${estadoTexto}
-                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${freqLabels[a.frecuencia] || a.frecuencia || 'Permanente'}</span>
+                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${textoFreq}</span>
                   </div>
                   <p class="text-slate-600 text-xs mb-1.5">${a.mensaje}</p>
                   <p class="text-[10px] text-purple-700 font-medium">
@@ -1180,6 +1203,7 @@
       const fInicio = document.getElementById("alerta-fecha-inicio").value;
       const fFin = document.getElementById("alerta-fecha-fin").value;
       const frecuencia = document.getElementById("alerta-frecuencia").value;
+      const intervaloDias = parseInt(document.getElementById("alerta-intervalo-dias").value) || 2;
       const estado = document.getElementById("alerta-estado").value;
 
       if (!titulo || !mensaje) return alert("Completa al menos el Título y el Mensaje del aviso.");
@@ -1196,6 +1220,7 @@
           fecha_inicio: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
           fecha_fin: fFin ? new Date(fFin).toISOString() : null,
           frecuencia,
+          intervalo_dias: frecuencia === 'cada_n_dias' ? intervaloDias : null,
           estado
         };
 
@@ -1219,7 +1244,6 @@
           cancelarEdicionAviso();
           cargarAlertas();
         } else {
-          // Si faltan columnas en Supabase, reintentar con el formato estándar
           const fallbackPayload = { titulo, tipo, mensaje };
           const resFall = await fetch(`${API_URL}/avisos_clientes` + (idEditar ? `?id=eq.${idEditar}` : ''), {
             method: idEditar ? "PATCH" : "POST",
@@ -1253,8 +1277,10 @@
       if (a.fecha_inicio) document.getElementById("alerta-fecha-inicio").value = new Date(a.fecha_inicio).toISOString().slice(0, 16);
       if (a.fecha_fin) document.getElementById("alerta-fecha-fin").value = new Date(a.fecha_fin).toISOString().slice(0, 16);
       if (a.frecuencia) document.getElementById("alerta-frecuencia").value = a.frecuencia;
+      if (a.intervalo_dias) document.getElementById("alerta-intervalo-dias").value = a.intervalo_dias;
       if (a.estado) document.getElementById("alerta-estado").value = a.estado;
 
+      alternarFrecuenciaDias();
       document.getElementById("btn-alerta").innerText = "Actualizar Aviso";
       document.getElementById("btn-cancelar-aviso").classList.remove("hidden");
     }
@@ -1264,6 +1290,9 @@
       document.getElementById("alerta-titulo").value = "";
       document.getElementById("alerta-tipo").value = "info";
       document.getElementById("alerta-mensaje").value = "";
+      document.getElementById("alerta-frecuencia").value = "siempre";
+      document.getElementById("alerta-intervalo-dias").value = "2";
+      alternarFrecuenciaDias();
       document.getElementById("btn-alerta").innerText = "Guardar y Programar Aviso";
       document.getElementById("btn-cancelar-aviso").classList.add("hidden");
     }
