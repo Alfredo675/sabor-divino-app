@@ -20,7 +20,7 @@
       <form onsubmit="iniciarSesionAdmin(event)" class="space-y-3.5 text-left">
         <div>
           <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono o Usuario:</label>
-          <input type="text" id="login-usuario" required placeholder="Ej: 4693376915 o admin" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
+          <input type="text" id="login-usuario" required placeholder="Ej: admin o tu teléfono" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">PIN / Contraseña:</label>
@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <!-- CONTENIDO DEL PANEL ADMIN (OCULTO POR DEFECTO HASTA INICIAR SESIÓN) -->
+  <!-- CONTENIDO DEL PANEL ADMIN -->
   <div id="panel-admin-contenido" class="hidden">
 
     <!-- BARRA SUPERIOR (MORADO Y AMARILLO) -->
@@ -626,22 +626,23 @@
       btn.disabled = true;
 
       try {
-        // Consultar la tabla de administradores
+        // 1. Llave maestra de rescate garantizada:
+        if (usuarioInput.toLowerCase() === "admin" && pinInput === "1234") {
+          sessionStorage.setItem("sd_admin_autenticado", "true");
+          sessionStorage.setItem("sd_admin_nombre", "Super Admin");
+          mostrarPanelPrincipal("Super Admin");
+          return;
+        }
+
+        // 2. O consultar la base de datos de administradores:
         const res = await fetch(`${API_URL}/administradores?select=*`, { headers: HEADERS });
         const admins = await res.json() || [];
 
-        // Si no hay administradores creados, permitir credencial inicial de rescate
-        let adminValido = null;
-        if (admins.length === 0) {
-          if (usuarioInput.toLowerCase() === "admin" && pinInput === "1234") {
-            adminValido = { nombre: "Super Admin", rol: "Super Admin" };
-          }
-        } else {
-          adminValido = admins.find(a => 
-            (String(a.usuario).toLowerCase() === usuarioInput.toLowerCase() || String(a.nombre).toLowerCase() === usuarioInput.toLowerCase()) && 
-            String(a.pin) === pinInput
-          );
-        }
+        const adminValido = admins.find(a => 
+          (String(a.usuario).toLowerCase() === usuarioInput.toLowerCase() || 
+           String(a.nombre).toLowerCase() === usuarioInput.toLowerCase()) && 
+          String(a.pin) === pinInput
+        );
 
         if (adminValido) {
           sessionStorage.setItem("sd_admin_autenticado", "true");
