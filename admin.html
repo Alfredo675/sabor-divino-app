@@ -8,544 +8,580 @@
 </head>
 <body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-12">
 
-  <!-- BARRA SUPERIOR (MORADO Y AMARILLO) -->
-  <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">
-          SD
+  <!-- PANTALLA DE BLOQUEO / LOGIN OBLIGATORIO -->
+  <div id="pantalla-login-admin" class="fixed inset-0 bg-gradient-to-br from-purple-950 via-purple-900 to-purple-950 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-7 border-2 border-yellow-400 shadow-2xl text-center">
+      <div class="w-14 h-14 bg-yellow-400 text-purple-950 rounded-2xl mx-auto flex items-center justify-center font-black text-2xl shadow-md mb-3">
+        SD
+      </div>
+      <h2 class="text-xl font-black text-purple-950">Acceso Administrativo</h2>
+      <p class="text-xs text-purple-700 font-medium mb-5">Ingresa tus credenciales para acceder al panel operativo de Sabor Divino</p>
+
+      <form onsubmit="iniciarSesionAdmin(event)" class="space-y-3.5 text-left">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono o Usuario:</label>
+          <input type="text" id="login-usuario" required placeholder="Ej: 4693376915 o admin" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div>
-          <h1 class="font-extrabold text-lg leading-tight flex items-center gap-2">
-            Sabor Divino <span class="text-xs bg-purple-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">Panel Operativo</span>
-          </h1>
-          <p class="text-xs text-purple-200">Límite de pedidos y cambios: hasta 16 horas antes de la entrega</p>
+          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">PIN / Contraseña:</label>
+          <input type="password" id="login-pin" required placeholder="Ingresa tu clave" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <input type="text" id="admin-operador" placeholder="Tu nombre (Ej: Grisnel)" class="bg-purple-800 border border-purple-600 text-white placeholder-purple-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-yellow-400" />
-        <a href="index.html" target="_blank" class="bg-yellow-400 text-purple-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-yellow-300 transition shadow">
-          Ver Menú Clientes ↗
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- PESTAÑAS -->
-  <div class="bg-white border-b border-purple-100 shadow-sm sticky top-16 z-40">
-    <div class="max-w-6xl mx-auto px-4 flex overflow-x-auto gap-2 py-2">
-      <button onclick="cambiarPestana('tab-catalogos')" id="btn-tab-catalogos" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow">1. Platos & Warehouses</button>
-      <button onclick="cambiarPestana('tab-menu-dias')" id="btn-tab-menu-dias" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">2. Menú por Días</button>
-      <button onclick="cambiarPestana('tab-cocina')" id="btn-tab-cocina" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">3. Cocina & Etiquetas</button>
-      <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega</button>
-      <button onclick="cambiarPestana('tab-reporte')" id="btn-tab-reporte" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">5. 📊 Reporte</button>
-      <button onclick="cambiarPestana('tab-alertas')" id="btn-tab-alertas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">6. Alertas & Avisos</button>
-      <button onclick="cambiarPestana('tab-clientes')" id="btn-tab-clientes" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">7. Contactos Clientes</button>
-      <button onclick="cambiarPestana('tab-admins')" id="btn-tab-admins" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">8. Administradores</button>
+        <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200 text-center"></div>
+        <button type="submit" id="btn-login" class="w-full bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs py-3 rounded-xl shadow transition border border-yellow-500 mt-2">
+          Entrar al Panel Operativo ➔
+        </button>
+      </form>
     </div>
   </div>
 
-  <main class="max-w-6xl mx-auto px-4 mt-6">
+  <!-- CONTENIDO DEL PANEL ADMIN (OCULTO POR DEFECTO HASTA INICIAR SESIÓN) -->
+  <div id="panel-admin-contenido" class="hidden">
 
-    <!-- SECCIÓN 1: WAREHOUSES, CONTORNOS Y PLATOS -->
-    <section id="tab-catalogos" class="space-y-6">
-      
-      <!-- WAREHOUSES -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
-            🏢 Registrar o Editar Warehouse
-          </h2>
-          <button onclick="cancelarEdicionWh()" id="btn-cancelar-wh" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
-        </div>
-        <input type="hidden" id="wh-id-editar" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input type="text" id="wh-codigo" placeholder="Código libre (ej: W1, wh01, A2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="wh-nombre" placeholder="Nombre (Ej: Amazon DLA4)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="wh-direccion" placeholder="Dirección completa" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <button onclick="guardarWarehouse()" id="btn-wh" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Warehouse</button>
-        </div>
-        <div id="lista-warehouses" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando warehouses...</div>
-      </div>
-
-      <!-- CONTORNOS -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
-            🥗 Registrar o Editar Contorno
-          </h2>
-          <button onclick="cancelarEdicionContorno()" id="btn-cancelar-contorno" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
-        </div>
-        <input type="hidden" id="contorno-id-editar" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input type="text" id="contorno-codigo" placeholder="Código libre (ej: Ar, tj, E2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz con Choclo)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="contorno-desc" placeholder="Descripción corta" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <button onclick="guardarContorno()" id="btn-contorno" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Contorno</button>
-        </div>
-        <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
-      </div>
-
-      <!-- CREAR PLATO EJECUTIVO ($13.99) -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
-        <div class="flex justify-between items-center mb-2">
-          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">
-            🍲 Crear Plato Ejecutivo ($13.99)
-          </h2>
-          <button onclick="cancelarEdicionPlato(false)" id="btn-cancelar-plato" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
-        </div>
-        <input type="hidden" id="plato-id-editar" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
-          <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
-          
-          <!-- SUBIR FOTO O URL -->
-          <div class="flex flex-col gap-1">
-            <input type="text" id="plato-foto" placeholder="URL Foto o sube un archivo" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-            <div class="flex items-center gap-2">
-              <label class="cursor-pointer bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-purple-300 flex items-center gap-1 shadow-sm transition">
-                <span>📁 Subir Foto</span>
-                <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-foto', 'preview-plato-foto')" />
-              </label>
-              <img id="preview-plato-foto" class="w-7 h-7 rounded-lg object-cover border border-purple-300 hidden" alt="Vista previa" />
-            </div>
+    <!-- BARRA SUPERIOR (MORADO Y AMARILLO) -->
+    <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">
+            SD
           </div>
-
-          <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
-          <select id="plato-max-contornos" onchange="alternarModoContornos(false)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
-            <option value="3">Hasta 3 contornos</option>
-            <option value="1">Solo 1 contorno</option>
-            <option value="grupos">2 Grupos: 1 de cada grupo</option>
-          </select>
-        </div>
-
-        <div class="mb-4 bg-yellow-50 p-3 rounded-xl border border-yellow-300 flex items-center gap-3">
-          <input type="checkbox" id="plato-es-comun" class="h-4 w-4 text-purple-900 rounded focus:ring-yellow-400 cursor-pointer" />
-          <label for="plato-es-comun" class="text-xs font-black text-purple-950 cursor-pointer flex items-center gap-1.5">
-            📌 Plato Común (Asignar automáticamente a todos los días de la semana)
-          </label>
-        </div>
-
-        <div id="contornos-modo-simple" class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
-          <div class="flex justify-between items-center mb-2">
-            <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
-              Seleccionar opciones de contornos:
-            </label>
-            <span class="text-[11px] text-purple-600 font-medium">(Máximo 3 contornos por plato al ordenar)</span>
-          </div>
-          <div id="check-opciones-contornos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
-            <span class="text-slate-400 italic">Cargando contornos...</span>
-          </div>
-        </div>
-
-        <div id="contornos-modo-grupos" class="hidden bg-purple-50/90 p-4 rounded-xl border border-purple-300 mb-4">
-          <p class="text-xs font-extrabold text-purple-900 mb-3">Configuración de los 2 Grupos (1 opción del Grupo 1 y 1 del Grupo 2):</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white p-3.5 rounded-xl border border-purple-200">
-              <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
-                <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
-                <span>Opciones disponibles:</span>
-              </div>
-              <div id="check-contornos-g1" class="grid grid-cols-2 gap-2 text-xs"></div>
-            </div>
-            <div class="bg-white p-3.5 rounded-xl border border-purple-200">
-              <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
-                <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
-                <span>Opciones disponibles:</span>
-              </div>
-              <div id="check-contornos-g2" class="grid grid-cols-2 gap-2 text-xs"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <p class="text-[11px] text-purple-700 font-medium">✨ Precio fijo plato ejecutivo: <strong>$13.99 + Tax</strong> (Delivery y bebida incluidos).</p>
-          <button onclick="guardarPlatoCompleto(false)" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Ejecutivo</button>
-        </div>
-      </div>
-
-      <!-- PLATOS ESPECIALES (PRECIO LIBRE) -->
-      <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
-        <div class="flex justify-between items-center mb-2">
-          <div class="flex items-center gap-2">
-            <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-md">PRECIO ESPECIAL</span>
-            <h2 class="text-base font-extrabold text-yellow-300" id="plato-esp-form-title">🌟 Crear Plato Especial</h2>
-          </div>
-          <button onclick="cancelarEdicionPlato(true)" id="btn-cancelar-plato-esp" class="hidden text-xs text-yellow-300 font-bold hover:underline">Cancelar edición</button>
-        </div>
-        <input type="hidden" id="plato-esp-id-editar" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-3">
-          <input type="text" id="plato-esp-codigo" placeholder="Código (ej: EspP1)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-yellow-400" />
-          <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
-          <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
-          
-          <!-- FOTO ESPECIAL -->
-          <div class="flex flex-col gap-1">
-            <input type="text" id="plato-esp-foto" placeholder="URL Foto o sube archivo" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
-            <div class="flex items-center gap-2">
-              <label class="cursor-pointer bg-purple-800 hover:bg-purple-700 text-yellow-300 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-yellow-400 flex items-center gap-1 shadow-sm transition">
-                <span>📁 Subir Foto</span>
-                <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-esp-foto', 'preview-plato-esp-foto')" />
-              </label>
-              <img id="preview-plato-esp-foto" class="w-7 h-7 rounded-lg object-cover border border-yellow-400 hidden" alt="Vista previa" />
-            </div>
-          </div>
-
-          <input type="text" id="plato-esp-desc" placeholder="Descripción especial" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
-          <div class="relative">
-            <span class="absolute left-3 top-2.5 text-xs font-bold text-yellow-400">$</span>
-            <input type="number" step="0.01" id="plato-esp-precio" placeholder="Precio (Ej: 18.50)" class="pl-6 border border-yellow-400 bg-purple-800 text-yellow-300 font-extrabold placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-300 w-full" />
-          </div>
-          <select id="plato-esp-max-contornos" onchange="alternarModoContornos(true)" class="border border-purple-700 bg-purple-800 text-white rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-yellow-400">
-            <option value="3">Hasta 3 contornos</option>
-            <option value="1">Solo 1 contorno</option>
-            <option value="grupos">2 Grupos</option>
-          </select>
-        </div>
-
-        <div class="mb-4 bg-purple-800/80 p-3 rounded-xl border border-yellow-400/50 flex items-center gap-3">
-          <input type="checkbox" id="plato-esp-es-comun" class="h-4 w-4 text-yellow-400 rounded focus:ring-yellow-300 cursor-pointer" />
-          <label for="plato-esp-es-comun" class="text-xs font-black text-yellow-300 cursor-pointer flex items-center gap-1.5">
-            📌 Plato Común (Asignar automáticamente a todos los días de la semana)
-          </label>
-        </div>
-
-        <div id="contornos-esp-modo-simple" class="bg-purple-800/60 p-4 rounded-xl border border-purple-700 mb-4">
-          <div class="flex justify-between items-center mb-2">
-            <label class="text-xs font-bold text-yellow-300 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
-              Contornos disponibles:
-            </label>
-          </div>
-          <div id="check-opciones-contornos-esp" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs text-slate-800"></div>
-        </div>
-
-        <div id="contornos-esp-modo-grupos" class="hidden bg-purple-800/90 p-4 rounded-xl border border-yellow-400/50 mb-4 text-slate-800">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
-              <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
-              <div id="check-contornos-esp-g1" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
-            </div>
-            <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
-              <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
-              <div id="check-contornos-esp-g2" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <p class="text-[11px] text-purple-200">✨ Incluye Delivery y Bebida. Valor antes de tax.</p>
-          <button onclick="guardarPlatoCompleto(true)" id="btn-plato-esp" class="bg-yellow-400 text-purple-950 font-black text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Especial</button>
-        </div>
-      </div>
-
-      <!-- LISTA DE PLATOS -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados y Stock (Exclusivo Administradores)</h3>
-        <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 2: MENÚ POR DÍAS -->
-    <section id="tab-menu-dias" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1">📅 Asignar Platos por Día</h2>
-        <p class="text-xs text-purple-600 mb-4">Organiza los platos específicos para cada día de la semana.</p>
-        <div class="flex flex-wrap gap-2 mb-6" id="dias-botones"></div>
-        <div class="border-t border-purple-100 pt-4">
-          <h3 id="dia-seleccionado-titulo" class="font-bold text-sm text-purple-950 mb-3">Platos asignados para el Lunes:</h3>
-          <div id="platos-dia-activos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-        </div>
-        <div class="border-t border-purple-100 pt-4 mt-6">
-          <h4 class="font-bold text-xs uppercase text-purple-600 mb-2">+ Agregar plato específico a este día:</h4>
-          <div class="flex gap-2 max-w-md">
-            <select id="select-agregar-plato" class="flex-1 border border-purple-200 rounded-xl p-2.5 text-xs"></select>
-            <button onclick="asignarPlatoADia()" class="bg-purple-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-purple-900 transition">Asignar</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 3: COCINA & ETIQUETAS -->
-    <section id="tab-cocina" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-purple-100">
           <div>
-            <h2 class="text-base font-extrabold text-purple-900">👨‍🍳 Preparación & Etiquetas de Cocina</h2>
-            <p class="text-xs text-purple-600">Formato de etiqueta: CodWh/CodPlato/Cliente/Contornos/001</p>
-          </div>
-          <button onclick="window.print()" class="bg-purple-900 text-yellow-300 border border-yellow-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-purple-800 transition shadow">🖨️ Imprimir Etiquetas</button>
-        </div>
-        <div id="lista-pedidos-cocina" class="space-y-3">
-          <p class="text-purple-400 text-xs">Cargando pedidos para cocina...</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 4: LISTA DE ENTREGA -->
-    <section id="tab-entregas" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex justify-between items-center mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-purple-900">🚚 Entregas en Warehouses</h2>
-            <p class="text-xs text-purple-600">Al presionar "Entregado", se marca en verde con el nombre del repartidor y se limpia automáticamente tras 1 hora.</p>
+            <h1 class="font-extrabold text-lg leading-tight flex items-center gap-2">
+              Sabor Divino <span class="text-xs bg-purple-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">Panel Operativo</span>
+            </h1>
+            <p class="text-xs text-purple-200">Límite de pedidos y cambios: hasta 16 horas antes de la entrega</p>
           </div>
         </div>
-        <div id="lista-entregas" class="space-y-3">
-          <p class="text-purple-400 text-xs">Cargando lista de entregas...</p>
+        <div class="flex items-center gap-2">
+          <div class="bg-purple-800 border border-purple-600 text-white text-xs rounded-lg px-3 py-1.5 font-bold flex items-center gap-1.5">
+            <span>👤</span> <span id="admin-sesion-nombre">Admin</span>
+          </div>
+          <input type="hidden" id="admin-operador" value="" />
+          <a href="index.html" target="_blank" class="bg-yellow-400 text-purple-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-yellow-300 transition shadow">
+            Ver Menú Clientes ↗
+          </a>
+          <button onclick="cerrarSesionAdmin()" title="Cerrar sesión" class="bg-purple-950 hover:bg-red-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-xs transition border border-purple-700">
+            Salir 🚪
+          </button>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- SECCIÓN 5: REPORTES -->
-    <section id="tab-reporte" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
-          <div>
-            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span>
-              Reporte de Ventas y Referidos
+    <!-- PESTAÑAS -->
+    <div class="bg-white border-b border-purple-100 shadow-sm sticky top-16 z-40">
+      <div class="max-w-6xl mx-auto px-4 flex overflow-x-auto gap-2 py-2">
+        <button onclick="cambiarPestana('tab-catalogos')" id="btn-tab-catalogos" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow">1. Platos & Warehouses</button>
+        <button onclick="cambiarPestana('tab-menu-dias')" id="btn-tab-menu-dias" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">2. Menú por Días</button>
+        <button onclick="cambiarPestana('tab-cocina')" id="btn-tab-cocina" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">3. Cocina & Etiquetas</button>
+        <button onclick="cambiarPestana('tab-entregas')" id="btn-tab-entregas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">4. Lista de Entrega</button>
+        <button onclick="cambiarPestana('tab-reporte')" id="btn-tab-reporte" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">5. 📊 Reporte</button>
+        <button onclick="cambiarPestana('tab-alertas')" id="btn-tab-alertas" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">6. Alertas & Avisos</button>
+        <button onclick="cambiarPestana('tab-clientes')" id="btn-tab-clientes" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">7. Contactos Clientes</button>
+        <button onclick="cambiarPestana('tab-admins')" id="btn-tab-admins" class="px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition">8. Administradores</button>
+      </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+
+      <!-- SECCIÓN 1: WAREHOUSES, CONTORNOS Y PLATOS -->
+      <section id="tab-catalogos" class="space-y-6">
+        
+        <!-- WAREHOUSES -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              🏢 Registrar o Editar Warehouse
             </h2>
-            <p class="text-xs text-purple-700 font-medium">Los platos se computan para el día en que se entregan (no cuando se facturan).</p>
+            <button onclick="cancelarEdicionWh()" id="btn-cancelar-wh" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase">Desde:</label>
-              <input type="date" id="rep-fecha-inicio" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase">Hasta:</label>
-              <input type="date" id="rep-fecha-fin" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
-            </div>
-            <button onclick="generarReporte()" class="mt-3 sm:mt-0 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs px-4 py-2.5 rounded-xl shadow transition border border-yellow-500">
-              Generar Reporte
-            </button>
+          <input type="hidden" id="wh-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="wh-codigo" placeholder="Código libre (ej: W1, wh01, A2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="wh-nombre" placeholder="Nombre (Ej: Amazon DLA4)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="wh-direccion" placeholder="Dirección completa" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <button onclick="guardarWarehouse()" id="btn-wh" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Warehouse</button>
           </div>
+          <div id="lista-warehouses" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando warehouses...</div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
-            <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($13.99)</span>
-            <h3 id="rep-cant-ejecutivos" class="text-xl font-black text-purple-950">0 platos</h3>
-            <p id="rep-monto-ejecutivos" class="text-xs font-black text-emerald-700">$0.00 USD</p>
-          </div>
-          <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-300">
-            <span class="text-[10px] font-bold text-yellow-800 uppercase block">Platos Especiales</span>
-            <h3 id="rep-cant-especiales" class="text-xl font-black text-purple-950">0 platos</h3>
-            <p id="rep-monto-especiales" class="text-xs font-black text-emerald-700">$0.00 USD</p>
-          </div>
-          <div class="bg-purple-900 text-white p-4 rounded-xl border-2 border-yellow-400">
-            <span class="text-[10px] font-bold text-yellow-300 uppercase block">Total General Ventas</span>
-            <h3 id="rep-cant-total" class="text-xl font-black text-yellow-400">0 platos</h3>
-            <p id="rep-monto-total" class="text-xs font-black text-white">$0.00 USD</p>
-          </div>
-        </div>
-
-        <div class="space-y-6">
-          <div>
-            <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
-              🎁 Platos Obsequiados - Promoción Referidos (7 Puntos)
-            </h3>
-            <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-purple-900 text-yellow-300 font-bold uppercase text-[10px]">
-                  <tr>
-                    <th class="p-2.5">Código Warehouse</th>
-                    <th class="p-2.5">Nombre Warehouse</th>
-                    <th class="p-2.5 text-center">Platos Obsequiados</th>
-                  </tr>
-                </thead>
-                <tbody id="tabla-rep-promo1-body" class="divide-y divide-purple-100 bg-white">
-                  <tr>
-                    <td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td>
-                  </tr>
-                </tbody>
-                <tfoot class="bg-purple-100 font-black text-purple-950 text-xs">
-                  <tr>
-                    <td colspan="2" class="p-2.5 text-right">Total Obsequios Referidos:</td>
-                    <td id="rep-subtotal-p1" class="p-2.5 text-center text-purple-900">0</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 6: ALERTAS & AVISOS -->
-    <section id="tab-alertas" class="hidden space-y-6">
-      
-      <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
-      <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
-        <div class="flex justify-between items-center mb-3">
-          <div>
-            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
-              📥 Bandeja de Novedades Operativas (Privado Administradores)
+        <!-- CONTORNOS -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              🥗 Registrar o Editar Contorno
             </h2>
-            <p class="text-xs text-purple-700">Stock crítico (<3 unidades), registros nuevos, warehouse 'Otro' y pedidos.</p>
+            <button onclick="cancelarEdicionContorno()" id="btn-cancelar-contorno" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
-          <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">🔄 Actualizar</button>
-        </div>
-        <div id="lista-alertas-internas" class="space-y-2.5">
-          <p class="text-xs text-slate-400">Cargando novedades...</p>
-        </div>
-      </div>
-
-      <!-- PUBLICAR Y PROGRAMAR AVISO PARA CLIENTES -->
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="flex justify-between items-center mb-1">
-          <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
-            📢 Programar Avisos y Notificaciones para Clientes
-          </h2>
-          <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
-        </div>
-        <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha de inicio, expiración y frecuencia personalizada de días.</p>
-
-        <input type="hidden" id="aviso-id-editar" value="" />
-        <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
-          
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Título del Aviso:</label>
-              <input type="text" id="alerta-titulo" placeholder="Ej: Menú Especial Navideño" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Tipo de Aviso:</label>
-              <select id="alerta-tipo" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
-                <option value="info">ℹ️ Informativa (Morado)</option>
-                <option value="importante">⚠️ Importante (Amarillo)</option>
-                <option value="urgente">🚨 Urgente (Rojo)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
-              <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración:</label>
-              <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
-            </div>
+          <input type="hidden" id="contorno-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="contorno-codigo" placeholder="Código libre (ej: Ar, tj, E2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz con Choclo)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="contorno-desc" placeholder="Descripción corta" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <button onclick="guardarContorno()" id="btn-contorno" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Contorno</button>
           </div>
+          <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia:</label>
-              <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
-                <option value="siempre">⚡ Permanente (Visible siempre)</option>
-                <option value="cada_n_dias">📅 Cada N Días (Personalizado)</option>
-                <option value="diario">⏰ Diario (1 vez al día)</option>
-                <option value="cada_2h">⏳ Cada 2 Horas</option>
-                <option value="cada_4h">⏳ Cada 4 Horas</option>
-                <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
-              </select>
-            </div>
-            <div id="caja-intervalo-dias" class="hidden">
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Transmitir cada cuántos días:</label>
+        <!-- CREAR PLATO EJECUTIVO ($13.99) -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">
+              🍲 Crear Plato Ejecutivo ($13.99)
+            </h2>
+            <button onclick="cancelarEdicionPlato(false)" id="btn-cancelar-plato" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+          </div>
+          <input type="hidden" id="plato-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
+            <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
+            
+            <!-- SUBIR FOTO O URL -->
+            <div class="flex flex-col gap-1">
+              <input type="text" id="plato-foto" placeholder="URL Foto o sube un archivo" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-purple-950">Cada</span>
-                <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="60" class="w-20 border border-purple-200 rounded-xl p-2 text-xs font-black text-purple-950 text-center bg-white focus:ring-2 focus:ring-purple-700" />
-                <span class="text-xs font-bold text-purple-950">días</span>
+                <label class="cursor-pointer bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-purple-300 flex items-center gap-1 shadow-sm transition">
+                  <span>📁 Subir Foto</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-foto', 'preview-plato-foto')" />
+                </label>
+                <img id="preview-plato-foto" class="w-7 h-7 rounded-lg object-cover border border-purple-300 hidden" alt="Vista previa" />
               </div>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
-              <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
-                <option value="activo">✅ Activo (Transmitir)</option>
-                <option value="pausado">⏸️ Pausado (No mostrar)</option>
-              </select>
+
+            <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <select id="plato-max-contornos" onchange="alternarModoContornos(false)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
+              <option value="3">Hasta 3 contornos</option>
+              <option value="1">Solo 1 contorno</option>
+              <option value="grupos">2 Grupos: 1 de cada grupo</option>
+            </select>
+          </div>
+
+          <div class="mb-4 bg-yellow-50 p-3 rounded-xl border border-yellow-300 flex items-center gap-3">
+            <input type="checkbox" id="plato-es-comun" class="h-4 w-4 text-purple-900 rounded focus:ring-yellow-400 cursor-pointer" />
+            <label for="plato-es-comun" class="text-xs font-black text-purple-950 cursor-pointer flex items-center gap-1.5">
+              📌 Plato Común (Asignar automáticamente a todos los días de la semana)
+            </label>
+          </div>
+
+          <div id="contornos-modo-simple" class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                Seleccionar opciones de contornos:
+              </label>
+              <span class="text-[11px] text-purple-600 font-medium">(Máximo 3 contornos por plato al ordenar)</span>
+            </div>
+            <div id="check-opciones-contornos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+              <span class="text-slate-400 italic">Cargando contornos...</span>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Mensaje para Clientes:</label>
-            <textarea id="alerta-mensaje" placeholder="Escribe el mensaje que verán los clientes en su pantalla..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+          <div id="contornos-modo-grupos" class="hidden bg-purple-50/90 p-4 rounded-xl border border-purple-300 mb-4">
+            <p class="text-xs font-extrabold text-purple-900 mb-3">Configuración de los 2 Grupos (1 opción del Grupo 1 y 1 del Grupo 2):</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white p-3.5 rounded-xl border border-purple-200">
+                <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
+                  <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
+                  <span>Opciones disponibles:</span>
+                </div>
+                <div id="check-contornos-g1" class="grid grid-cols-2 gap-2 text-xs"></div>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-purple-200">
+                <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
+                  <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
+                  <span>Opciones disponibles:</span>
+                </div>
+                <div id="check-contornos-g2" class="grid grid-cols-2 gap-2 text-xs"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="flex justify-end pt-1">
-            <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">
-              Guardar y Programar Aviso
-            </button>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <p class="text-[11px] text-purple-700 font-medium">✨ Precio fijo plato ejecutivo: <strong>$13.99 + Tax</strong> (Delivery y bebida incluidos).</p>
+            <button onclick="guardarPlatoCompleto(false)" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Ejecutivo</button>
           </div>
         </div>
 
-        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos programados y activos:</h3>
-        <div id="lista-alertas-publicas" class="space-y-3">
-          <p class="text-xs text-purple-400">Cargando avisos...</p>
-        </div>
-      </div>
-    </section>
+        <!-- PLATOS ESPECIALES (PRECIO LIBRE) -->
+        <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
+          <div class="flex justify-between items-center mb-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-md">PRECIO ESPECIAL</span>
+              <h2 class="text-base font-extrabold text-yellow-300" id="plato-esp-form-title">🌟 Crear Plato Especial</h2>
+            </div>
+            <button onclick="cancelarEdicionPlato(true)" id="btn-cancelar-plato-esp" class="hidden text-xs text-yellow-300 font-bold hover:underline">Cancelar edición</button>
+          </div>
+          <input type="hidden" id="plato-esp-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-3">
+            <input type="text" id="plato-esp-codigo" placeholder="Código (ej: EspP1)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-yellow-400" />
+            <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+            <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
+            
+            <!-- FOTO ESPECIAL -->
+            <div class="flex flex-col gap-1">
+              <input type="text" id="plato-esp-foto" placeholder="URL Foto o sube archivo" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer bg-purple-800 hover:bg-purple-700 text-yellow-300 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-yellow-400 flex items-center gap-1 shadow-sm transition">
+                  <span>📁 Subir Foto</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-esp-foto', 'preview-plato-esp-foto')" />
+                </label>
+                <img id="preview-plato-esp-foto" class="w-7 h-7 rounded-lg object-cover border border-yellow-400 hidden" alt="Vista previa" />
+              </div>
+            </div>
 
-    <!-- SECCIÓN 7: CONTACTOS DE CLIENTES -->
-    <section id="tab-clientes" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
-          <div>
-            <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
-              Lista de Contactos de Clientes
+            <input type="text" id="plato-esp-desc" placeholder="Descripción especial" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs font-bold text-yellow-400">$</span>
+              <input type="number" step="0.01" id="plato-esp-precio" placeholder="Precio (Ej: 18.50)" class="pl-6 border border-yellow-400 bg-purple-800 text-yellow-300 font-extrabold placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-300 w-full" />
+            </div>
+            <select id="plato-esp-max-contornos" onchange="alternarModoContornos(true)" class="border border-purple-700 bg-purple-800 text-white rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-yellow-400">
+              <option value="3">Hasta 3 contornos</option>
+              <option value="1">Solo 1 contorno</option>
+              <option value="grupos">2 Grupos</option>
+            </select>
+          </div>
+
+          <div class="mb-4 bg-purple-800/80 p-3 rounded-xl border border-yellow-400/50 flex items-center gap-3">
+            <input type="checkbox" id="plato-esp-es-comun" class="h-4 w-4 text-yellow-400 rounded focus:ring-yellow-300 cursor-pointer" />
+            <label for="plato-esp-es-comun" class="text-xs font-black text-yellow-300 cursor-pointer flex items-center gap-1.5">
+              📌 Plato Común (Asignar automáticamente a todos los días de la semana)
+            </label>
+          </div>
+
+          <div id="contornos-esp-modo-simple" class="bg-purple-800/60 p-4 rounded-xl border border-purple-700 mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-yellow-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                Contornos disponibles:
+              </label>
+            </div>
+            <div id="check-opciones-contornos-esp" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs text-slate-800"></div>
+          </div>
+
+          <div id="contornos-esp-modo-grupos" class="hidden bg-purple-800/90 p-4 rounded-xl border border-yellow-400/50 mb-4 text-slate-800">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
+                <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
+                <div id="check-contornos-esp-g1" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
+              </div>
+              <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
+                <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
+                <div id="check-contornos-esp-g2" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <p class="text-[11px] text-purple-200">✨ Incluye Delivery y Bebida. Valor antes de tax.</p>
+            <button onclick="guardarPlatoCompleto(true)" id="btn-plato-esp" class="bg-yellow-400 text-purple-950 font-black text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Especial</button>
+          </div>
+        </div>
+
+        <!-- LISTA DE PLATOS -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados y Stock (Exclusivo Administradores)</h3>
+          <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: MENÚ POR DÍAS -->
+      <section id="tab-menu-dias" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <h2 class="text-base font-extrabold text-purple-900 mb-1">📅 Asignar Platos por Día</h2>
+          <p class="text-xs text-purple-600 mb-4">Organiza los platos específicos para cada día de la semana.</p>
+          <div class="flex flex-wrap gap-2 mb-6" id="dias-botones"></div>
+          <div class="border-t border-purple-100 pt-4">
+            <h3 id="dia-seleccionado-titulo" class="font-bold text-sm text-purple-950 mb-3">Platos asignados para el Lunes:</h3>
+            <div id="platos-dia-activos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          </div>
+          <div class="border-t border-purple-100 pt-4 mt-6">
+            <h4 class="font-bold text-xs uppercase text-purple-600 mb-2">+ Agregar plato específico a este día:</h4>
+            <div class="flex gap-2 max-w-md">
+              <select id="select-agregar-plato" class="flex-1 border border-purple-200 rounded-xl p-2.5 text-xs"></select>
+              <button onclick="asignarPlatoADia()" class="bg-purple-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-purple-900 transition">Asignar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: COCINA & ETIQUETAS -->
+      <section id="tab-cocina" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-purple-100">
+            <div>
+              <h2 class="text-base font-extrabold text-purple-900">👨‍🍳 Preparación & Etiquetas de Cocina</h2>
+              <p class="text-xs text-purple-600">Formato de etiqueta: CodWh/CodPlato/Cliente/Contornos/001</p>
+            </div>
+            <button onclick="window.print()" class="bg-purple-900 text-yellow-300 border border-yellow-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-purple-800 transition shadow">🖨️ Imprimir Etiquetas</button>
+          </div>
+          <div id="lista-pedidos-cocina" class="space-y-3">
+            <p class="text-purple-400 text-xs">Cargando pedidos para cocina...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: LISTA DE ENTREGA -->
+      <section id="tab-entregas" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-purple-900">🚚 Entregas en Warehouses</h2>
+              <p class="text-xs text-purple-600">Al presionar "Entregado", se marca en verde con el nombre del repartidor y se limpia automáticamente tras 1 hora.</p>
+            </div>
+          </div>
+          <div id="lista-entregas" class="space-y-3">
+            <p class="text-purple-400 text-xs">Cargando lista de entregas...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: REPORTES -->
+      <section id="tab-reporte" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span>
+                Reporte de Ventas y Referidos
+              </h2>
+              <p class="text-xs text-purple-700 font-medium">Los platos se computan para el día en que se entregan (no cuando se facturan).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase">Desde:</label>
+                <input type="date" id="rep-fecha-inicio" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase">Hasta:</label>
+                <input type="date" id="rep-fecha-fin" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
+              </div>
+              <button onclick="generarReporte()" class="mt-3 sm:mt-0 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs px-4 py-2.5 rounded-xl shadow transition border border-yellow-500">
+                Generar Reporte
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+              <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($13.99)</span>
+              <h3 id="rep-cant-ejecutivos" class="text-xl font-black text-purple-950">0 platos</h3>
+              <p id="rep-monto-ejecutivos" class="text-xs font-black text-emerald-700">$0.00 USD</p>
+            </div>
+            <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-300">
+              <span class="text-[10px] font-bold text-yellow-800 uppercase block">Platos Especiales</span>
+              <h3 id="rep-cant-especiales" class="text-xl font-black text-purple-950">0 platos</h3>
+              <p id="rep-monto-especiales" class="text-xs font-black text-emerald-700">$0.00 USD</p>
+            </div>
+            <div class="bg-purple-900 text-white p-4 rounded-xl border-2 border-yellow-400">
+              <span class="text-[10px] font-bold text-yellow-300 uppercase block">Total General Ventas</span>
+              <h3 id="rep-cant-total" class="text-xl font-black text-yellow-400">0 platos</h3>
+              <p id="rep-monto-total" class="text-xs font-black text-white">$0.00 USD</p>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
+                🎁 Platos Obsequiados - Promoción Referidos (7 Puntos)
+              </h3>
+              <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-purple-900 text-yellow-300 font-bold uppercase text-[10px]">
+                    <tr>
+                      <th class="p-2.5">Código Warehouse</th>
+                      <th class="p-2.5">Nombre Warehouse</th>
+                      <th class="p-2.5 text-center">Platos Obsequiados</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-rep-promo1-body" class="divide-y divide-purple-100 bg-white">
+                    <tr>
+                      <td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td>
+                    </tr>
+                  </tbody>
+                  <tfoot class="bg-purple-100 font-black text-purple-950 text-xs">
+                    <tr>
+                      <td colspan="2" class="p-2.5 text-right">Total Obsequios Referidos:</td>
+                      <td id="rep-subtotal-p1" class="p-2.5 text-center text-purple-900">0</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: ALERTAS & AVISOS -->
+      <section id="tab-alertas" class="hidden space-y-6">
+        
+        <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
+        <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                📥 Bandeja de Novedades Operativas (Privado Administradores)
+              </h2>
+              <p class="text-xs text-purple-700">Stock crítico (<3 unidades), registros nuevos, warehouse 'Otro' y pedidos.</p>
+            </div>
+            <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">🔄 Actualizar</button>
+          </div>
+          <div id="lista-alertas-internas" class="space-y-2.5">
+            <p class="text-xs text-slate-400">Cargando novedades...</p>
+          </div>
+        </div>
+
+        <!-- PUBLICAR Y PROGRAMAR AVISO PARA CLIENTES -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              📢 Programar Avisos y Notificaciones para Clientes
             </h2>
-            <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos, Warehouse y estado de cuenta (Activo / Vetado).</p>
+            <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
-          <div class="w-full sm:w-72">
-            <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+          <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha de inicio, expiración y frecuencia personalizada de días.</p>
+
+          <input type="hidden" id="aviso-id-editar" value="" />
+          <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Título del Aviso:</label>
+                <input type="text" id="alerta-titulo" placeholder="Ej: Menú Especial Navideño" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Tipo de Aviso:</label>
+                <select id="alerta-tipo" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="info">ℹ️ Informativa (Morado)</option>
+                  <option value="importante">⚠️ Importante (Amarillo)</option>
+                  <option value="urgente">🚨 Urgente (Rojo)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
+                <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración:</label>
+                <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia:</label>
+                <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="siempre">⚡ Permanente (Visible siempre)</option>
+                  <option value="cada_n_dias">📅 Cada N Días (Personalizado)</option>
+                  <option value="diario">⏰ Diario (1 vez al día)</option>
+                  <option value="cada_2h">⏳ Cada 2 Horas</option>
+                  <option value="cada_4h">⏳ Cada 4 Horas</option>
+                  <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
+                </select>
+              </div>
+              <div id="caja-intervalo-dias" class="hidden">
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Transmitir cada cuántos días:</label>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-purple-950">Cada</span>
+                  <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="60" class="w-20 border border-purple-200 rounded-xl p-2 text-xs font-black text-purple-950 text-center bg-white focus:ring-2 focus:ring-purple-700" />
+                  <span class="text-xs font-bold text-purple-950">días</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
+                <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="activo">✅ Activo (Transmitir)</option>
+                  <option value="pausado">⏸️ Pausado (No mostrar)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Mensaje para Clientes:</label>
+              <textarea id="alerta-mensaje" placeholder="Escribe el mensaje que verán los clientes en su pantalla..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">
+                Guardar y Programar Aviso
+              </button>
+            </div>
+          </div>
+
+          <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos programados y activos:</h3>
+          <div id="lista-alertas-publicas" class="space-y-3">
+            <p class="text-xs text-purple-400">Cargando avisos...</p>
           </div>
         </div>
+      </section>
 
-        <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
-          <table class="w-full text-left text-xs text-slate-800">
-            <thead class="bg-purple-900 text-yellow-300 font-black uppercase text-[11px] tracking-wide border-b-2 border-yellow-400">
-              <tr>
-                <th class="p-3.5">Nombre</th>
-                <th class="p-3.5">Teléfono</th>
-                <th class="p-3.5">Warehouse</th>
-                <th class="p-3.5">Referido Por</th>
-                <th class="p-3.5 text-center">Puntos Referido</th>
-                <th class="p-3.5 text-center">Estado</th>
-                <th class="p-3.5 text-center">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-clientes-body" class="divide-y divide-purple-100 bg-white">
-              <tr>
-                <td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">Cargando contactos de clientes...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      <!-- SECCIÓN 7: CONTACTOS DE CLIENTES -->
+      <section id="tab-clientes" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
+                Lista de Contactos de Clientes
+              </h2>
+              <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos, Warehouse y estado de cuenta (Activo / Vetado).</p>
+            </div>
+            <div class="w-full sm:w-72">
+              <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+            </div>
+          </div>
 
-    <!-- SECCIÓN 8: CONFIGURAR ADMINISTRADORES -->
-    <section id="tab-admins" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-        <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
-          👥 Configurar Usuarios Administradores
-        </h2>
-        <p class="text-xs text-purple-600 mb-4">Los administradores aquí registrados reciben las alertas operativas y notificaciones de stock crítico.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-200">
-          <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
-          <input type="text" id="admin-usuario" placeholder="Teléfono Móvil (10 dígitos)" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
-          <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-semibold">
-            <option value="Super Admin">Super Admin (Acceso Total)</option>
-            <option value="Cocina">Cocina & Preparación</option>
-            <option value="Repartidor">Repartidor & Entregas</option>
-          </select>
-          <div class="flex gap-2">
-            <input type="password" id="admin-pin" placeholder="PIN / Clave" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1" />
-            <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
+          <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+            <table class="w-full text-left text-xs text-slate-800">
+              <thead class="bg-purple-900 text-yellow-300 font-black uppercase text-[11px] tracking-wide border-b-2 border-yellow-400">
+                <tr>
+                  <th class="p-3.5">Nombre</th>
+                  <th class="p-3.5">Teléfono</th>
+                  <th class="p-3.5">Warehouse</th>
+                  <th class="p-3.5">Referido Por</th>
+                  <th class="p-3.5 text-center">Puntos Referido</th>
+                  <th class="p-3.5 text-center">Estado</th>
+                  <th class="p-3.5 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-clientes-body" class="divide-y divide-purple-100 bg-white">
+                <tr>
+                  <td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">Cargando contactos de clientes...</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
+      </section>
 
-        <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
-        <div id="lista-administradores" class="space-y-2">
-          <p class="text-xs text-purple-400">Cargando administradores...</p>
+      <!-- SECCIÓN 8: CONFIGURAR ADMINISTRADORES -->
+      <section id="tab-admins" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <h2 class="text-base font-extrabold text-purple-900 mb-1 flex items-center gap-2">
+            👥 Configurar Usuarios Administradores
+          </h2>
+          <p class="text-xs text-purple-600 mb-4">Los administradores aquí registrados reciben las alertas operativas y notificaciones de stock crítico.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-200">
+            <input type="text" id="admin-nombre" placeholder="Nombre completo" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="admin-usuario" placeholder="Teléfono Móvil (10 dígitos)" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700" />
+            <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 font-semibold">
+              <option value="Super Admin">Super Admin (Acceso Total)</option>
+              <option value="Cocina">Cocina & Preparación</option>
+              <option value="Repartidor">Repartidor & Entregas</option>
+            </select>
+            <div class="flex gap-2">
+              <input type="password" id="admin-pin" placeholder="PIN / Clave" class="border border-purple-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-700 flex-1" />
+              <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Registrar</button>
+            </div>
+          </div>
+
+          <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
+          <div id="lista-administradores" class="space-y-2">
+            <p class="text-xs text-purple-400">Cargando administradores...</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-  </main>
+    </main>
+  </div>
 
   <script>
     const API_URL = "https://zzyagwxoersmguzmjsjf.supabase.co/rest/v1";
@@ -564,6 +600,112 @@
     let listaWarehousesGlobal = [];
     let listaClientesData = [];
     let listaAvisosGlobal = [];
+
+    // ================= CONTROL DE ACCESO / LOGIN =================
+    window.onload = function() {
+      const sesionActiva = sessionStorage.getItem("sd_admin_autenticado");
+      const sesionNombre = sessionStorage.getItem("sd_admin_nombre");
+
+      if (sesionActiva === "true") {
+        mostrarPanelPrincipal(sesionNombre || "Administrador");
+      } else {
+        document.getElementById("pantalla-login-admin").classList.remove("hidden");
+        document.getElementById("panel-admin-contenido").classList.add("hidden");
+      }
+    };
+
+    async function iniciarSesionAdmin(e) {
+      e.preventDefault();
+      const usuarioInput = document.getElementById("login-usuario").value.trim();
+      const pinInput = document.getElementById("login-pin").value.trim();
+      const errorDiv = document.getElementById("login-error");
+      const btn = document.getElementById("btn-login");
+
+      errorDiv.classList.add("hidden");
+      btn.innerText = "Verificando...";
+      btn.disabled = true;
+
+      try {
+        // Consultar la tabla de administradores
+        const res = await fetch(`${API_URL}/administradores?select=*`, { headers: HEADERS });
+        const admins = await res.json() || [];
+
+        // Si no hay administradores creados, permitir credencial inicial de rescate
+        let adminValido = null;
+        if (admins.length === 0) {
+          if (usuarioInput.toLowerCase() === "admin" && pinInput === "1234") {
+            adminValido = { nombre: "Super Admin", rol: "Super Admin" };
+          }
+        } else {
+          adminValido = admins.find(a => 
+            (String(a.usuario).toLowerCase() === usuarioInput.toLowerCase() || String(a.nombre).toLowerCase() === usuarioInput.toLowerCase()) && 
+            String(a.pin) === pinInput
+          );
+        }
+
+        if (adminValido) {
+          sessionStorage.setItem("sd_admin_autenticado", "true");
+          sessionStorage.setItem("sd_admin_nombre", adminValido.nombre);
+          mostrarPanelPrincipal(adminValido.nombre);
+        } else {
+          errorDiv.innerText = "⚠️ Usuario, teléfono o contraseña incorrectos.";
+          errorDiv.classList.remove("hidden");
+        }
+      } catch (err) {
+        errorDiv.innerText = "Error de conexión: " + err.message;
+        errorDiv.classList.remove("hidden");
+      } finally {
+        btn.innerText = "Entrar al Panel Operativo ➔";
+        btn.disabled = false;
+      }
+    }
+
+    function mostrarPanelPrincipal(nombreAdmin) {
+      document.getElementById("pantalla-login-admin").classList.add("hidden");
+      document.getElementById("panel-admin-contenido").classList.remove("hidden");
+      document.getElementById("admin-sesion-nombre").innerText = nombreAdmin;
+      document.getElementById("admin-operador").value = nombreAdmin;
+
+      inicializarDatosAdmin();
+    }
+
+    function cerrarSesionAdmin() {
+      if (confirm("¿Deseas cerrar tu sesión de administrador?")) {
+        sessionStorage.removeItem("sd_admin_autenticado");
+        sessionStorage.removeItem("sd_admin_nombre");
+        location.reload();
+      }
+    }
+
+    function inicializarDatosAdmin() {
+      try {
+        const hoy = new Date();
+        const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split("T")[0];
+        const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split("T")[0];
+        const rIni = document.getElementById("rep-fecha-inicio");
+        const rFin = document.getElementById("rep-fecha-fin");
+        if (rIni) rIni.value = primerDiaMes;
+        if (rFin) rFin.value = ultimoDiaMes;
+
+        const ahoraISO = hoy.toISOString().slice(0, 16);
+        const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
+        const aIni = document.getElementById("alerta-fecha-inicio");
+        const aFin = document.getElementById("alerta-fecha-fin");
+        if (aIni) aIni.value = ahoraISO;
+        if (aFin) aFin.value = enUnaSemana;
+      } catch (e) {}
+
+      cargarWarehouses().catch(() => {});
+      cargarContornos().catch(() => {});
+      cargarPlatos().catch(() => {});
+      generarBotonesDias();
+      cargarMenuDia(diaActual).catch(() => {});
+      cargarCocina().catch(() => {});
+      cargarEntregas().catch(() => {});
+      cargarAlertas().catch(() => {});
+      cargarClientesLista().catch(() => {});
+      cargarAdministradores().catch(() => {});
+    }
 
     // ================= SUBIDA Y CONVERSIÓN DE FOTO LOCAL (BASE64) =================
     function procesarSubidaFoto(input, targetInputId, previewImgId) {
@@ -609,36 +751,6 @@
       };
       reader.readAsDataURL(archivo);
     }
-
-    window.onload = function() {
-      try {
-        const hoy = new Date();
-        const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split("T")[0];
-        const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split("T")[0];
-        const rIni = document.getElementById("rep-fecha-inicio");
-        const rFin = document.getElementById("rep-fecha-fin");
-        if (rIni) rIni.value = primerDiaMes;
-        if (rFin) rFin.value = ultimoDiaMes;
-
-        const ahoraISO = hoy.toISOString().slice(0, 16);
-        const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
-        const aIni = document.getElementById("alerta-fecha-inicio");
-        const aFin = document.getElementById("alerta-fecha-fin");
-        if (aIni) aIni.value = ahoraISO;
-        if (aFin) aFin.value = enUnaSemana;
-      } catch (e) {}
-
-      cargarWarehouses().catch(() => {});
-      cargarContornos().catch(() => {});
-      cargarPlatos().catch(() => {});
-      generarBotonesDias();
-      cargarMenuDia(diaActual).catch(() => {});
-      cargarCocina().catch(() => {});
-      cargarEntregas().catch(() => {});
-      cargarAlertas().catch(() => {});
-      cargarClientesLista().catch(() => {});
-      cargarAdministradores().catch(() => {});
-    };
 
     function cambiarPestana(id) {
       const pestanas = ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"];
