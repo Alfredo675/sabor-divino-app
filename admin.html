@@ -387,7 +387,6 @@
         }
 
         if (!res.ok) {
-          // Reintentar sin columna 'pin' por compatibilidad
           delete payload.pin;
           res = await fetch(idEditar ? `${API_URL}/administradores?id=eq.${idEditar}` : `${API_URL}/administradores`, {
             method: idEditar ? "PATCH" : "POST",
@@ -569,97 +568,99 @@
     // --- PLATOS ---
     async function cargarPlatos() {
       try {
-        const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
+        const res = await fetch(`${API_URL}/platos?select=*&order=codigo`, { headers: HEADERS });
         listaPlatosGlobal = await res.json() || [];
         const cont = document.getElementById("lista-platos-tabla");
-        if (!listaPlatosGlobal.length) return cont.innerHTML = "No hay platos registrados.";
-
+        if (!listaPlatosGlobal.length) return cont.innerHTML = "No hay platos.";
         cont.innerHTML = listaPlatosGlobal.map(p => `
-          <div class="flex justify-between items-center p-3 bg-white border border-purple-200 rounded-xl">
+          <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200 flex justify-between items-center">
             <div>
-              <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold mr-2">${p.codigo}</span>
-              <strong>${p.nombre}</strong>
-              <span class="text-purple-800 font-black ml-2">$${Number(p.precio||13.99).toFixed(2)}</span>
+              <strong>${p.codigo}</strong> - ${p.nombre}
+              <span class="text-xs text-purple-700 ml-2 font-bold">$${p.precio}</span>
+              <span class="text-[11px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded ml-2">Stock: ${p.stock ?? 50}</span>
             </div>
-            <span class="text-xs font-bold text-slate-500">Stock: ${p.stock ?? 50}</span>
           </div>
         `).join("");
       } catch (e) {}
     }
 
-    // --- MENÚ DÍAS ---
+    // --- DÍAS ---
     function generarBotonesDias() {
       const cont = document.getElementById("dias-botones");
       cont.innerHTML = DIAS.map(d => `
-        <button onclick="seleccionarDia('${d}')" class="px-3 py-1.5 text-xs font-bold rounded-lg border ${d === diaActual ? 'bg-purple-800 text-white' : 'bg-white text-purple-800'}">
+        <button onclick="seleccionarDia('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${d === diaActual ? 'bg-purple-800 text-white shadow' : 'bg-purple-100 text-purple-900 hover:bg-purple-200'}">
           ${d}
         </button>
       `).join("");
-      cargarMenuDia(diaActual);
+      seleccionarDia(diaActual);
     }
 
-    function seleccionarDia(d) {
+    async function seleccionarDia(d) {
       diaActual = d;
       generarBotonesDias();
+      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${d}:`;
+      try {
+        const res = await fetch(`${API_URL}/menu_dias?dia=eq.${d}&select=*,platos(*)`, { headers: HEADERS });
+        const asignados = await res.json() || [];
+        const cont = document.getElementById("platos-dia-activos");
+        if (!asignados.length) return cont.innerHTML = "<p class='text-slate-400 italic text-xs'>No hay platos para este día.</p>";
+        cont.innerHTML = asignados.map(a => `
+          <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-xl flex justify-between items-center text-xs">
+            <div>
+              <p class="font-extrabold text-purple-950">${a.platos?.nombre || 'Plato'}</p>
+              <span class="text-[10px] text-purple-700 font-mono">Cód: ${a.platos?.codigo || ''}</span>
+            </div>
+            <button onclick="quitarPlatoDeDia(${a.id})" class="text-red-600 font-bold hover:underline text-[11px]">Quitar</button>
+          </div>
+        `).join("");
+      } catch (e) {}
     }
 
-    async function cargarMenuDia(dia) {
-      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${dia}:`;
-      try {
-        const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${dia}`, { headers: HEADERS });
-        const items = await res.json() || [];
-        const cont = document.getElementById("platos-dia-activos");
-        cont.innerHTML = items.map(i => `
-          <div class="p-2.5 bg-purple-50 border border-purple-200 rounded-xl text-xs font-bold text-purple-950">
-            ${i.platos?.nombre || 'Plato'} (${i.platos?.codigo || ''})
-          </div>
-        `).join("") || "<p class='text-xs text-slate-400'>Sin platos asignados.</p>";
-      } catch (e) {}
+    async function quitarPlatoDeDia(id) {
+      await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+      seleccionarDia(diaActual);
     }
 
     // --- CLIENTES ---
     async function cargarClientes() {
       try {
-        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre`, { headers: HEADERS });
+        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
         const clientes = await res.json() || [];
         const tbody = document.getElementById("tabla-clientes");
-        if (!clientes.length) return tbody.innerHTML = "<tr><td colspan='5' class='p-3 text-center text-slate-400'>No hay clientes.</td></tr>";
-
+        if (!clientes.length) return tbody.innerHTML = "<tr><td colspan='5' class='p-4 text-center'>No hay clientes.</td></tr>";
         tbody.innerHTML = clientes.map(c => `
-          <tr>
-            <td class="p-2.5 font-bold">${c.nombre || 'Sin nombre'}</td>
-            <td class="p-2.5 font-mono">${c.telefono || ''}</td>
-            <td class="p-2.5">${c.warehouse_codigo || 'N/A'}</td>
-            <td class="p-2.5 font-bold text-purple-900">${c.puntos_promo1 || 0} pts</td>
-            <td class="p-2.5">${c.estado === 'vetado' ? '🚫 Vetado' : '✅ Activo'}</td>
+          <tr class="hover:bg-purple-50/50">
+            <td class="p-2.5 font-bold">${c.nombre}</td>
+            <td class="p-2.5">${c.telefono}</td>
+            <td class="p-2.5 font-mono">${c.warehouse_codigo || 'N/A'}</td>
+            <td class="p-2.5 font-bold text-yellow-600">${c.puntos_referido || 0} pts</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.vetado ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${c.vetado ? 'Vetado' : 'Activo'}</span></td>
           </tr>
         `).join("");
       } catch (e) {}
     }
 
-    // --- PESTAÑAS ---
-    function cambiarPestana(id) {
-      const tabs = ['tab-catalogos', 'tab-menu-dias', 'tab-cocina', 'tab-entregas', 'tab-reporte', 'tab-alertas', 'tab-clientes', 'tab-admins'];
-      tabs.forEach(t => {
-        const el = document.getElementById(t);
-        const btn = document.getElementById('btn-' + t);
-        if (el) el.classList.add("hidden");
-        if (btn) btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
+    // --- NAVEGACIÓN ---
+    function cambiarPestana(idTab) {
+      ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"].forEach(id => {
+        const el = document.getElementById(id);
+        const btn = document.getElementById("btn-" + id);
+        if (el) el.classList.toggle("hidden", id !== idTab);
+        if (btn) {
+          if (id === idTab) {
+            btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
+          } else {
+            btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
+          }
+        }
       });
-      const elActivo = document.getElementById(id);
-      const btnActivo = document.getElementById('btn-' + id);
-      if (elActivo) elActivo.classList.remove("hidden");
-      if (btnActivo) btnActivo.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
     }
 
-    // --- INICIO ---
-    window.onload = function() {
-      const sesion = sessionStorage.getItem("sd_admin_autenticado");
-      const nombre = sessionStorage.getItem("sd_admin_nombre");
-      if (sesion === "true") {
-        mostrarPanelPrincipal(nombre);
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("sd_admin_autenticado") === "true") {
+        mostrarPanelPrincipal(sessionStorage.getItem("sd_admin_nombre"));
       }
-    };
+    });
   </script>
 </body>
 </html>
