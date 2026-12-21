@@ -82,20 +82,23 @@
 
     <main class="max-w-6xl mx-auto px-4 mt-6">
 
-      <!-- SECCIÓN 1: PLATOS Y WAREHOUSES -->
+      <!-- SECCIÓN 1: WAREHOUSES, CONTORNOS Y PLATOS -->
       <section id="tab-catalogos" class="space-y-6">
+        
         <!-- WAREHOUSES -->
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-base font-extrabold text-purple-900">🏢 Registrar o Editar Warehouse</h2>
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              🏢 Registrar o Editar Warehouse
+            </h2>
             <button onclick="cancelarEdicionWh()" id="btn-cancelar-wh" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
           <input type="hidden" id="wh-id-editar" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input type="text" id="wh-codigo" placeholder="Código libre (ej: W1, A2)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <input type="text" id="wh-nombre" placeholder="Nombre (Ej: Amazon DLA4)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <input type="text" id="wh-direccion" placeholder="Dirección completa" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <button onclick="guardarWarehouse()" id="btn-wh" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 shadow">Guardar Warehouse</button>
+            <input type="text" id="wh-codigo" placeholder="Código libre (ej: W1, wh01, A2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="wh-nombre" placeholder="Nombre (Ej: Amazon DLA4)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="wh-direccion" placeholder="Dirección completa" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <button onclick="guardarWarehouse()" id="btn-wh" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Warehouse</button>
           </div>
           <div id="lista-warehouses" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando warehouses...</div>
         </div>
@@ -103,22 +106,177 @@
         <!-- CONTORNOS -->
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-base font-extrabold text-purple-900">🥗 Registrar o Editar Contorno</h2>
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              🥗 Registrar o Editar Contorno
+            </h2>
             <button onclick="cancelarEdicionContorno()" id="btn-cancelar-contorno" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
           <input type="hidden" id="contorno-id-editar" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input type="text" id="contorno-codigo" placeholder="Código libre (ej: Ar, tj)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz)" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <input type="text" id="contorno-desc" placeholder="Descripción corta" class="border border-purple-200 rounded-xl p-2.5 text-xs" />
-            <button onclick="guardarContorno()" id="btn-contorno" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 shadow">Guardar Contorno</button>
+            <input type="text" id="contorno-codigo" placeholder="Código libre (ej: Ar, tj, E2)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="contorno-nombre" placeholder="Nombre (Ej: Arroz con Choclo)" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="contorno-desc" placeholder="Descripción corta" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <button onclick="guardarContorno()" id="btn-contorno" class="bg-purple-800 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar Contorno</button>
           </div>
           <div id="lista-contornos" class="mt-4 flex flex-wrap gap-2 text-xs text-purple-600">Cargando contornos...</div>
         </div>
 
-        <!-- LISTA DE PLATOS -->
+        <!-- CREAR PLATO EJECUTIVO ($13.99) -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm" id="form-plato-regular-card">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2" id="plato-form-title">
+              🍲 Crear Plato Ejecutivo ($13.99)
+            </h2>
+            <button onclick="cancelarEdicionPlato(false)" id="btn-cancelar-plato" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+          </div>
+          <input type="hidden" id="plato-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-3">
+            <input type="text" id="plato-codigo" placeholder="Código (ej: Pgc, p01)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700" />
+            <input type="text" id="plato-nombre" placeholder="Nombre del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <input type="number" id="plato-stock" placeholder="Stock (Ej: 50)" value="50" min="0" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700" title="Cantidad máxima disponible para la venta" />
+            
+            <div class="flex flex-col gap-1">
+              <input type="text" id="plato-foto" placeholder="URL Foto o sube un archivo" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-purple-300 flex items-center gap-1 shadow-sm transition">
+                  <span>📁 Subir Foto</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-foto', 'preview-plato-foto')" />
+                </label>
+                <img id="preview-plato-foto" class="w-7 h-7 rounded-lg object-cover border border-purple-300 hidden" alt="Vista previa" />
+              </div>
+            </div>
+
+            <input type="text" id="plato-desc" placeholder="Descripción del plato" class="border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700" />
+            <select id="plato-max-contornos" onchange="alternarModoContornos(false)" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-purple-700">
+              <option value="3">Hasta 3 contornos</option>
+              <option value="1">Solo 1 contorno</option>
+              <option value="grupos">2 Grupos: 1 de cada grupo</option>
+            </select>
+          </div>
+
+          <div class="mb-4 bg-yellow-50 p-3 rounded-xl border border-yellow-300 flex items-center gap-3">
+            <input type="checkbox" id="plato-es-comun" class="h-4 w-4 text-purple-900 rounded focus:ring-yellow-400 cursor-pointer" />
+            <label for="plato-es-comun" class="text-xs font-black text-purple-950 cursor-pointer flex items-center gap-1.5">
+              📌 Plato Común (Asignar automáticamente a todos los días de la semana)
+            </label>
+          </div>
+
+          <div id="contornos-modo-simple" class="bg-purple-50/70 p-4 rounded-xl border border-purple-200 mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-purple-950 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                Seleccionar opciones de contornos:
+              </label>
+              <span class="text-[11px] text-purple-600 font-medium">(Máximo 3 contornos por plato al ordenar)</span>
+            </div>
+            <div id="check-opciones-contornos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+              <span class="text-slate-400 italic">Cargando contornos...</span>
+            </div>
+          </div>
+
+          <div id="contornos-modo-grupos" class="hidden bg-purple-50/90 p-4 rounded-xl border border-purple-300 mb-4">
+            <p class="text-xs font-extrabold text-purple-900 mb-3">Configuración de los 2 Grupos (1 opción del Grupo 1 y 1 del Grupo 2):</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white p-3.5 rounded-xl border border-purple-200">
+                <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
+                  <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
+                  <span>Opciones disponibles:</span>
+                </div>
+                <div id="check-contornos-g1" class="grid grid-cols-2 gap-2 text-xs"></div>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-purple-200">
+                <div class="flex items-center gap-2 mb-2 font-bold text-xs text-purple-900 border-b pb-1">
+                  <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
+                  <span>Opciones disponibles:</span>
+                </div>
+                <div id="check-contornos-g2" class="grid grid-cols-2 gap-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <p class="text-[11px] text-purple-700 font-medium">✨ Precio fijo plato ejecutivo: <strong>$13.99 + Tax</strong> (Delivery y bebida incluidos).</p>
+            <button onclick="guardarPlatoCompleto(false)" id="btn-plato" class="bg-yellow-400 text-purple-950 font-extrabold text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Ejecutivo</button>
+          </div>
+        </div>
+
+        <!-- PLATOS ESPECIALES (PRECIO LIBRE) -->
+        <div class="bg-gradient-to-br from-purple-900 to-purple-950 text-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md" id="form-plato-especial-card">
+          <div class="flex justify-between items-center mb-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-md">PRECIO ESPECIAL</span>
+              <h2 class="text-base font-extrabold text-yellow-300" id="plato-esp-form-title">🌟 Crear Plato Especial</h2>
+            </div>
+            <button onclick="cancelarEdicionPlato(true)" id="btn-cancelar-plato-esp" class="hidden text-xs text-yellow-300 font-bold hover:underline">Cancelar edición</button>
+          </div>
+          <input type="hidden" id="plato-esp-id-editar" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-7 gap-3 mb-3">
+            <input type="text" id="plato-esp-codigo" placeholder="Código (ej: EspP1)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-yellow-400" />
+            <input type="text" id="plato-esp-nombre" placeholder="Nombre (Ej: Salmón al Grill)" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+            <input type="number" id="plato-esp-stock" placeholder="Stock (Ej: 30)" value="30" min="0" class="border border-purple-700 bg-purple-800/80 text-yellow-300 placeholder-purple-300 rounded-xl p-2.5 text-xs font-black focus:ring-2 focus:ring-yellow-400" title="Cantidad máxima disponible" />
+            
+            <div class="flex flex-col gap-1">
+              <input type="text" id="plato-esp-foto" placeholder="URL Foto o sube archivo" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer bg-purple-800 hover:bg-purple-700 text-yellow-300 font-bold text-[11px] px-2.5 py-1 rounded-lg border border-yellow-400 flex items-center gap-1 shadow-sm transition">
+                  <span>📁 Subir Foto</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="procesarSubidaFoto(this, 'plato-esp-foto', 'preview-plato-esp-foto')" />
+                </label>
+                <img id="preview-plato-esp-foto" class="w-7 h-7 rounded-lg object-cover border border-yellow-400 hidden" alt="Vista previa" />
+              </div>
+            </div>
+
+            <input type="text" id="plato-esp-desc" placeholder="Descripción especial" class="border border-purple-700 bg-purple-800/80 text-white placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400" />
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs font-bold text-yellow-400">$</span>
+              <input type="number" step="0.01" id="plato-esp-precio" placeholder="Precio (Ej: 18.50)" class="pl-6 border border-yellow-400 bg-purple-800 text-yellow-300 font-extrabold placeholder-purple-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-300 w-full" />
+            </div>
+            <select id="plato-esp-max-contornos" onchange="alternarModoContornos(true)" class="border border-purple-700 bg-purple-800 text-white rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-yellow-400">
+              <option value="3">Hasta 3 contornos</option>
+              <option value="1">Solo 1 contorno</option>
+              <option value="grupos">2 Grupos</option>
+            </select>
+          </div>
+
+          <div class="mb-4 bg-purple-800/80 p-3 rounded-xl border border-yellow-400/50 flex items-center gap-3">
+            <input type="checkbox" id="plato-esp-es-comun" class="h-4 w-4 text-yellow-400 rounded focus:ring-yellow-300 cursor-pointer" />
+            <label for="plato-esp-es-comun" class="text-xs font-black text-yellow-300 cursor-pointer flex items-center gap-1.5">
+              📌 Plato Común (Asignar automáticamente a todos los días de la semana)
+            </label>
+          </div>
+
+          <div id="contornos-esp-modo-simple" class="bg-purple-800/60 p-4 rounded-xl border border-purple-700 mb-4">
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-yellow-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                Contornos disponibles:
+              </label>
+            </div>
+            <div id="check-opciones-contornos-esp" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs text-slate-800"></div>
+          </div>
+
+          <div id="contornos-esp-modo-grupos" class="hidden bg-purple-800/90 p-4 rounded-xl border border-yellow-400/50 mb-4 text-slate-800">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
+                <span class="bg-purple-800 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 1</span>
+                <div id="check-contornos-esp-g1" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
+              </div>
+              <div class="bg-purple-100 p-3.5 rounded-xl border border-purple-300">
+                <span class="bg-yellow-400 text-purple-950 px-2 py-0.5 rounded text-[10px] font-black">GRUPO 2</span>
+                <div id="check-contornos-esp-g2" class="grid grid-cols-2 gap-2 text-xs mt-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <p class="text-[11px] text-purple-200">✨ Incluye Delivery y Bebida. Valor antes de tax.</p>
+            <button onclick="guardarPlatoCompleto(true)" id="btn-plato-esp" class="bg-yellow-400 text-purple-950 font-black text-xs px-6 py-2.5 rounded-xl hover:bg-yellow-300 transition shadow">Guardar Plato Especial</button>
+          </div>
+        </div>
+
+        <!-- CATÁLOGO MODERNO DE PLATOS CREADOS -->
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados y Stock</h3>
+          <h3 class="text-sm font-extrabold text-purple-950 mb-3">📋 Catálogo de Platos Creados y Stock (Exclusivo Administradores)</h3>
           <div id="lista-platos-tabla" class="space-y-2 text-xs">Cargando lista de platos...</div>
         </div>
       </section>
@@ -126,109 +284,296 @@
       <!-- SECCIÓN 2: MENÚ POR DÍAS -->
       <section id="tab-menu-dias" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">📅 Asignar Platos por Día</h2>
-          <div class="flex flex-wrap gap-2 mb-4" id="dias-botones"></div>
+          <h2 class="text-base font-extrabold text-purple-900 mb-1">📅 Asignar Platos por Día</h2>
+          <p class="text-xs text-purple-600 mb-4">Organiza los platos específicos para cada día de la semana.</p>
+          <div class="flex flex-wrap gap-2 mb-6" id="dias-botones"></div>
           <div class="border-t border-purple-100 pt-4">
-            <h3 id="dia-seleccionado-titulo" class="font-bold text-sm text-purple-950 mb-3">Platos asignados:</h3>
+            <h3 id="dia-seleccionado-titulo" class="font-bold text-sm text-purple-950 mb-3">Platos asignados para el Lunes:</h3>
             <div id="platos-dia-activos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 3: COCINA -->
-      <section id="tab-cocina" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">👨‍🍳 Preparación & Etiquetas de Cocina</h2>
-          <div id="pedidos-cocina" class="space-y-2 text-xs">No hay pedidos pendientes de cocina.</div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 4: ENTREGAS -->
-      <section id="tab-entregas" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">🚚 Entregas en Warehouses</h2>
-          <div id="lista-entregas" class="space-y-2 text-xs">No hay entregas pendientes hoy.</div>
-        </div>
-      </section>
-
-      <!-- SECCIÓN 5: REPORTE -->
-      <section id="tab-reporte" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">📊 Reporte de Ventas y Referidos</h2>
-          <p class="text-xs text-purple-600 mb-4">Los platos se computan para el día en que se entregan.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
-              <span class="text-xs font-bold text-purple-800">Platos Ejecutivos ($13.99)</span>
-              <div class="text-2xl font-black text-purple-950 mt-1" id="rep-cant-ejecutivos">0 platos</div>
-              <span class="text-xs font-semibold text-purple-600" id="rep-subtotal-ejecutivos">$0.00 USD</span>
-            </div>
-            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
-              <span class="text-xs font-bold text-purple-800">Platos Especiales</span>
-              <div class="text-2xl font-black text-purple-950 mt-1" id="rep-cant-especiales">0 platos</div>
-              <span class="text-xs font-semibold text-purple-600" id="rep-subtotal-especiales">$0.00 USD</span>
-            </div>
-            <div class="p-4 bg-yellow-50 rounded-xl border-2 border-yellow-400">
-              <span class="text-xs font-black text-purple-900">Total General</span>
-              <div class="text-2xl font-black text-purple-950 mt-1" id="rep-total-platos">0 platos</div>
-              <span class="text-xs font-black text-purple-900" id="rep-total-dinero">$0.00 USD</span>
+          <div class="border-t border-purple-100 pt-4 mt-6">
+            <h4 class="font-bold text-xs uppercase text-purple-600 mb-2">+ Agregar plato específico a este día:</h4>
+            <div class="flex gap-2 max-w-md">
+              <select id="select-agregar-plato" class="flex-1 border border-purple-200 rounded-xl p-2.5 text-xs"></select>
+              <button onclick="asignarPlatoADia()" class="bg-purple-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-purple-900 transition">Asignar</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 6: AVISOS -->
-      <section id="tab-alertas" class="hidden space-y-6">
+      <!-- SECCIÓN 3: COCINA & ETIQUETAS -->
+      <section id="tab-cocina" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">📢 Avisos y Novedades</h2>
-          <div id="lista-avisos" class="space-y-2 text-xs">No hay avisos registrados.</div>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-purple-100">
+            <div>
+              <h2 class="text-base font-extrabold text-purple-900">👨‍🍳 Preparación & Etiquetas de Cocina</h2>
+              <p class="text-xs text-purple-600">Formato de etiqueta: CodWh/CodPlato/Cliente/Contornos/001</p>
+            </div>
+            <button onclick="window.print()" class="bg-purple-900 text-yellow-300 border border-yellow-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-purple-800 transition shadow">🖨️ Imprimir Etiquetas</button>
+          </div>
+          <div id="lista-pedidos-cocina" class="space-y-3">
+            <p class="text-purple-400 text-xs">Cargando pedidos para cocina...</p>
+          </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 7: CLIENTES -->
-      <section id="tab-clientes" class="hidden space-y-6">
+      <!-- SECCIÓN 4: LISTA DE ENTREGA -->
+      <section id="tab-entregas" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
-          <h2 class="text-base font-extrabold text-purple-900 mb-2">👥 Contactos de Clientes</h2>
-          <div class="overflow-x-auto rounded-xl border border-purple-200">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-purple-100 text-purple-950 uppercase font-bold text-[10px]">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-purple-900">🚚 Entregas en Warehouses</h2>
+              <p class="text-xs text-purple-600">Al presionar "Entregado", se marca en verde con el nombre del repartidor y se limpia automáticamente tras 1 hora.</p>
+            </div>
+          </div>
+          <div id="lista-entregas" class="space-y-3">
+            <p class="text-purple-400 text-xs">Cargando lista de entregas...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: REPORTES -->
+      <section id="tab-reporte" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">📊</span>
+                Reporte de Ventas y Referidos
+              </h2>
+              <p class="text-xs text-purple-700 font-medium">Los platos se computan para el día en que se entregan (no cuando se facturan).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase">Desde:</label>
+                <input type="date" id="rep-fecha-inicio" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase">Hasta:</label>
+                <input type="date" id="rep-fecha-fin" class="border border-purple-200 rounded-xl p-2 text-xs font-bold text-purple-950" />
+              </div>
+              <button onclick="generarReporte()" class="mt-3 sm:mt-0 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs px-4 py-2.5 rounded-xl shadow transition border border-yellow-500">
+                Generar Reporte
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+              <span class="text-[10px] font-bold text-purple-600 uppercase block">Platos Ejecutivos ($13.99)</span>
+              <h3 id="rep-cant-ejecutivos" class="text-xl font-black text-purple-950">0 platos</h3>
+              <p id="rep-monto-ejecutivos" class="text-xs font-black text-emerald-700">$0.00 USD</p>
+            </div>
+            <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-300">
+              <span class="text-[10px] font-bold text-yellow-800 uppercase block">Platos Especiales</span>
+              <h3 id="rep-cant-especiales" class="text-xl font-black text-purple-950">0 platos</h3>
+              <p id="rep-monto-especiales" class="text-xs font-black text-emerald-700">$0.00 USD</p>
+            </div>
+            <div class="bg-purple-900 text-white p-4 rounded-xl border-2 border-yellow-400">
+              <span class="text-[10px] font-bold text-yellow-300 uppercase block">Total General Ventas</span>
+              <h3 id="rep-cant-total" class="text-xl font-black text-yellow-400">0 platos</h3>
+              <p id="rep-monto-total" class="text-xs font-black text-white">$0.00 USD</p>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-xs font-black uppercase text-purple-900 mb-2 flex items-center gap-2">
+                🎁 Platos Obsequiados - Promoción Referidos (7 Puntos)
+              </h3>
+              <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-purple-900 text-yellow-300 font-bold uppercase text-[10px]">
+                    <tr>
+                      <th class="p-2.5">Código Warehouse</th>
+                      <th class="p-2.5">Nombre Warehouse</th>
+                      <th class="p-2.5 text-center">Platos Obsequiados</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-rep-promo1-body" class="divide-y divide-purple-100 bg-white">
+                    <tr>
+                      <td colspan="3" class="p-3 text-center text-slate-400">Selecciona un rango de fechas y presiona Generar Reporte.</td>
+                    </tr>
+                  </tbody>
+                  <tfoot class="bg-purple-100 font-black text-purple-950 text-xs">
+                    <tr>
+                      <td colspan="2" class="p-2.5 text-right">Total Obsequios Referidos:</td>
+                      <td id="rep-subtotal-p1" class="p-2.5 text-center text-purple-900">0</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: ALERTAS & AVISOS -->
+      <section id="tab-alertas" class="hidden space-y-6">
+        
+        <!-- BANDEJA DE NOVEDADES OPERATIVAS -->
+        <div class="bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                📥 Bandeja de Novedades Operativas (Privado Administradores)
+              </h2>
+              <p class="text-xs text-purple-700">Stock crítico (<3 unidades), registros nuevos, warehouse 'Otro' y pedidos.</p>
+            </div>
+            <button onclick="cargarAlertas()" class="text-xs bg-purple-100 text-purple-900 font-bold px-3 py-1.5 rounded-xl hover:bg-purple-200">🔄 Actualizar</button>
+          </div>
+          <div id="lista-alertas-internas" class="space-y-2.5">
+            <p class="text-xs text-slate-400">Cargando novedades...</p>
+          </div>
+        </div>
+
+        <!-- PUBLICAR Y PROGRAMAR AVISO PARA CLIENTES -->
+        <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              📢 Programar Avisos y Notificaciones para Clientes
+            </h2>
+            <button onclick="cancelarEdicionAviso()" id="btn-cancelar-aviso" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
+          </div>
+          <p class="text-xs text-purple-600 mb-4">Programa avisos con fecha de inicio, expiración y frecuencia personalizada de días.</p>
+
+          <input type="hidden" id="aviso-id-editar" value="" />
+          <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 space-y-3">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Título del Aviso:</label>
+                <input type="text" id="alerta-titulo" placeholder="Ej: Menú Especial Navideño" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Tipo de Aviso:</label>
+                <select id="alerta-tipo" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="info">ℹ️ Informativa (Morado)</option>
+                  <option value="importante">⚠️ Importante (Amarillo)</option>
+                  <option value="urgente">🚨 Urgente (Rojo)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">📅 Inicio de Transmisión:</label>
+                <input type="datetime-local" id="alerta-fecha-inicio" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🛑 Fin / Expiración:</label>
+                <input type="datetime-local" id="alerta-fecha-fin" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔄 Frecuencia:</label>
+                <select id="alerta-frecuencia" onchange="alternarFrecuenciaDias()" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="siempre">⚡ Permanente (Visible siempre)</option>
+                  <option value="cada_n_dias">📅 Cada N Días (Personalizado)</option>
+                  <option value="diario">⏰ Diario (1 vez al día)</option>
+                  <option value="cada_2h">⏳ Cada 2 Horas</option>
+                  <option value="cada_4h">⏳ Cada 4 Horas</option>
+                  <option value="habiles">🗓️ Días Hábiles (Lunes a Viernes)</option>
+                </select>
+              </div>
+              <div id="caja-intervalo-dias" class="hidden">
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔢 Transmitir cada cuántos días:</label>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-purple-950">Cada</span>
+                  <input type="number" id="alerta-intervalo-dias" value="2" min="1" max="60" class="w-20 border border-purple-200 rounded-xl p-2 text-xs font-black text-purple-950 text-center bg-white focus:ring-2 focus:ring-purple-700" />
+                  <span class="text-xs font-bold text-purple-950">días</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Estado:</label>
+                <select id="alerta-estado" class="w-full border border-purple-200 rounded-xl p-2.5 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 bg-white">
+                  <option value="activo">✅ Activo (Transmitir)</option>
+                  <option value="pausado">⏸️ Pausado (No mostrar)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Mensaje para Clientes:</label>
+              <textarea id="alerta-mensaje" placeholder="Escribe el mensaje que verán los clientes en su pantalla..." class="w-full border border-purple-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-purple-700 bg-white" rows="2"></textarea>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button onclick="guardarAlerta()" id="btn-alerta" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">
+                Guardar y Programar Aviso
+              </button>
+            </div>
+          </div>
+
+          <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Avisos programados y activos:</h3>
+          <div id="lista-alertas-publicas" class="space-y-3">
+            <p class="text-xs text-purple-400">Cargando avisos...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 7: CONTACTOS DE CLIENTES -->
+      <section id="tab-clientes" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border-2 border-purple-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b-2 border-purple-100">
+            <div>
+              <h2 class="text-base font-black text-purple-950 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-900 text-yellow-300 flex items-center justify-center text-sm shadow">👥</span>
+                Lista de Contactos de Clientes
+              </h2>
+              <p class="text-xs text-purple-700 font-medium">Directorio con Puntos de Referidos, Warehouse y estado de cuenta (Activo / Vetado).</p>
+            </div>
+            <div class="w-full sm:w-72">
+              <input type="text" id="buscador-clientes" oninput="filtrarClientesTabla()" placeholder="🔍 Buscar por nombre, teléfono, email..." class="w-full border-2 border-purple-200 bg-purple-50/60 rounded-xl p-2.5 text-xs text-purple-950 font-medium focus:ring-2 focus:ring-yellow-400 focus:border-purple-800" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-purple-200 shadow-sm">
+            <table class="w-full text-left text-xs text-slate-800">
+              <thead class="bg-purple-900 text-yellow-300 font-black uppercase text-[11px] tracking-wide border-b-2 border-yellow-400">
                 <tr>
-                  <th class="p-2.5">Nombre</th>
-                  <th class="p-2.5">Teléfono</th>
-                  <th class="p-2.5">Warehouse</th>
-                  <th class="p-2.5">Puntos</th>
-                  <th class="p-2.5">Estado</th>
+                  <th class="p-3.5">Nombre</th>
+                  <th class="p-3.5">Teléfono</th>
+                  <th class="p-3.5">Warehouse</th>
+                  <th class="p-3.5">Referido Por</th>
+                  <th class="p-3.5 text-center">Puntos Referido</th>
+                  <th class="p-3.5 text-center">Estado</th>
+                  <th class="p-3.5 text-center">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="tabla-clientes" class="divide-y divide-purple-100 bg-white">
-                <tr><td colspan="5" class="p-4 text-center text-slate-400">Cargando clientes...</td></tr>
+              <tbody id="tabla-clientes-body" class="divide-y divide-purple-100 bg-white">
+                <tr>
+                  <td colspan="7" class="p-6 text-center text-purple-500 font-bold bg-purple-50/40">Cargando contactos de clientes...</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 8: ADMINISTRADORES (100% OPERATIVO) -->
+      <!-- SECCIÓN 8: CONFIGURAR ADMINISTRADORES -->
       <section id="tab-admins" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
           <div class="flex justify-between items-center mb-1">
-            <h2 class="text-base font-extrabold text-purple-900">👥 Configurar Usuarios Administradores</h2>
+            <h2 class="text-base font-extrabold text-purple-900 flex items-center gap-2">
+              👥 Configurar Usuarios Administradores
+            </h2>
             <button onclick="cancelarEdicionAdmin()" id="btn-cancelar-admin" class="hidden text-xs text-red-600 font-bold hover:underline">Cancelar edición</button>
           </div>
           <p class="text-xs text-purple-600 mb-4">Registra o edita los administradores del sistema. Todos los cambios quedan guardados y respaldados.</p>
           
           <input type="hidden" id="admin-id-editar" value="" />
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4 bg-purple-50 p-4 rounded-xl border border-purple-200">
             <div>
               <label class="block text-[11px] font-bold text-purple-900 mb-1">Nombre Completo:</label>
-              <input type="text" id="admin-nombre" placeholder="Ej: Grisnel Zapata" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full" />
+              <input type="text" id="admin-nombre" placeholder="Ej: Grisnel Zapata" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full bg-white" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-purple-900 mb-1">Teléfono o Usuario:</label>
-              <input type="text" id="admin-usuario" placeholder="Ej: 4693376915" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full" />
+              <input type="text" id="admin-usuario" placeholder="Ej: 4693376915" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full bg-white" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-purple-900 mb-1">Rol:</label>
-              <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold w-full">
+              <select id="admin-rol" class="border border-purple-200 rounded-xl p-2.5 text-xs font-semibold w-full bg-white">
                 <option value="Super Admin">Super Admin (Acceso Total)</option>
                 <option value="Cocina">Cocina & Preparación</option>
                 <option value="Repartidor">Repartidor & Entregas</option>
@@ -236,18 +581,16 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-purple-900 mb-1">PIN / Clave:</label>
-              <input type="password" id="admin-pin" placeholder="Ej: 1234" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full" />
+              <div class="flex gap-2">
+                <input type="password" id="admin-pin" placeholder="PIN / Clave" class="border border-purple-200 rounded-xl p-2.5 text-xs font-bold w-full bg-white" />
+                <button onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-purple-900 transition shadow">Guardar</button>
+              </div>
             </div>
           </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="guardarAdmin()" id="btn-admin" class="bg-purple-800 text-white font-black text-xs px-6 py-2.5 rounded-xl hover:bg-purple-900 transition shadow cursor-pointer">
-              Registrar Administrador
-            </button>
-          </div>
 
-          <div class="border-t border-purple-100 pt-5 mt-6">
-            <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
-            <div id="lista-admins" class="space-y-2 text-xs">Cargando administradores...</div>
+          <h3 class="text-xs font-bold uppercase text-purple-900 mb-3">Administradores registrados:</h3>
+          <div id="lista-administradores" class="space-y-2 text-xs">
+            <p class="text-xs text-purple-400">Cargando administradores...</p>
           </div>
         </div>
       </section>
@@ -257,25 +600,27 @@
 
   <script>
     const API_URL = "https://zzyagwxoersmguzmjsjf.supabase.co/rest/v1";
+    const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eWFnd3hvZXJzbWd1em1qc2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDg2NTgsImV4cCI6MjExMjU4NDY1OH0.z0iYlDBOynJ1HGaAvGiaPa9rOOziZNqHZqCVhhdo0iI";
     const HEADERS = {
-      "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eWFnd3hvZXJzbWd1em1qc2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDg2NTgsImV4cCI6MjExMjU4NDY1OH0.z0iYlDBOynJ1HGaAvGiaPa9rOOziZNqHZqCVhhdo0iI",
-      "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eWFnd3hvZXJzbWd1em1qc2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDg2NTgsImV4cCI6MjExMjU4NDY1OH0.z0iYlDBOynJ1HGaAvGiaPa9rOOziZNqHZqCVhhdo0iI",
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY,
       "Content-Type": "application/json",
       "Prefer": "return=representation"
     };
 
     let diaActual = "Lunes";
     const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
-    let listaWarehousesGlobal = [];
     let listaContornosGlobal = [];
     let listaPlatosGlobal = [];
+    let listaWarehousesGlobal = [];
+    let listaClientesData = [];
+    let listaAvisosGlobal = [];
 
-    // Limpiador para comparar teléfonos y usuarios sin espacios ni guiones
     function normalizarTexto(txt) {
       return String(txt || "").toLowerCase().replace(/[\s\-\(\)\.]/g, "").trim();
     }
 
-    // --- AUTENTICACIÓN FLEXIBLE Y ANTI-FALLAS ---
+    // --- AUTENTICACIÓN ---
     async function iniciarSesionAdmin(e) {
       if (e) e.preventDefault();
       const inputUserRaw = document.getElementById("login-usuario").value.trim();
@@ -289,7 +634,6 @@
       btn.disabled = true;
 
       try {
-        // 1. LLAVE MAESTRA INCONDICIONAL
         if ((inputUserNorm === "admin" || inputUserNorm.includes("grisnel") || inputUserNorm === "4693376915") && (inputPinRaw === "1234" || inputPinRaw === "admin" || inputPinRaw === "")) {
           sessionStorage.setItem("sd_admin_autenticado", "true");
           sessionStorage.setItem("sd_admin_nombre", "Grisnel Zapata (Super Admin)");
@@ -297,7 +641,6 @@
           return;
         }
 
-        // 2. BUSCAR EN SUPABASE Y EN LOCALSTORAGE AL MISMO TIEMPO
         let adminsDB = [];
         try {
           const res = await fetch(`${API_URL}/administradores?select=*`, { headers: HEADERS });
@@ -305,8 +648,6 @@
         } catch (e) {}
 
         const adminsLocal = JSON.parse(localStorage.getItem("sd_admins_backup") || "[]");
-
-        // Combinar ambas listas
         const mapa = new Map();
         [...adminsLocal, ...adminsDB].forEach(a => {
           if (a && a.id) mapa.set(String(a.id), a);
@@ -354,12 +695,16 @@
       document.getElementById("admin-sesion-nombre").innerText = nombre || "Admin";
       document.getElementById("admin-operador").value = nombre || "Admin";
 
-      cargarWarehouses();
-      cargarContornos();
-      cargarPlatos();
+      cargarWarehouses().catch(() => {});
+      cargarContornos().catch(() => {});
+      cargarPlatos().catch(() => {});
       generarBotonesDias();
-      cargarClientes();
-      cargarAdmins();
+      cargarMenuDia(diaActual).catch(() => {});
+      cargarCocina().catch(() => {});
+      cargarEntregas().catch(() => {});
+      cargarAlertas().catch(() => {});
+      cargarClientesLista().catch(() => {});
+      cargarAdministradores().catch(() => {});
     }
 
     function cerrarSesionAdmin() {
@@ -368,28 +713,1102 @@
       location.reload();
     }
 
-    // --- PESTAÑA 8: ADMINISTRADORES (SUPABASE + LOCALSTORAGE) ---
-    async function guardarAdmin() {
-      const idEditar = document.getElementById("admin-id-editar").value;
-      const nombre = document.getElementById("admin-nombre").value.trim();
-      const telefono = document.getElementById("admin-usuario").value.trim();
-      const rol = document.getElementById("admin-rol").value;
-      const pin = document.getElementById("admin-pin").value.trim();
-      const btn = document.getElementById("btn-admin");
+    // ================= SUBIDA Y CONVERSIÓN DE FOTO LOCAL (BASE64) =================
+    function procesarSubidaFoto(input, targetInputId, previewImgId) {
+      if (!input.files || !input.files[0]) return;
+      const archivo = input.files[0];
 
-      if (!nombre || !telefono) {
-        alert("Ingresa al menos el Nombre y el Teléfono/Usuario.");
-        return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+
+          if (w > h) {
+            if (w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            }
+          } else {
+            if (h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const fotoComprimidaBase64 = canvas.toDataURL("image/jpeg", 0.85);
+
+          document.getElementById(targetInputId).value = fotoComprimidaBase64;
+          const preview = document.getElementById(previewImgId);
+          if (preview) {
+            preview.src = fotoComprimidaBase64;
+            preview.classList.remove("hidden");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(archivo);
+    }
+
+    window.onload = function() {
+      try {
+        const hoy = new Date();
+        const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split("T")[0];
+        const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().split("T")[0];
+        const rIni = document.getElementById("rep-fecha-inicio");
+        const rFin = document.getElementById("rep-fecha-fin");
+        if (rIni) rIni.value = primerDiaMes;
+        if (rFin) rFin.value = ultimoDiaMes;
+
+        const ahoraISO = hoy.toISOString().slice(0, 16);
+        const enUnaSemana = new Date(hoy.getTime() + (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 16);
+        const aIni = document.getElementById("alerta-fecha-inicio");
+        const aFin = document.getElementById("alerta-fecha-fin");
+        if (aIni) aIni.value = ahoraISO;
+        if (aFin) aFin.value = enUnaSemana;
+      } catch (e) {}
+
+      if (sessionStorage.getItem("sd_admin_autenticado") === "true") {
+        mostrarPanelPrincipal(sessionStorage.getItem("sd_admin_nombre"));
+      }
+    };
+
+    function cambiarPestana(id) {
+      const pestanas = ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"];
+      pestanas.forEach(t => {
+        const sec = document.getElementById(t);
+        const btn = document.getElementById("btn-" + t);
+        if (sec) sec.classList.add("hidden");
+        if (btn) btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
+      });
+
+      const secActiva = document.getElementById(id);
+      const btnActivo = document.getElementById("btn-" + id);
+      if (secActiva) secActiva.classList.remove("hidden");
+      if (btnActivo) btnActivo.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
+
+      if (id === 'tab-reporte') {
+        try { generarReporte(); } catch (e) {}
+      }
+      if (id === 'tab-alertas') {
+        try { cargarAlertas(); } catch (e) {}
+      }
+    }
+
+    function alternarModoContornos(esEspecial) {
+      const selectId = esEspecial ? "plato-esp-max-contornos" : "plato-max-contornos";
+      const elSelect = document.getElementById(selectId);
+      if (!elSelect) return;
+      const selectVal = elSelect.value;
+      const simple = document.getElementById(esEspecial ? "contornos-esp-modo-simple" : "contornos-modo-simple");
+      const grupos = document.getElementById(esEspecial ? "contornos-esp-modo-grupos" : "contornos-modo-grupos");
+      if (selectVal === "grupos") {
+        if (simple) simple.classList.add("hidden");
+        if (grupos) grupos.classList.remove("hidden");
+      } else {
+        if (simple) simple.classList.remove("hidden");
+        if (grupos) grupos.classList.add("hidden");
+      }
+    }
+
+    function alternarFrecuenciaDias() {
+      const freq = document.getElementById("alerta-frecuencia").value;
+      const caja = document.getElementById("caja-intervalo-dias");
+      if (freq === "cada_n_dias") {
+        caja.classList.remove("hidden");
+      } else {
+        caja.classList.add("hidden");
+      }
+    }
+
+    // ================= WAREHOUSES =================
+    async function guardarWarehouse() {
+      const idEditar = document.getElementById("wh-id-editar").value;
+      const codigo = document.getElementById("wh-codigo").value.trim();
+      const nombre = document.getElementById("wh-nombre").value.trim();
+      const direccion = document.getElementById("wh-direccion").value.trim();
+
+      if (!codigo || !nombre || !direccion) return alert("Completa todos los campos de Warehouse");
+
+      const btn = document.getElementById("btn-wh");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      try {
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/warehouses?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify({ codigo, nombre, direccion })
+          });
+        } else {
+          res = await fetch(`${API_URL}/warehouses`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([{ codigo, nombre, direccion }])
+          });
+        }
+        if (res.ok) {
+          alert(idEditar ? "¡Warehouse actualizado!" : "¡Warehouse guardado con éxito!");
+          cancelarEdicionWh();
+          cargarWarehouses();
+        }
+      } catch (e) {
+        alert("Error: " + e.message);
+      } finally {
+        btn.innerText = idEditar ? "Actualizar Warehouse" : "Guardar Warehouse";
+        btn.disabled = false;
+      }
+    }
+
+    function editarWh(id) {
+      const w = listaWarehousesGlobal.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById("wh-id-editar").value = w.id;
+      document.getElementById("wh-codigo").value = w.codigo;
+      document.getElementById("wh-nombre").value = w.nombre;
+      document.getElementById("wh-direccion").value = w.direccion || "";
+      document.getElementById("btn-wh").innerText = "Actualizar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.remove("hidden");
+    }
+
+    function cancelarEdicionWh() {
+      document.getElementById("wh-id-editar").value = "";
+      document.getElementById("wh-codigo").value = "";
+      document.getElementById("wh-nombre").value = "";
+      document.getElementById("wh-direccion").value = "";
+      document.getElementById("btn-wh").innerText = "Guardar Warehouse";
+      document.getElementById("btn-cancelar-wh").classList.add("hidden");
+    }
+
+    async function cargarWarehouses() {
+      const cont = document.getElementById("lista-warehouses");
+      try {
+        const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
+        listaWarehousesGlobal = await res.json() || [];
+        if (listaWarehousesGlobal.length === 0) return cont.innerHTML = "No hay warehouses registrados.";
+        cont.innerHTML = listaWarehousesGlobal.map(w => `
+          <span class="bg-purple-100 border border-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${w.codigo}</strong>: ${w.nombre}
+            <button onclick="editarWh(${w.id})" class="text-purple-700 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
+        `).join("");
+      } catch (e) {
+        cont.innerHTML = `<span class="text-red-500">Error al cargar warehouses</span>`;
+      }
+    }
+
+    // ================= CONTORNOS =================
+    async function guardarContorno() {
+      const idEditar = document.getElementById("contorno-id-editar").value;
+      const codigo = document.getElementById("contorno-codigo").value.trim();
+      const nombre = document.getElementById("contorno-nombre").value.trim();
+      const descripcion = document.getElementById("contorno-desc").value.trim();
+
+      if (!codigo || !nombre) return alert("Completa código y nombre de contorno");
+
+      try {
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/contornos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify({ codigo, nombre, descripcion })
+          });
+        } else {
+          res = await fetch(`${API_URL}/contornos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([{ codigo, nombre, descripcion }])
+          });
+        }
+        if (res.ok) {
+          alert(idEditar ? "¡Contorno actualizado!" : "¡Contorno guardado!");
+          cancelarEdicionContorno();
+          cargarContornos();
+        }
+      } catch (e) {
+        alert("Error: " + e.message);
+      }
+    }
+
+    function editarContorno(id) {
+      const c = listaContornosGlobal.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("contorno-id-editar").value = c.id;
+      document.getElementById("contorno-codigo").value = c.codigo;
+      document.getElementById("contorno-nombre").value = c.nombre;
+      document.getElementById("contorno-desc").value = c.descripcion || "";
+      document.getElementById("btn-contorno").innerText = "Actualizar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.remove("hidden");
+    }
+
+    function cancelarEdicionContorno() {
+      document.getElementById("contorno-id-editar").value = "";
+      document.getElementById("contorno-codigo").value = "";
+      document.getElementById("contorno-nombre").value = "";
+      document.getElementById("contorno-desc").value = "";
+      document.getElementById("btn-contorno").innerText = "Guardar Contorno";
+      document.getElementById("btn-cancelar-contorno").classList.add("hidden");
+    }
+
+    async function cargarContornos() {
+      const cont = document.getElementById("lista-contornos");
+      const checkCont = document.getElementById("check-opciones-contornos");
+      const checkContEsp = document.getElementById("check-opciones-contornos-esp");
+      const checkG1 = document.getElementById("check-contornos-g1");
+      const checkG2 = document.getElementById("check-contornos-g2");
+      const checkEspG1 = document.getElementById("check-contornos-esp-g1");
+      const checkEspG2 = document.getElementById("check-contornos-esp-g2");
+
+      try {
+        const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
+        listaContornosGlobal = await res.json() || [];
+
+        cont.innerHTML = listaContornosGlobal.map(c => `
+          <span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
+            <strong>${c.codigo}</strong>: ${c.nombre}
+            <button onclick="editarContorno(${c.id})" class="text-purple-800 hover:text-purple-950 font-bold text-[11px] underline">✏️ Editar</button>
+          </span>
+        `).join("");
+
+        checkCont.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-2 bg-white border border-purple-200 rounded-lg cursor-pointer hover:bg-purple-100/50 transition">
+            <input type="checkbox" name="contornos_plato" value="${c.id}" data-nombre="${c.nombre}" class="rounded text-purple-800 h-4 w-4" checked />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="text-slate-600 truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkContEsp.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-2 bg-purple-100/90 border border-purple-400 rounded-lg cursor-pointer hover:bg-purple-200 transition">
+            <input type="checkbox" name="contornos_plato_esp" value="${c.id}" data-nombre="${c.nombre}" class="rounded text-purple-900 h-4 w-4" checked />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="text-purple-950 font-medium truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkG1.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-1.5 bg-purple-50 rounded border border-purple-100 text-[11px] cursor-pointer">
+            <input type="checkbox" name="contornos_g1" value="${c.id}" data-nombre="${c.nombre}" class="h-3.5 w-3.5 text-purple-800" />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkG2.innerHTML = listaContornosGlobal.map(c => `
+          <label class="flex items-center gap-2 p-1.5 bg-yellow-50 rounded border border-yellow-200 text-[11px] cursor-pointer">
+            <input type="checkbox" name="contornos_g2" value="${c.id}" data-nombre="${c.nombre}" class="h-3.5 w-3.5 text-purple-900" />
+            <span class="font-bold text-purple-950">${c.codigo}</span>
+            <span class="truncate">${c.nombre}</span>
+          </label>
+        `).join("");
+
+        checkEspG1.innerHTML = checkG1.innerHTML.replace(/contornos_g1/g, 'contornos_esp_g1');
+        checkEspG2.innerHTML = checkG2.innerHTML.replace(/contornos_g2/g, 'contornos_esp_g2');
+      } catch (e) {}
+    }
+
+    // ================= GUARDAR PLATOS CON RETENCIÓN DE CONTORNOS =================
+    async function guardarPlatoCompleto(esEspecial = false) {
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      const btn = document.getElementById(esEspecial ? "btn-plato-esp" : "btn-plato");
+      const textoOriginal = btn.innerText;
+
+      const idEditar = document.getElementById(`${pfx}id-editar`).value;
+      const codigo = document.getElementById(`${pfx}codigo`).value.trim();
+      const nombre = document.getElementById(`${pfx}nombre`).value.trim();
+      const foto_url = document.getElementById(`${pfx}foto`).value.trim();
+      const descripcion = document.getElementById(`${pfx}desc`).value.trim();
+      const modoContornos = document.getElementById(`${pfx}max-contornos`).value;
+      const esComunCheckbox = document.getElementById(`${pfx}es-comun`);
+      const esComun = esComunCheckbox ? esComunCheckbox.checked : false;
+      
+      const stockInput = document.getElementById(`${pfx}stock`);
+      const stock = (stockInput && stockInput.value !== "") ? parseInt(stockInput.value) : (esEspecial ? 30 : 50);
+
+      let precio = 13.99;
+      if (esEspecial) {
+        const precioInput = parseFloat(document.getElementById("plato-esp-precio").value);
+        if (isNaN(precioInput) || precioInput <= 0) {
+          return alert("Por favor ingresa un precio válido para el plato especial (ejemplo: 18.50).");
+        }
+        precio = precioInput;
+      }
+
+      let max_contornos = 3;
+      let contornosSeleccionados = [];
+
+      if (modoContornos === "grupos") {
+        max_contornos = 2;
+        const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
+        const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
+        const g1 = Array.from(document.querySelectorAll(`input[name="${g1Name}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+        const g2 = Array.from(document.querySelectorAll(`input[name="${g2Name}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+
+        if (g1.length === 0 && g2.length === 0 && idEditar) {
+          const pExist = listaPlatosGlobal.find(x => String(x.id) === String(idEditar));
+          if (pExist && pExist.contornos_disponibles && pExist.contornos_disponibles.tipo === "grupos") {
+            contornosSeleccionados = pExist.contornos_disponibles;
+          } else {
+            return alert("Selecciona al menos 1 contorno por grupo.");
+          }
+        } else if (g1.length === 0 || g2.length === 0) {
+          return alert("Selecciona al menos 1 contorno por grupo.");
+        } else {
+          contornosSeleccionados = { tipo: "grupos", grupo1: g1, grupo2: g2 };
+        }
+      } else {
+        max_contornos = parseInt(modoContornos) || 3;
+        const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+        const marcados = Array.from(document.querySelectorAll(`input[name="${cbName}"]:checked`)).map(cb => parseInt(cb.value) || cb.value);
+
+        if (marcados.length === 0 && idEditar) {
+          const pExist = listaPlatosGlobal.find(x => String(x.id) === String(idEditar));
+          if (pExist && pExist.contornos_disponibles) {
+            contornosSeleccionados = pExist.contornos_disponibles;
+          } else {
+            contornosSeleccionados = listaContornosGlobal.map(c => c.id);
+          }
+        } else {
+          contornosSeleccionados = marcados.length > 0 ? marcados : listaContornosGlobal.map(c => c.id);
+        }
+      }
+
+      if (!codigo || !nombre) {
+        return alert("Por favor completa al menos el Código y el Nombre del plato.");
       }
 
       btn.innerText = "Guardando...";
       btn.disabled = true;
 
+      try {
+        const payload = {
+          codigo,
+          nombre,
+          descripcion,
+          foto_url,
+          max_contornos,
+          precio,
+          stock,
+          contornos_disponibles: contornosSeleccionados
+        };
+
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/platos?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(`${API_URL}/platos`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([payload])
+          });
+        }
+
+        if (res.ok) {
+          const resultadoData = await res.json().catch(() => []);
+          const platoGuardadoId = (resultadoData && resultadoData[0]) ? resultadoData[0].id : idEditar;
+
+          if (esComun && platoGuardadoId) {
+            for (const dia of DIAS) {
+              try {
+                await fetch(`${API_URL}/menu_dias`, {
+                  method: "POST",
+                  headers: HEADERS,
+                  body: JSON.stringify([{ dia_semana: dia, plato_id: platoGuardadoId }])
+                });
+              } catch (eCom) {}
+            }
+          }
+
+          alert(idEditar ? "¡Plato actualizado con éxito!" : (esEspecial ? "¡Plato Especial creado y guardado con éxito!" : "¡Plato Ejecutivo guardado con éxito!"));
+          cancelarEdicionPlato(esEspecial);
+          cargarPlatos();
+          cargarMenuDia(diaActual);
+        } else {
+          const errorData = await res.json().catch(() => ({}));
+          alert("Error al guardar: " + (errorData.message || res.statusText));
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = textoOriginal;
+        btn.disabled = false;
+      }
+    }
+
+    function editarPlato(id) {
+      const p = listaPlatosGlobal.find(x => x.id === id);
+      if (!p) return;
+      const esEspecial = parseFloat(p.precio) !== 13.99;
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+
+      document.getElementById(`${pfx}id-editar`).value = p.id;
+      document.getElementById(`${pfx}codigo`).value = p.codigo || "";
+      document.getElementById(`${pfx}nombre`).value = p.nombre || "";
+      document.getElementById(`${pfx}stock`).value = p.stock !== undefined ? p.stock : (esEspecial ? 30 : 50);
+      document.getElementById(`${pfx}foto`).value = p.foto_url || "";
+      document.getElementById(`${pfx}desc`).value = p.descripcion || "";
+
+      const previewEl = document.getElementById(esEspecial ? "preview-plato-esp-foto" : "preview-plato-foto");
+      if (previewEl && p.foto_url) {
+        previewEl.src = p.foto_url;
+        previewEl.classList.remove("hidden");
+      } else if (previewEl) {
+        previewEl.classList.add("hidden");
+      }
+
+      const modoSelect = document.getElementById(`${pfx}max-contornos`);
+      const contConfig = p.contornos_disponibles;
+      const esGrupos = contConfig && typeof contConfig === "object" && !Array.isArray(contConfig) && contConfig.tipo === "grupos";
+
+      if (esGrupos) {
+        modoSelect.value = "grupos";
+      } else if (p.max_contornos == 1) {
+        modoSelect.value = "1";
+      } else {
+        modoSelect.value = "3";
+      }
+      alternarModoContornos(esEspecial);
+
+      if (esGrupos) {
+        const g1Name = esEspecial ? "contornos_esp_g1" : "contornos_g1";
+        const g2Name = esEspecial ? "contornos_esp_g2" : "contornos_g2";
+        const g1Vals = (contConfig.grupo1 || []).map(String);
+        const g2Vals = (contConfig.grupo2 || []).map(String);
+
+        document.querySelectorAll(`input[name="${g1Name}"]`).forEach(cb => {
+          cb.checked = g1Vals.includes(String(cb.value)) || g1Vals.includes(cb.dataset.nombre);
+        });
+        document.querySelectorAll(`input[name="${g2Name}"]`).forEach(cb => {
+          cb.checked = g2Vals.includes(String(cb.value)) || g2Vals.includes(cb.dataset.nombre);
+        });
+      } else {
+        const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+        if (Array.isArray(contConfig) && contConfig.length > 0) {
+          const vals = contConfig.map(String);
+          document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => {
+            cb.checked = vals.includes(String(cb.value)) || vals.includes(cb.dataset.nombre);
+          });
+        } else {
+          document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => cb.checked = true);
+        }
+      }
+
+      if (esEspecial) {
+        document.getElementById("plato-esp-precio").value = parseFloat(p.precio).toFixed(2);
+        document.getElementById("btn-cancelar-plato-esp").classList.remove("hidden");
+        document.getElementById("form-plato-especial-card").scrollIntoView({ behavior: "smooth" });
+      } else {
+        document.getElementById("btn-cancelar-plato").classList.remove("hidden");
+        document.getElementById("form-plato-regular-card").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function cancelarEdicionPlato(esEspecial) {
+      const pfx = esEspecial ? "plato-esp-" : "plato-";
+      document.getElementById(`${pfx}id-editar`).value = "";
+      document.getElementById(`${pfx}codigo`).value = "";
+      document.getElementById(`${pfx}nombre`).value = "";
+      document.getElementById(`${pfx}stock`).value = esEspecial ? "30" : "50";
+      document.getElementById(`${pfx}foto`).value = "";
+      document.getElementById(`${pfx}desc`).value = "";
+      const chk = document.getElementById(`${pfx}es-comun`);
+      if (chk) chk.checked = false;
+      document.getElementById(esEspecial ? "btn-cancelar-plato-esp" : "btn-cancelar-plato").classList.add("hidden");
+
+      const previewEl = document.getElementById(esEspecial ? "preview-plato-esp-foto" : "preview-plato-foto");
+      if (previewEl) previewEl.classList.add("hidden");
+
+      const cbName = esEspecial ? 'contornos_plato_esp' : 'contornos_plato';
+      document.querySelectorAll(`input[name="${cbName}"]`).forEach(cb => cb.checked = true);
+    }
+
+    async function cargarPlatos() {
+      const cont = document.getElementById("lista-platos-tabla");
+      const sel = document.getElementById("select-agregar-plato");
+      try {
+        const res = await fetch(`${API_URL}/platos?select=*&order=nombre`, { headers: HEADERS });
+        listaPlatosGlobal = await res.json() || [];
+
+        if (listaPlatosGlobal.length === 0) return cont.innerHTML = "No hay platos creados.";
+
+        cont.innerHTML = listaPlatosGlobal.map(p => {
+          const precioNum = parseFloat(p.precio) || 13.99;
+          const esEsp = precioNum !== 13.99;
+          const stockActual = p.stock !== undefined ? p.stock : 50;
+          const agotado = stockActual <= 0;
+          const stockCritico = stockActual > 0 && stockActual < 3;
+
+          let badgeStock = `<span class="text-[10px] px-2 py-0.5 rounded-full font-black bg-emerald-100 text-emerald-800 border border-emerald-300">📦 Stock: ${stockActual}</span>`;
+          if (agotado) {
+            badgeStock = `<span class="text-[10px] px-2 py-0.5 rounded-full font-black bg-red-100 text-red-700 border border-red-300">🚫 AGOTADO (0)</span>`;
+          } else if (stockCritico) {
+            badgeStock = `<span class="text-[10px] px-2.5 py-0.5 rounded-full font-black bg-red-600 text-white animate-pulse shadow-sm">🚨 Stock Crítico: ${stockActual} restante${stockActual === 1 ? '' : 's'}</span>`;
+          }
+
+          return `
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3.5 bg-white border ${stockCritico ? 'border-red-500 bg-red-50/30' : esEsp ? 'border-yellow-400 bg-yellow-50/20' : 'border-purple-200'} rounded-xl gap-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                ${p.foto_url ? `<img src="${p.foto_url}" class="w-12 h-12 object-cover rounded-lg border border-purple-200" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 text-xs font-bold">Sin foto</div>`}
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-purple-800 text-yellow-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold">${p.codigo}</span>
+                    <strong class="text-purple-950 text-sm">${p.nombre}</strong>
+                    <span class="text-xs font-black ${esEsp ? 'text-amber-700 bg-yellow-100 px-2 py-0.5 rounded-full border border-yellow-300' : 'text-purple-800'}">$${precioNum.toFixed(2)}</span>
+                    ${badgeStock}
+                  </div>
+                  <p class="text-slate-500 text-[11px] mt-0.5">${p.descripcion || "Sin descripción"}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="editarPlato(${p.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold transition">✏️ Editar</button>
+                <button onclick="eliminarPlato(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        sel.innerHTML = listaPlatosGlobal.map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre} ($${(parseFloat(p.precio)||13.99).toFixed(2)}) (Stock: ${p.stock !== undefined ? p.stock : 50})</option>`).join("");
+      } catch (e) {}
+    }
+
+    async function eliminarPlato(id) {
+      if (confirm("¿Eliminar este plato?")) {
+        await fetch(`${API_URL}/platos?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarPlatos();
+      }
+    }
+
+    // ================= MENÚ POR DÍAS =================
+    function generarBotonesDias() {
+      const cont = document.getElementById("dias-botones");
+      cont.innerHTML = DIAS.map(d => `
+        <button onclick="seleccionarDia('${d}')" id="btn-dia-${d}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border ${d === diaActual ? 'bg-purple-800 text-white border-purple-800 shadow' : 'bg-white text-purple-800 border-purple-200 hover:bg-purple-50'} transition">
+          ${d}
+        </button>
+      `).join("");
+    }
+
+    function seleccionarDia(d) {
+      diaActual = d;
+      generarBotonesDias();
+      cargarMenuDia(d);
+    }
+
+    async function cargarMenuDia(dia) {
+      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${dia}:`;
+      const cont = document.getElementById("platos-dia-activos");
+      try {
+        const res = await fetch(`${API_URL}/menu_dias?select=id,platos(*)&dia_semana=eq.${dia}`, { headers: HEADERS });
+        const data = await res.json() || [];
+
+        const htmlEspecificos = data.map(item => `
+          <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
+            <div>
+              <strong class="font-bold text-purple-950">${item.platos ? item.platos.nombre : "Plato"}</strong>
+              <p class="text-[10px] text-purple-600">Cód: ${item.platos ? item.platos.codigo : ""}</p>
+            </div>
+            <button onclick="quitarPlatoDeDia(${item.id})" class="text-red-600 font-bold hover:underline">Quitar</button>
+          </div>
+        `).join("");
+
+        cont.innerHTML = htmlEspecificos || `<p class="text-xs text-purple-400 col-span-3">No hay platos asignados para este día.</p>`;
+      } catch (e) {}
+    }
+
+    async function asignarPlatoADia() {
+      const plato_id = document.getElementById("select-agregar-plato").value;
+      await fetch(`${API_URL}/menu_dias`, {\n        method: "POST",\n        headers: HEADERS,\n        body: JSON.stringify([{ dia_semana: diaActual, plato_id }])\n      });
+      cargarMenuDia(diaActual);
+    }
+
+    async function quitarPlatoDeDia(id) {
+      await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+      cargarMenuDia(diaActual);
+    }
+
+    // ================= REPORTE DE VENTAS Y REFERIDOS =================
+    async function generarReporte() {
+      const inicio = document.getElementById("rep-fecha-inicio").value;
+      const fin = document.getElementById("rep-fecha-fin").value;
+      if (!inicio || !fin) return alert("Selecciona fecha de inicio y fecha de fin.");
+
+      try {
+        const res = await fetch(`${API_URL}/pedidos?dia_entrega=gte.${inicio}&dia_entrega=lte.${fin}&select=*`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
+
+        let cantEjecutivos = 0;
+        let montoEjecutivos = 0;
+        let cantEspeciales = 0;
+        let montoEspeciales = 0;
+        const promo1PorWh = {};
+
+        pedidos.forEach(p => {
+          const cant = p.cantidad || 1;
+          const precioPlato = parseFloat(p.precio_unitario || 13.99);
+          if (precioPlato === 13.99) {
+            cantEjecutivos += cant;
+            montoEjecutivos += (precioPlato * cant);
+          } else {
+            cantEspeciales += cant;
+            montoEspeciales += (precioPlato * cant);
+          }
+
+          const whCod = p.warehouse_codigo || "W1";
+          if (p.tipo_promocion === 'promo1' || p.descuento_promo1) {
+            promo1PorWh[whCod] = (promo1PorWh[whCod] || 0) + cant;
+          }
+        });
+
+        document.getElementById("rep-cant-ejecutivos").innerText = `${cantEjecutivos} platos`;
+        document.getElementById("rep-monto-ejecutivos").innerText = `$${montoEjecutivos.toFixed(2)} USD`;
+        document.getElementById("rep-cant-especiales").innerText = `${cantEspeciales} platos`;
+        document.getElementById("rep-monto-especiales").innerText = `$${montoEspeciales.toFixed(2)} USD`;
+        document.getElementById("rep-cant-total").innerText = `${cantEjecutivos + cantEspeciales} platos`;
+        document.getElementById("rep-monto-total").innerText = `$${(montoEjecutivos + montoEspeciales).toFixed(2)} USD`;
+
+        let subtotalP1 = 0;
+        const tbodyP1 = document.getElementById("tabla-rep-promo1-body");
+        const filasP1 = Object.keys(promo1PorWh).map(wh => {
+          subtotalP1 += promo1PorWh[wh];
+          const whObj = listaWarehousesGlobal.find(w => w.codigo === wh);
+          return `
+            <tr>
+              <td class="p-2.5 font-bold text-purple-950">${wh}</td>
+              <td class="p-2.5 text-slate-600">${whObj ? whObj.nombre : 'Warehouse'}</td>
+              <td class="p-2.5 text-center font-black text-purple-900">${promo1PorWh[wh]}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbodyP1.innerHTML = filasP1 || `<tr><td colspan="3" class="p-3 text-center text-slate-400">No hubo obsequios en el período.</td></tr>`;
+        document.getElementById("rep-subtotal-p1").innerText = subtotalP1;
+      } catch (e) {
+        alert("Error al generar reporte: " + e.message);
+      }
+    }
+
+    // ================= ALERTAS & AVISOS =================
+    function decodificarMensajeProgramado(rawMensaje) {
+      if (!rawMensaje) return { textoLimpio: "", prog: null };
+      const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
+      if (match) {
+        try {
+          const prog = JSON.parse(match[1]);
+          const textoLimpio = rawMensaje.replace(/\[PROG:(.*?)\]$/, '').trim();
+          return { textoLimpio, prog };
+        } catch (e) {}
+      }
+      return { textoLimpio: rawMensaje, prog: null };
+    }
+
+    async function cargarAlertas() {
+      const contInterno = document.getElementById("lista-alertas-internas");
+      const contPublico = document.getElementById("lista-alertas-publicas");
+
+      try {
+        const resNov = await fetch(`${API_URL}/alertas_operativas?select=*&order=created_at.desc&limit=20`, { headers: HEADERS });
+        const novedades = await resNov.json() || [];
+
+        if (!Array.isArray(novedades) || novedades.length === 0) {
+          contInterno.innerHTML = `<p class="text-xs text-slate-400 italic">No hay novedades pendientes.</p>`;
+        } else {
+          contInterno.innerHTML = novedades.map(n => {
+            const esCritico = (n.titulo && n.titulo.includes("Stock Crítico"));
+            return `
+              <div class="p-3 ${esCritico ? 'bg-red-50 border-2 border-red-400' : 'bg-purple-50/70 border border-purple-200'} rounded-xl flex justify-between items-center text-xs">
+                <div>
+                  <span class="font-black ${esCritico ? 'text-red-700' : 'text-purple-950'}">${n.titulo || "Novedad"}</span>
+                  <p class="${esCritico ? 'text-red-950 font-semibold' : 'text-slate-600'} text-[11px]">${n.mensaje || ""}</p>
+                  <span class="text-[10px] text-purple-400">${new Date(n.created_at).toLocaleString()}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const resPub = await fetch(`${API_URL}/avisos_clientes?select=*&order=id.desc`, { headers: HEADERS });
+        listaAvisosGlobal = await resPub.json() || [];
+
+        if (!Array.isArray(listaAvisosGlobal) || listaAvisosGlobal.length === 0) {
+          contPublico.innerHTML = `<p class="text-xs text-slate-400 italic">No hay avisos guardados todavía.</p>`;
+        } else {
+          const ahora = new Date();
+
+          contPublico.innerHTML = listaAvisosGlobal.map(a => {
+            const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+
+            const fInicio = (prog && prog.fIni) ? new Date(prog.fIni) : (a.fecha_inicio ? new Date(a.fecha_inicio) : null);
+            const fFin = (prog && prog.fFin) ? new Date(prog.fFin) : (a.fecha_fin ? new Date(a.fecha_fin) : null);
+            const freq = (prog && prog.freq) ? prog.freq : (a.frecuencia || 'siempre');
+            const intervaloDias = (prog && prog.intDias) ? prog.intDias : (a.intervalo_dias || 2);
+            const pausado = (prog && prog.estado === 'pausado') || a.estado === 'pausado';
+
+            let estadoTexto = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">✅ Transmitiendo</span>`;
+            if (pausado) {
+              estadoTexto = `<span class="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-slate-300">⏸️ Pausado</span>`;
+            } else if (fInicio && ahora < fInicio) {
+              estadoTexto = `<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-300">⏳ Programado</span>`;
+            } else if (fFin && ahora > fFin) {
+              estadoTexto = `<span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-red-300">🛑 Caducado</span>`;
+            }
+
+            let textoFreq = '⚡ Permanente';
+            if (freq === 'cada_n_dias') {
+              textoFreq = `📅 Cada ${intervaloDias} días`;
+            } else if (freq === 'diario') {
+              textoFreq = '⏰ Diario';
+            } else if (freq === 'cada_2h') {
+              textoFreq = '⏳ Cada 2 horas';
+            } else if (freq === 'cada_4h') {
+              textoFreq = '⏳ Cada 4 horas';
+            } else if (freq === 'habiles') {
+              textoFreq = '🗓️ Días hábiles';
+            }
+
+            return `
+              <div class="p-3.5 bg-white border border-purple-200 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 flex-wrap mb-1">
+                    <strong class="text-purple-950 text-sm font-black">${a.titulo}</strong>
+                    ${estadoTexto}
+                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">${textoFreq}</span>
+                  </div>
+                  <p class="text-slate-600 text-xs mb-1.5">${textoLimpio}</p>
+                  <p class="text-[10px] text-purple-700 font-medium">
+                    📅 <strong>Vigencia:</strong> ${fInicio ? fInicio.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Inmediato'} ➔ ${fFin ? fFin.toLocaleString([], {dateStyle:'short', timeStyle:'short'}) : 'Indefinido'}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button onclick="alternarEstadoAviso(${a.id}, '${pausado ? 'activo' : 'pausado'}')\" class="text-xs font-bold px-2.5 py-1 rounded-lg ${pausado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-600 text-white hover:bg-amber-700'}">
+                    ${pausado ? 'Activar' : 'Pausar'}
+                  </button>
+                  <button onclick="editarAviso(${a.id})" class="text-purple-800 hover:text-purple-950 bg-purple-100 px-2.5 py-1 rounded-lg text-xs font-bold">✏️ Editar</button>
+                  <button onclick="eliminarAviso(${a.id})" class="text-red-600 hover:text-red-800 text-xs font-bold px-1">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (e) {
+        contPublico.innerHTML = `<p class="text-xs text-red-500">Error al cargar avisos: ${e.message}</p>`;
+      }
+    }
+
+    async function guardarAlerta() {
+      const idEditar = document.getElementById("aviso-id-editar").value;
+      const titulo = document.getElementById("alerta-titulo").value.trim();
+      const tipo = document.getElementById("alerta-tipo").value;
+      const mensajeTexto = document.getElementById("alerta-mensaje").value.trim();
+      const fInicio = document.getElementById("alerta-fecha-inicio").value;
+      const fFin = document.getElementById("alerta-fecha-fin").value;
+      const frecuencia = document.getElementById("alerta-frecuencia").value;
+      const intervaloDias = parseInt(document.getElementById("alerta-intervalo-dias").value) || 2;
+      const estado = document.getElementById("alerta-estado").value;
+
+      if (!titulo || !mensajeTexto) return alert("Completa al menos el Título y el Mensaje del aviso.");
+
+      const btn = document.getElementById("btn-alerta");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      const progObj = {
+        fIni: fInicio ? new Date(fInicio).toISOString() : new Date().toISOString(),
+        fFin: fFin ? new Date(fFin).toISOString() : null,
+        freq: frecuencia,
+        intDias: frecuencia === 'cada_n_dias' ? intervaloDias : null,
+        estado: estado
+      };
+
+      const mensajeCompuesto = `${mensajeTexto} [PROG:${JSON.stringify(progObj)}]`;
+
+      try {
+        const payloadSeguro = {
+          titulo,
+          tipo,
+          mensaje: mensajeCompuesto
+        };
+
+        let res;
+        if (idEditar) {
+          res = await fetch(`${API_URL}/avisos_clientes?id=eq.${idEditar}`, {
+            method: "PATCH",
+            headers: HEADERS,
+            body: JSON.stringify(payloadSeguro)
+          });
+        } else {
+          res = await fetch(`${API_URL}/avisos_clientes`, {
+            method: "POST",
+            headers: HEADERS,
+            body: JSON.stringify([payloadSeguro])
+          });
+        }
+
+        if (res.ok) {
+          alert(idEditar ? "¡Aviso actualizado con éxito!" : "¡Aviso programado y guardado con éxito!");
+          cancelarEdicionAviso();
+          cargarAlertas();
+        } else {
+          const errorData = await res.json().catch(() => ({}));
+          const errMsg = errorData.message || errorData.details || res.statusText || "Error desconocido";
+          alert("Error de Supabase: " + errMsg);
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.innerText = idEditar ? "Actualizar Aviso" : "Guardar y Programar Aviso";
+        btn.disabled = false;
+      }
+    }
+
+    function editarAviso(id) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
+
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+
+      document.getElementById("aviso-id-editar").value = a.id;
+      document.getElementById("alerta-titulo").value = a.titulo || "";
+      document.getElementById("alerta-tipo").value = a.tipo || "info";
+      document.getElementById("alerta-mensaje").value = textoLimpio || "";
+
+      if (prog) {
+        if (prog.fIni) document.getElementById("alerta-fecha-inicio").value = new Date(prog.fIni).toISOString().slice(0, 16);
+        if (prog.fFin) document.getElementById("alerta-fecha-fin").value = new Date(prog.fFin).toISOString().slice(0, 16);
+        if (prog.freq) document.getElementById("alerta-frecuencia").value = prog.freq;
+        if (prog.intDias) document.getElementById("alerta-intervalo-dias").value = prog.intDias;
+        if (prog.estado) document.getElementById("alerta-estado").value = prog.estado;
+      }
+
+      alternarFrecuenciaDias();
+      document.getElementById("btn-alerta").innerText = "Actualizar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.remove("hidden");
+    }
+
+    function cancelarEdicionAviso() {
+      document.getElementById("aviso-id-editar").value = "";
+      document.getElementById("alerta-titulo").value = "";
+      document.getElementById("alerta-tipo").value = "info";
+      document.getElementById("alerta-mensaje").value = "";
+      document.getElementById("alerta-frecuencia").value = "siempre";
+      document.getElementById("alerta-intervalo-dias").value = "2";
+      alternarFrecuenciaDias();
+      document.getElementById("btn-alerta").innerText = "Guardar y Programar Aviso";
+      document.getElementById("btn-cancelar-aviso").classList.add("hidden");
+    }
+
+    async function alternarEstadoAviso(id, nuevoEstado) {
+      const a = listaAvisosGlobal.find(x => x.id === id);
+      if (!a) return;
+
+      const { textoLimpio, prog } = decodificarMensajeProgramado(a.mensaje);
+      const nuevoProg = prog || {
+        fIni: new Date().toISOString(),
+        fFin: null,
+        freq: 'siempre',
+        intDias: null
+      };
+      nuevoProg.estado = nuevoEstado;
+
+      const mensajeCompuesto = `${textoLimpio} [PROG:${JSON.stringify(nuevoProg)}]`;
+
+      try {
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({ mensaje: mensajeCompuesto })
+        });
+        cargarAlertas();
+      } catch (e) {}
+    }
+
+    async function eliminarAviso(id) {
+      if (confirm("¿Eliminar este aviso programado?")) {
+        await fetch(`${API_URL}/avisos_clientes?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
+        cargarAlertas();
+      }
+    }
+
+    // ================= CONTACTOS CLIENTES =================
+    async function cargarClientesLista() {
+      const tbody = document.getElementById("tabla-clientes-body");
+      try {
+        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre`, { headers: HEADERS });
+        listaClientesData = await res.json() || [];
+        renderTablaClientes(listaClientesData);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">Error al cargar clientes.</td></tr>`;
+      }
+    }
+
+    function renderTablaClientes(clientes) {
+      const tbody = document.getElementById("tabla-clientes-body");
+      if (clientes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No se encontraron clientes.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = clientes.map(c => {
+        const vetado = c.estado === "vetado";
+        return `
+          <tr class="hover:bg-purple-50/50 transition">
+            <td class="p-3 font-bold text-purple-950">${c.nombre || "Sin nombre"}</td>
+            <td class="p-3 font-mono text-purple-900">${c.telefono || "N/A"}</td>
+            <td class="p-3"><span class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded font-bold">${c.warehouse_codigo || "N/A"}</span></td>
+            <td class="p-3 text-slate-500">${c.referido_por || "Ninguno"}</td>
+            <td class="p-3 text-center font-black text-purple-900">${c.puntos_promo1 || 0} pts</td>
+            <td class="p-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vetado ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                ${vetado ? '🚫 Vetado' : '✅ Activo'}
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              <button onclick="alternarVetoCliente('${c.id}', ${vetado})" class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${vetado ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-red-600 text-white hover:bg-red-700'}">
+                ${vetado ? 'Reactivar' : 'Vetar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filtrarClientesTabla() {
+      const q = document.getElementById("buscador-clientes").value.toLowerCase().trim();
+      const filtrados = listaClientesData.filter(c => 
+        (c.nombre && c.nombre.toLowerCase().includes(q)) ||
+        (c.telefono && c.telefono.toLowerCase().includes(q)) ||
+        (c.warehouse_codigo && c.warehouse_codigo.toLowerCase().includes(q))
+      );
+      renderTablaClientes(filtrados);
+    }
+
+    async function alternarVetoCliente(clienteId, estaVetado) {
+      const nuevoEstado = estaVetado ? "activo" : "vetado";
+      const accion = estaVetado ? "reactivar" : "VETAR";
+      if (!confirm(`¿Estás seguro de ${accion} a este cliente?`)) return;
+
+      try {
+        await fetch(`${API_URL}/clientes?id=eq.${clienteId}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({ estado: nuevoEstado })
+        });
+        cargarClientesLista();
+      } catch (e) {
+        alert("Error al actualizar cliente: " + e.message);
+      }
+    }
+
+    // ================= COCINA Y ENTREGAS =================
+    async function cargarCocina() {
+      const cont = document.getElementById("lista-pedidos-cocina");
+      try {
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.pendiente&order=created_at.desc`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
+
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos pendientes de preparación.</p>`;
+
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-purple-50/70 border-2 border-purple-200 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-purple-900 text-yellow-300 font-mono font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-extrabold text-sm">${p.plato_nombre || 'Plato'}</strong>
+                <span class="text-xs font-bold text-purple-700">Cant: ${p.cantidad || 1}</span>
+              </div>
+              <p class="text-xs text-slate-700 font-medium"><strong>Cliente:</strong> ${p.cliente_nombre || 'Cliente'} (${p.cliente_telefono || ''})</p>
+              <p class="text-xs text-purple-900 font-semibold mt-1">🥗 <strong>Contornos:</strong> ${p.contornos_texto || 'Estándar'}</p>
+            </div>
+            <button onclick="marcarPreparado(${p.id})" class="bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow">
+              Listo para Entrega ✓
+            </button>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }
+
+    async function marcarPreparado(id) {
+      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({ estado: "preparado" })
+      });
+      cargarCocina();
+      cargarEntregas();
+    }
+
+    async function cargarEntregas() {
+      const cont = document.getElementById("lista-entregas");
+      try {
+        const res = await fetch(`${API_URL}/pedidos?estado=eq.preparado&order=warehouse_codigo`, { headers: HEADERS });
+        const pedidos = await res.json() || [];
+
+        if (pedidos.length === 0) return cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay pedidos en cola de entrega.</p>`;
+
+        cont.innerHTML = pedidos.map(p => `
+          <div class="p-4 bg-yellow-50/60 border-2 border-yellow-300 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="bg-yellow-400 text-purple-950 font-black px-2 py-0.5 rounded text-xs">${p.warehouse_codigo || 'W1'}</span>
+                <strong class="text-purple-950 font-bold">${p.cliente_nombre || 'Cliente'}</strong>
+              </div>
+              <p class="text-xs text-slate-600">${p.plato_nombre || 'Plato'} - ${p.contornos_texto || ''}</p>
+            </div>
+            <button onclick="marcarEntregado(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2 rounded-xl transition shadow">
+              Entregado ✓
+            </button>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }
+
+    async function marcarEntregado(id) {
+      const operador = document.getElementById("admin-operador").value.trim() || "Repartidor";
+      await fetch(`${API_URL}/pedidos?id=eq.${id}`, {
+        method: "PATCH",
+        headers: HEADERS,
+        body: JSON.stringify({
+          estado: "entregado",
+          entregado_por: operador,
+          fecha_entrega_real: new Date().toISOString()
+        })
+      });
+      cargarEntregas();
+    }
+
+    // ================= CONFIGURAR ADMINISTRADORES =================
+    async function guardarAdmin() {
+      const idEditar = document.getElementById("admin-id-editar").value;
+      const nombre = document.getElementById("admin-nombre").value.trim();
+      const usuario = document.getElementById("admin-usuario").value.trim();
+      const rol = document.getElementById("admin-rol").value;
+      const pin = document.getElementById("admin-pin").value.trim();
+      const btn = document.getElementById("btn-admin");
+
+      if (!nombre || !usuario) return alert("Completa al menos el Nombre y el Teléfono/Usuario.");
+
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
       const payload = {
-        nombre: nombre,
-        telefono: telefono,
-        usuario: telefono,
-        rol: rol,
+        nombre,
+        telefono: usuario,
+        usuario,
+        rol,
         pin: pin || "1234"
       };
 
@@ -409,7 +1828,6 @@
         }
       } catch (err) {}
 
-      // Respaldo garantizado en localStorage
       let locales = JSON.parse(localStorage.getItem("sd_admins_backup") || "[]");
       const localObj = { ...payload, id: idEditar ? parseInt(idEditar) : Date.now() };
       if (idEditar) {
@@ -419,21 +1837,19 @@
       }
       localStorage.setItem("sd_admins_backup", JSON.stringify(locales));
 
-      alert(`✅ Administrador "${nombre}" guardado con éxito. Ya puedes iniciar sesión con tu teléfono o nombre y tu clave.`);
+      alert(`✅ Administrador "${nombre}" guardado con éxito.`);
       cancelarEdicionAdmin();
-      cargarAdmins();
-      btn.innerText = "Registrar Administrador";
+      cargarAdministradores();
+      btn.innerText = "Guardar";
       btn.disabled = false;
     }
 
-    async function cargarAdmins() {
-      const cont = document.getElementById("lista-admins");
+    async function cargarAdministradores() {
+      const cont = document.getElementById("lista-administradores");
       let admins = [];
       try {
         const res = await fetch(`${API_URL}/administradores?select=*&order=id.asc`, { headers: HEADERS });
-        if (res.ok) {
-          admins = await res.json() || [];
-        }
+        if (res.ok) admins = await res.json() || [];
       } catch (e) {}
 
       if (!admins.length) {
@@ -443,20 +1859,19 @@
       }
 
       if (!admins.length) {
-        cont.innerHTML = "<p class='text-slate-400 italic'>No hay administradores registrados en la base de datos.</p>";
+        cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay administradores registrados.</p>`;
         return;
       }
 
       cont.innerHTML = admins.map(a => `
-        <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 flex justify-between items-center">
+        <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl flex justify-between items-center text-xs">
           <div>
-            <span class="font-extrabold text-purple-950">${a.nombre}</span>
-            <span class="text-[10px] bg-purple-200 text-purple-900 font-bold px-2 py-0.5 rounded ml-2">${a.rol}</span>
-            <p class="text-[11px] text-purple-700 mt-0.5">📞 ${a.telefono || a.usuario || 'Sin teléfono'}</p>
+            <strong class="text-purple-950">${a.nombre}</strong> (${a.telefono || a.usuario})
+            <span class="bg-purple-800 text-yellow-300 text-[10px] px-2 py-0.5 rounded font-bold ml-2">${a.rol}</span>
           </div>
           <div class="flex gap-2">
             <button onclick='editarAdmin(${JSON.stringify(a)})' class="bg-yellow-400 text-purple-950 font-bold px-2.5 py-1 rounded-lg text-[11px]">Editar</button>
-            <button onclick="eliminarAdmin(${a.id})" class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-lg text-[11px]">Eliminar</button>
+            <button onclick="eliminarAdmin(${a.id})" class="text-red-600 font-bold hover:underline">Eliminar</button>
           </div>
         </div>
       `).join("");
@@ -468,7 +1883,7 @@
       document.getElementById("admin-usuario").value = a.telefono || a.usuario || "";
       document.getElementById("admin-rol").value = a.rol || "Super Admin";
       document.getElementById("admin-pin").value = a.pin || "";
-      document.getElementById("btn-admin").innerText = "Actualizar Administrador";
+      document.getElementById("btn-admin").innerText = "Actualizar";
       document.getElementById("btn-cancelar-admin").classList.remove("hidden");
     }
 
@@ -478,7 +1893,7 @@
       document.getElementById("admin-usuario").value = "";
       document.getElementById("admin-rol").value = "Super Admin";
       document.getElementById("admin-pin").value = "";
-      document.getElementById("btn-admin").innerText = "Registrar Administrador";
+      document.getElementById("btn-admin").innerText = "Guardar";
       document.getElementById("btn-cancelar-admin").classList.add("hidden");
     }
 
@@ -492,209 +1907,8 @@
       locales = locales.filter(a => String(a.id) !== String(id));
       localStorage.setItem("sd_admins_backup", JSON.stringify(locales));
 
-      cargarAdmins();
+      cargarAdministradores();
     }
-
-    // --- WAREHOUSES ---
-    async function cargarWarehouses() {
-      try {
-        const res = await fetch(`${API_URL}/warehouses?select=*&order=codigo`, { headers: HEADERS });
-        listaWarehousesGlobal = await res.json() || [];
-        const cont = document.getElementById("lista-warehouses");
-        if (!listaWarehousesGlobal.length) return cont.innerHTML = "No hay warehouses.";
-        cont.innerHTML = listaWarehousesGlobal.map(w => `
-          <span class="bg-purple-100 border border-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
-            <strong>${w.codigo}</strong>: ${w.nombre}
-            <button onclick="editarWh(${w.id})" class="text-purple-700 font-bold underline text-[11px]">✏️ Editar</button>
-          </span>
-        `).join("");
-      } catch (e) {}
-    }
-
-    async function guardarWarehouse() {
-      const id = document.getElementById("wh-id-editar").value;
-      const codigo = document.getElementById("wh-codigo").value.trim();
-      const nombre = document.getElementById("wh-nombre").value.trim();
-      const direccion = document.getElementById("wh-direccion").value.trim();
-      if (!codigo || !nombre) return alert("Completa código y nombre.");
-
-      await fetch(id ? `${API_URL}/warehouses?id=eq.${id}` : `${API_URL}/warehouses`, {
-        method: id ? "PATCH" : "POST",
-        headers: HEADERS,
-        body: JSON.stringify(id ? { codigo, nombre, direccion } : [{ codigo, nombre, direccion }])
-      });
-      cancelarEdicionWh();
-      cargarWarehouses();
-    }
-
-    function editarWh(id) {
-      const w = listaWarehousesGlobal.find(x => x.id === id);
-      if (!w) return;
-      document.getElementById("wh-id-editar").value = w.id;
-      document.getElementById("wh-codigo").value = w.codigo;
-      document.getElementById("wh-nombre").value = w.nombre;
-      document.getElementById("wh-direccion").value = w.direccion || "";
-      document.getElementById("btn-wh").innerText = "Actualizar";
-      document.getElementById("btn-cancelar-wh").classList.remove("hidden");
-    }
-
-    function cancelarEdicionWh() {
-      document.getElementById("wh-id-editar").value = "";
-      document.getElementById("wh-codigo").value = "";
-      document.getElementById("wh-nombre").value = "";
-      document.getElementById("wh-direccion").value = "";
-      document.getElementById("btn-wh").innerText = "Guardar Warehouse";
-      document.getElementById("btn-cancelar-wh").classList.add("hidden");
-    }
-
-    // --- CONTORNOS ---
-    async function cargarContornos() {
-      try {
-        const res = await fetch(`${API_URL}/contornos?select=*&order=codigo`, { headers: HEADERS });
-        listaContornosGlobal = await res.json() || [];
-        const cont = document.getElementById("lista-contornos");
-        if (!listaContornosGlobal.length) return cont.innerHTML = "No hay contornos.";
-        cont.innerHTML = listaContornosGlobal.map(c => `
-          <span class="bg-yellow-50 border border-yellow-200 text-purple-900 px-2.5 py-1.5 rounded-lg flex items-center gap-2">
-            <strong>${c.codigo}</strong>: ${c.nombre}
-            <button onclick="editarContorno(${c.id})" class="text-purple-800 font-bold underline text-[11px]">✏️ Editar</button>
-          </span>
-        `).join("");
-      } catch (e) {}
-    }
-
-    async function guardarContorno() {
-      const id = document.getElementById("contorno-id-editar").value;
-      const codigo = document.getElementById("contorno-codigo").value.trim();
-      const nombre = document.getElementById("contorno-nombre").value.trim();
-      const descripcion = document.getElementById("contorno-desc").value.trim();
-      if (!codigo || !nombre) return alert("Completa código y nombre.");
-
-      await fetch(id ? `${API_URL}/contornos?id=eq.${id}` : `${API_URL}/contornos`, {
-        method: id ? "PATCH" : "POST",
-        headers: HEADERS,
-        body: JSON.stringify(id ? { codigo, nombre, descripcion } : [{ codigo, nombre, descripcion }])
-      });
-      cancelarEdicionContorno();
-      cargarContornos();
-    }
-
-    function editarContorno(id) {
-      const c = listaContornosGlobal.find(x => x.id === id);
-      if (!c) return;
-      document.getElementById("contorno-id-editar").value = c.id;
-      document.getElementById("contorno-codigo").value = c.codigo;
-      document.getElementById("contorno-nombre").value = c.nombre;
-      document.getElementById("contorno-desc").value = c.descripcion || "";
-      document.getElementById("btn-contorno").innerText = "Actualizar";
-      document.getElementById("btn-cancelar-contorno").classList.remove("hidden");
-    }
-
-    function cancelarEdicionContorno() {
-      document.getElementById("contorno-id-editar").value = "";
-      document.getElementById("contorno-codigo").value = "";
-      document.getElementById("contorno-nombre").value = "";
-      document.getElementById("contorno-desc").value = "";
-      document.getElementById("btn-contorno").innerText = "Guardar Contorno";
-      document.getElementById("btn-cancelar-contorno").classList.add("hidden");
-    }
-
-    // --- PLATOS ---
-    async function cargarPlatos() {
-      try {
-        const res = await fetch(`${API_URL}/platos?select=*&order=codigo`, { headers: HEADERS });
-        listaPlatosGlobal = await res.json() || [];
-        const cont = document.getElementById("lista-platos-tabla");
-        if (!listaPlatosGlobal.length) return cont.innerHTML = "No hay platos.";
-        cont.innerHTML = listaPlatosGlobal.map(p => `
-          <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200 flex justify-between items-center">
-            <div>
-              <strong>${p.codigo}</strong> - ${p.nombre}
-              <span class="text-xs text-purple-700 ml-2 font-bold">$${p.precio}</span>
-              <span class="text-[11px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded ml-2">Stock: ${p.stock ?? 50}</span>
-            </div>
-          </div>
-        `).join("");
-      } catch (e) {}
-    }
-
-    // --- DÍAS ---
-    function generarBotonesDias() {
-      const cont = document.getElementById("dias-botones");
-      cont.innerHTML = DIAS.map(d => `
-        <button onclick="seleccionarDia('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${d === diaActual ? 'bg-purple-800 text-white shadow' : 'bg-purple-100 text-purple-900 hover:bg-purple-200'}">
-          ${d}
-        </button>
-      `).join("");
-      seleccionarDia(diaActual);
-    }
-
-    async function seleccionarDia(d) {
-      diaActual = d;
-      generarBotonesDias();
-      document.getElementById("dia-seleccionado-titulo").innerText = `Platos asignados para el ${d}:`;
-      try {
-        const res = await fetch(`${API_URL}/menu_dias?dia=eq.${d}&select=*,platos(*)`, { headers: HEADERS });
-        const asignados = await res.json() || [];
-        const cont = document.getElementById("platos-dia-activos");
-        if (!asignados.length) return cont.innerHTML = "<p class='text-slate-400 italic text-xs'>No hay platos para este día.</p>";
-        cont.innerHTML = asignados.map(a => `
-          <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-xl flex justify-between items-center text-xs">
-            <div>
-              <p class="font-extrabold text-purple-950">${a.platos?.nombre || 'Plato'}</p>
-              <span class="text-[10px] text-purple-700 font-mono">Cód: ${a.platos?.codigo || ''}</span>
-            </div>
-            <button onclick="quitarPlatoDeDia(${a.id})" class="text-red-600 font-bold hover:underline text-[11px]">Quitar</button>
-          </div>
-        `).join("");
-      } catch (e) {}
-    }
-
-    async function quitarPlatoDeDia(id) {
-      await fetch(`${API_URL}/menu_dias?id=eq.${id}`, { method: "DELETE", headers: HEADERS });
-      seleccionarDia(diaActual);
-    }
-
-    // --- CLIENTES ---
-    async function cargarClientes() {
-      try {
-        const res = await fetch(`${API_URL}/clientes?select=*&order=nombre.asc`, { headers: HEADERS });
-        const clientes = await res.json() || [];
-        const tbody = document.getElementById("tabla-clientes");
-        if (!clientes.length) return tbody.innerHTML = "<tr><td colspan='5' class='p-4 text-center'>No hay clientes.</td></tr>";
-        tbody.innerHTML = clientes.map(c => `
-          <tr class="hover:bg-purple-50/50">
-            <td class="p-2.5 font-bold">${c.nombre}</td>
-            <td class="p-2.5">${c.telefono}</td>
-            <td class="p-2.5 font-mono">${c.warehouse_codigo || 'N/A'}</td>
-            <td class="p-2.5 font-bold text-yellow-600">${c.puntos_referido || 0} pts</td>
-            <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.vetado ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${c.vetado ? 'Vetado' : 'Activo'}</span></td>
-          </tr>
-        `).join("");
-      } catch (e) {}
-    }
-
-    // --- NAVEGACIÓN ---
-    function cambiarPestana(idTab) {
-      ["tab-catalogos", "tab-menu-dias", "tab-cocina", "tab-entregas", "tab-reporte", "tab-alertas", "tab-clientes", "tab-admins"].forEach(id => {
-        const el = document.getElementById(id);
-        const btn = document.getElementById("btn-" + id);
-        if (el) el.classList.toggle("hidden", id !== idTab);
-        if (btn) {
-          if (id === idTab) {
-            btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-purple-800 text-white whitespace-nowrap transition shadow";
-          } else {
-            btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl text-purple-700 hover:bg-purple-100 whitespace-nowrap transition";
-          }
-        }
-      });
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      if (sessionStorage.getItem("sd_admin_autenticado") === "true") {
-        mostrarPanelPrincipal(sessionStorage.getItem("sd_admin_nombre"));
-      }
-    });
   </script>
 </body>
 </html>
