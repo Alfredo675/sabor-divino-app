@@ -14,9 +14,11 @@
 
   <!-- BARRA SUPERIOR -->
   <header class="bg-purple-900 text-white shadow-md sticky top-0 z-50 border-b-2 border-yellow-400">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-yellow-400 text-purple-950 rounded-xl flex items-center justify-center font-black text-lg shadow">SD</div>
+        <div class="w-12 h-12 flex items-center justify-center">
+          <img src="https://nova-cdn.ace.ai/uploads/0c67fac2-914f-11f1-80e5-ea8bac6ec940/5fcb4dfd84381304.png" alt="Sabor Divino" class="w-full h-full object-contain rounded-xl shadow-sm" />
+        </div>
         <div>
           <h1 class="text-xl font-black tracking-wide flex items-center gap-2">SABOR DIVINO</h1>
           <p class="text-xs text-yellow-300 font-semibold">Tu Menú Ejecutivo Diario</p>
@@ -69,7 +71,7 @@
           <span id="promo1-puntos-badge" class="bg-yellow-400 text-purple-950 text-xs font-black px-2 py-0.5 rounded-full">0/7 pts</span>
         </div>
         <p class="text-[11px] text-slate-600 leading-snug">
-          Por cada 7 amigos que se registren con tu teléfono y hagan su primera compra, ganas <strong>1 Plato Ejecutivo Gratis ($14.99 desc.)</strong>.
+          Por cada 7 amigos que se registren con tu teléfono y hagan su primera compra, ganas <strong>1 Plato Ejecutivo Gratis ($13.99 desc.)</strong>.
         </p>
         <div class="mt-2.5 pt-2 border-t border-purple-100 flex justify-between items-center text-[11px]">
           <span class="text-purple-800 font-bold">Puntos acumulados: <strong id="p1-concluidos-txt" class="text-purple-950">0</strong></span>
@@ -99,7 +101,7 @@
         <p class="text-xs text-purple-700 font-medium">Bebida y delivery incluidos en todos los pedidos.</p>
       </div>
       <span class="bg-yellow-400 text-purple-950 text-xs font-black px-3 py-1 rounded-full shadow-sm">
-        ✨ Plato Ejecutivo: $14.99 + Tax
+        ✨ Plato Ejecutivo: $13.99 + Tax
       </span>
     </div>
 
@@ -471,8 +473,8 @@
         }
 
         container.innerHTML = listaPlatosActivos.map(p => {
-          const precioNum = parseFloat(p.precio) || 14.99;
-          const esEsp = precioNum !== 14.99;
+          const precioNum = parseFloat(p.precio) || 13.99;
+          const esEsp = precioNum !== 13.99;
           const stock = p.stock !== undefined ? p.stock : 50;
           const agotado = stock <= 0;
 
@@ -818,12 +820,11 @@
 
           if (freq === 'habiles' && !esDiaHabil) return false;
 
-          // Regla matemática: Cada N días
           if (freq === 'cada_n_dias' && fIni) {
             const diffTiempo = ahora.getTime() - fIni.getTime();
             const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
             if (diffDias % intervaloDias !== 0) {
-              return false; // No le toca hoy
+              return false;
             }
           }
 
@@ -884,7 +885,7 @@
 
       platoActualModal = plato;
       document.getElementById("modal-plato-nombre").innerText = `${plato.nombre} (${plato.codigo})`;
-      const precioNum = parseFloat(plato.precio) || 14.99;
+      const precioNum = parseFloat(plato.precio) || 13.99;
       document.getElementById("modal-plato-precio").innerText = `$${precioNum.toFixed(2)} + Tax (Delivery y bebida incluidos)`;
 
       document.getElementById("pedido-resumen-nombre").innerText = `${clienteActual.nombre} ${clienteActual.apellido || ''} (${clienteActual.telefono})`;
@@ -1003,7 +1004,7 @@
         contornosTexto = sel.join(", ");
       }
 
-      const precioUnit = parseFloat(platoActualModal.precio) || 14.99;
+      const precioUnit = parseFloat(platoActualModal.precio) || 13.99;
       const subtotalItem = precioUnit * cantidad;
 
       carritoPedidos.push({
@@ -1051,7 +1052,7 @@
       let descuentoPromo1 = 0;
 
       if (clienteActual && (clienteActual.puntos_promo1 || 0) >= 7 && totalPlatos > 0) {
-        descuentoPromo1 = 14.99;
+        descuentoPromo1 = 13.99;
         subtotal = Math.max(0, subtotal - descuentoPromo1);
       }
 
@@ -1070,7 +1071,7 @@
       if (totalPlatos === 0) {
         resTxt.innerText = "Recibo vacío — Toca 'Pedir Almuerzo' para agregar";
       } else {
-        resTxt.innerText = `${totalPlatos} plato${totalPlatos > 1 ? 's' : ''} ${descuentoPromo1 > 0 ? '(✨ -$14.99 Gratis)' : ''}`;
+        resTxt.innerText = `${totalPlatos} plato${totalPlatos > 1 ? 's' : ''} ${descuentoPromo1 > 0 ? '(✨ -$13.99 Gratis)' : ''}`;
       }
 
       const lista = document.getElementById("carrito-items-lista");
@@ -1226,8 +1227,7 @@
                 await fetch(`${API_URL}/platos?id=eq.${item.platoId}`, {
                   method: "PATCH",
                   headers: HEADERS,
-                  body: JSON.stringify({ stock: nuevoStock })
-                });
+                  body: JSON.stringify({ stock: nuevoStock })\n                });
 
                 if (nuevoStock < 3) {
                   await fetch(`${API_URL}/alertas_operativas`, {
