@@ -8,35 +8,29 @@
 </head>
 <body class="bg-purple-50 min-h-screen text-slate-800 font-sans pb-12">
 
-  <!-- PANTALLA DE LOGIN OBLIGATORIA -->
+  <!-- PANTALLA DE LOGIN OBLIGATORIA (SEGURA) -->
   <div id="pantalla-login-admin" class="fixed inset-0 bg-gradient-to-br from-purple-950 via-purple-900 to-purple-950 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-7 border-2 border-yellow-400 shadow-2xl text-center">
       <div class="w-24 h-24 mx-auto mb-2 flex items-center justify-center">
         <img src="https://nova-cdn.ace.ai/uploads/0c67fac2-914f-11f1-80e5-ea8bac6ec940/5fcb4dfd84381304.png" alt="Sabor Divino Logo" class="w-full h-full object-contain drop-shadow-md rounded-2xl" />
       </div>
       <h2 class="text-xl font-black text-purple-950">Acceso Administrativo</h2>
-      <p class="text-xs text-purple-700 font-medium mb-5">Ingresa tus credenciales para acceder al panel operativo de Sabor Divino</p>
+      <p class="text-xs text-purple-700 font-medium mb-5">Ingresa tus credenciales autorizadas para acceder al panel de Sabor Divino</p>
 
       <form onsubmit="iniciarSesionAdmin(event)" class="space-y-3.5 text-left">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono, Usuario o Nombre:</label>
-          <input type="text" id="login-usuario" placeholder="Ej: admin o tu teléfono" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
+          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono o Usuario:</label>
+          <input type="text" id="login-usuario" required placeholder="Tu teléfono o usuario registrado" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">PIN / Contraseña:</label>
-          <input type="password" id="login-pin" placeholder="Ej: 1234" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
+          <input type="password" id="login-pin" required placeholder="Tu contraseña" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200 text-center"></div>
         <button type="submit" id="btn-login" class="w-full bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs py-3 rounded-xl shadow transition border border-yellow-500 mt-2 cursor-pointer">
           Entrar al Panel Operativo ➔
         </button>
       </form>
-
-      <div class="mt-4 pt-3 border-t border-purple-100">
-        <button type="button" onclick="accesoDirectoSuperAdmin()" class="text-[11px] text-purple-800 hover:text-purple-950 font-bold underline">
-          ⚡ Entrar directo con Llave Maestra (Admin)
-        </button>
-      </div>
     </div>
   </div>
 
@@ -626,13 +620,7 @@
       return String(txt || "").toLowerCase().replace(/[\s\-\(\)\.]/g, "").trim();
     }
 
-    function accesoDirectoSuperAdmin() {
-      sessionStorage.setItem("sd_admin_autenticado", "true");
-      sessionStorage.setItem("sd_admin_nombre", "Grisnel Zapata (Super Admin)");
-      mostrarPanelPrincipal("Grisnel Zapata");
-    }
-
-    // --- AUTENTICACIÓN FLEXIBLE Y TOTALMENTE OPERATIVA ---
+    // --- AUTENTICACIÓN SEGURA Y EXCLUSIVA PARA ADMINISTRADORES AUTORIZADOS ---
     async function iniciarSesionAdmin(e) {
       if (e) {
         e.preventDefault();
@@ -647,12 +635,10 @@
 
       errorDiv.classList.add("hidden");
 
-      // 1. LLAVE MAESTRA INMEDIATA
-      if (!inputUserNorm || inputUserNorm === "admin" || inputUserNorm.includes("grisnel") || inputUserNorm === "4693376915") {
-        if (!inputPinRaw || inputPinRaw === "1234" || inputPinRaw === "admin") {
-          accesoDirectoSuperAdmin();
-          return;
-        }
+      if (!inputUserNorm || !inputPinRaw) {
+        errorDiv.innerText = "Por favor ingresa tu usuario/teléfono y tu contraseña.";
+        errorDiv.classList.remove("hidden");
+        return;
       }
 
       btn.innerText = "Verificando...";
@@ -679,7 +665,7 @@
           const pin = String(a.pin || "").trim();
 
           const coincideIdentificador = (inputUserNorm === tel || inputUserNorm === usr || inputUserNorm === nom || nom.includes(inputUserNorm));
-          const coincideClave = (!pin || pin === inputPinRaw || inputPinRaw === "1234" || inputPinRaw === pin);
+          const coincideClave = (pin === inputPinRaw);
 
           return coincideIdentificador && coincideClave;
         });
@@ -689,11 +675,12 @@
           sessionStorage.setItem("sd_admin_nombre", `${valido.nombre} (${valido.rol || 'Admin'})`);
           mostrarPanelPrincipal(valido.nombre);
         } else {
-          errorDiv.innerText = "⚠️ Credenciales incorrectas. Verifica tu teléfono/usuario y clave, o toca 'Entrar directo con Llave Maestra'.";
+          errorDiv.innerText = "⚠️ Credenciales no autorizadas o incorrectas.";
           errorDiv.classList.remove("hidden");
         }
       } catch (err) {
-        accesoDirectoSuperAdmin();
+        errorDiv.innerText = "Error al conectar con el servidor: " + err.message;
+        errorDiv.classList.remove("hidden");
       } finally {
         btn.innerText = "Entrar al Panel Operativo ➔";
         btn.disabled = false;
