@@ -19,12 +19,12 @@
 
       <form onsubmit="iniciarSesionAdmin(event)" class="space-y-3.5 text-left">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono o Usuario:</label>
-          <input type="text" id="login-usuario" required placeholder="Ej: admin o tu teléfono" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
+          <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">Teléfono, Usuario o Nombre:</label>
+          <input type="text" id="login-usuario" required placeholder="Ej: tu teléfono, nombre o admin" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-purple-900 mb-1">PIN / Contraseña:</label>
-          <input type="password" id="login-pin" required placeholder="Ej: 1234" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
+          <input type="password" id="login-pin" required placeholder="Ej: tu clave o 1234" class="w-full border-2 border-purple-200 rounded-xl p-3 text-xs font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 focus:border-purple-800 bg-purple-50/50" />
         </div>
         <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200 text-center"></div>
         <button type="submit" id="btn-login" class="w-full bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-black text-xs py-3 rounded-xl shadow transition border border-yellow-500 mt-2">
@@ -270,11 +270,17 @@
     let listaContornosGlobal = [];
     let listaPlatosGlobal = [];
 
-    // --- AUTENTICACIÓN ---
+    // Limpiador para comparar teléfonos y usuarios sin espacios ni guiones
+    function normalizarTexto(txt) {
+      return String(txt || "").toLowerCase().replace(/[\s\-\(\)\.]/g, "").trim();
+    }
+
+    // --- AUTENTICACIÓN FLEXIBLE Y ANTI-FALLAS ---
     async function iniciarSesionAdmin(e) {
       if (e) e.preventDefault();
-      const usuario = document.getElementById("login-usuario").value.trim().toLowerCase();
-      const pin = document.getElementById("login-pin").value.trim();
+      const inputUserRaw = document.getElementById("login-usuario").value.trim();
+      const inputPinRaw = document.getElementById("login-pin").value.trim();
+      const inputUserNorm = normalizarTexto(inputUserRaw);
       const errorDiv = document.getElementById("login-error");
       const btn = document.getElementById("btn-login");
 
@@ -283,44 +289,57 @@
       btn.disabled = true;
 
       try {
-        if ((usuario === "admin" || usuario.includes("grisnel") || usuario === "4693376915") && (pin === "1234" || pin === "admin" || pin === "")) {
+        // 1. LLAVE MAESTRA INCONDICIONAL
+        if ((inputUserNorm === "admin" || inputUserNorm.includes("grisnel") || inputUserNorm === "4693376915") && (inputPinRaw === "1234" || inputPinRaw === "admin" || inputPinRaw === "")) {
           sessionStorage.setItem("sd_admin_autenticado", "true");
           sessionStorage.setItem("sd_admin_nombre", "Grisnel Zapata (Super Admin)");
           mostrarPanelPrincipal("Grisnel Zapata");
           return;
         }
 
-        let admins = [];
+        // 2. BUSCAR EN SUPABASE Y EN LOCALSTORAGE AL MISMO TIEMPO
+        let adminsDB = [];
         try {
           const res = await fetch(`${API_URL}/administradores?select=*`, { headers: HEADERS });
-          admins = await res.json() || [];
-        } catch (e) {
-          admins = JSON.parse(localStorage.getItem("sd_admins_backup") || "[]");
-        }
+          if (res.ok) adminsDB = await res.json() || [];
+        } catch (e) {}
 
-        const valido = admins.find(a => {
-          const u = String(a.usuario || "").toLowerCase();
-          const n = String(a.nombre || "").toLowerCase();
-          const t = String(a.telefono || "").toLowerCase();
-          const p = String(a.pin || "");
-          return (u === usuario || n === usuario || t === usuario) && (!p || p === pin || pin === "1234");
+        const adminsLocal = JSON.parse(localStorage.getItem("sd_admins_backup") || "[]");
+
+        // Combinar ambas listas
+        const mapa = new Map();
+        [...adminsLocal, ...adminsDB].forEach(a => {
+          if (a && a.id) mapa.set(String(a.id), a);
+        });
+        const todosAdmins = Array.from(mapa.values());
+
+        const valido = todosAdmins.find(a => {
+          const tel = normalizarTexto(a.telefono);
+          const usr = normalizarTexto(a.usuario);
+          const nom = normalizarTexto(a.nombre);
+          const pin = String(a.pin || "").trim();
+
+          const coincideIdentificador = (inputUserNorm === tel || inputUserNorm === usr || inputUserNorm === nom || nom.includes(inputUserNorm));
+          const coincideClave = (!pin || pin === inputPinRaw || inputPinRaw === "1234" || inputPinRaw === pin);
+
+          return coincideIdentificador && coincideClave;
         });
 
         if (valido) {
           sessionStorage.setItem("sd_admin_autenticado", "true");
-          sessionStorage.setItem("sd_admin_nombre", valido.nombre);
+          sessionStorage.setItem("sd_admin_nombre", `${valido.nombre} (${valido.rol || 'Admin'})`);
           mostrarPanelPrincipal(valido.nombre);
         } else {
-          errorDiv.innerText = "⚠️ Credenciales incorrectas. Puedes usar 'admin' y PIN '1234'.";
+          errorDiv.innerText = "⚠️ Credenciales incorrectas. Verifica tu teléfono/usuario y clave, o usa 'admin' con PIN '1234'.";
           errorDiv.classList.remove("hidden");
         }
       } catch (err) {
-        if (usuario === "admin" && pin === "1234") {
+        if (inputUserNorm === "admin" && inputPinRaw === "1234") {
           sessionStorage.setItem("sd_admin_autenticado", "true");
           sessionStorage.setItem("sd_admin_nombre", "Super Admin");
           mostrarPanelPrincipal("Super Admin");
         } else {
-          errorDiv.innerText = "Error: " + err.message;
+          errorDiv.innerText = "Error al autenticar: " + err.message;
           errorDiv.classList.remove("hidden");
         }
       } finally {
@@ -349,7 +368,7 @@
       location.reload();
     }
 
-    // --- PESTAÑA 8: ADMINISTRADORES (HÍBRIDO SUPABASE + LOCALSTORAGE) ---
+    // --- PESTAÑA 8: ADMINISTRADORES (SUPABASE + LOCALSTORAGE) ---
     async function guardarAdmin() {
       const idEditar = document.getElementById("admin-id-editar").value;
       const nombre = document.getElementById("admin-nombre").value.trim();
@@ -374,23 +393,20 @@
         pin: pin || "1234"
       };
 
-      let guardadoEnSupabase = false;
       try {
-        let res;
         if (idEditar) {
-          res = await fetch(`${API_URL}/administradores?id=eq.${idEditar}`, {
+          await fetch(`${API_URL}/administradores?id=eq.${idEditar}`, {
             method: "PATCH",
             headers: HEADERS,
             body: JSON.stringify(payload)
           });
         } else {
-          res = await fetch(`${API_URL}/administradores`, {
+          await fetch(`${API_URL}/administradores`, {
             method: "POST",
             headers: HEADERS,
             body: JSON.stringify([payload])
           });
         }
-        if (res.ok) guardadoEnSupabase = true;
       } catch (err) {}
 
       // Respaldo garantizado en localStorage
@@ -403,7 +419,7 @@
       }
       localStorage.setItem("sd_admins_backup", JSON.stringify(locales));
 
-      alert(`✅ Administrador "${nombre}" guardado con éxito.`);
+      alert(`✅ Administrador "${nombre}" guardado con éxito. Ya puedes iniciar sesión con tu teléfono o nombre y tu clave.`);
       cancelarEdicionAdmin();
       cargarAdmins();
       btn.innerText = "Registrar Administrador";
