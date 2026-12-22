@@ -105,7 +105,7 @@
       </span>
     </div>
 
-    <!-- CONTENEDOR DE PLATOS -->
+    <!-- CONTENEDOR DE PLATOS (ORGANIZADO: PRIMERO EJECUTIVOS, DESPUÉS ESPECIALES) -->
     <div id="menu-container" class="space-y-6 mb-8">
       <div class="bg-white rounded-2xl p-8 text-center border-2 border-purple-200 text-purple-800 font-bold shadow-sm">
         Cargando menú fresco...
@@ -208,7 +208,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-purple-900 mb-1">Cantidad de platos:</label>
-          <input type="number" id="pedido-cantidad" value="1" min="1" max="20" class="w-24 border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400" />
+          <input type="number" id="pedido-cantidad" value="1" min="1" max="20" class="w-24 border-2 border-purple-200 bg-purple-50/40 rounded-xl p-2.5 text-xs text-purple-950 font-bold focus:ring-2 focus:ring-yellow-400" />
         </div>
       </div>
 
@@ -359,6 +359,17 @@
       return str ? String(str).replace(/\D/g, '').slice(0, 10) : "";
     }
 
+    // CLASIFICACIÓN REAL:
+    // Platos Especiales son únicamente los que superan $15.00 (ej: $18.99) o tienen 'especial' en su código/nombre.
+    function esPlatoEspecialReal(p) {
+      const precioNum = parseFloat(p.precio) || 13.99;
+      const nom = String(p.nombre || "").toLowerCase();
+      const cod = String(p.codigo || "").toLowerCase();
+      if (precioNum > 15.00) return true;
+      if (nom.includes("especial") || cod.includes("espp") || cod.includes("esp")) return true;
+      return false;
+    }
+
     window.onload = async function() {
       recuperarSesionCliente();
       recuperarCarrito();
@@ -427,7 +438,8 @@
     }
 
     function generarTarjetaPlatoHTML(p, esEspecial) {
-      const precioNum = parseFloat(p.precio) || 13.99;
+      // Precio oficial ejecutivo es $13.99, especiales mantienen su precio
+      const precioNum = esEspecial ? (parseFloat(p.precio) || 18.99) : 13.99;
       const stock = p.stock !== undefined ? p.stock : 50;
       const agotado = stock <= 0;
 
@@ -524,26 +536,21 @@
           return;
         }
 
-        // CLASIFICAR: 1) PLATOS EJECUTIVOS ($13.99) Y 2) PLATOS ESPECIALES (PRECIO DIFERENTE O ESPECIAL)
-        const ejecutivos = listaPlatosActivos.filter(p => {
-          const pr = parseFloat(p.precio) || 13.99;
-          return pr === 13.99;
-        });
-
-        const especiales = listaPlatosActivos.filter(p => {
-          const pr = parseFloat(p.precio) || 13.99;
-          return pr !== 13.99;
-        });
+        // CLASIFICAR CORRECTAMENTE:
+        // 1) Platos Ejecutivos: Todo el menú normal regular ($13.99).
+        // 2) Platos Especiales: Platos gourmet identificados como especiales (Arroz Chino Especial, etc.).
+        const ejecutivos = listaPlatosActivos.filter(p => !esPlatoEspecialReal(p));
+        const especiales = listaPlatosActivos.filter(p => esPlatoEspecialReal(p));
 
         let htmlFinal = "";
 
-        // SECCIÓN 1: PLATOS EJECUTIVOS
+        // SECCIÓN 1: PLATOS EJECUTIVOS (PRIMERO)
         if (ejecutivos.length > 0) {
           htmlFinal += `
             <div>
               <div class="flex items-center gap-2 mb-3">
-                <span class="bg-purple-900 text-yellow-300 text-xs font-black px-2.5 py-1 rounded-lg uppercase tracking-wide">🍱 Platos Ejecutivos</span>
-                <span class="text-xs text-purple-800 font-bold">$13.99 + Tax</span>
+                <span class="bg-purple-900 text-yellow-300 text-xs font-black px-3 py-1 rounded-lg uppercase tracking-wide shadow-sm">🍱 Platos Ejecutivos</span>
+                <span class="text-xs text-purple-800 font-extrabold">$13.99 + Tax (Bebida y delivery incluidos)</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 ${ejecutivos.map(p => generarTarjetaPlatoHTML(p, false)).join("")}
@@ -552,13 +559,13 @@
           `;
         }
 
-        // SECCIÓN 2: PLATOS ESPECIALES
+        // SECCIÓN 2: PLATOS ESPECIALES (DESPUÉS)
         if (especiales.length > 0) {
           htmlFinal += `
-            <div class="pt-4 border-t-2 border-dashed border-yellow-300">
+            <div class="pt-6 border-t-2 border-dashed border-yellow-300">
               <div class="flex items-center gap-2 mb-3">
-                <span class="bg-yellow-400 text-purple-950 text-xs font-black px-2.5 py-1 rounded-lg uppercase tracking-wide shadow-sm">⭐ Platos Especiales</span>
-                <span class="text-xs text-amber-800 font-bold">Edición Gourmet Seleccionada</span>
+                <span class="bg-yellow-400 text-purple-950 text-xs font-black px-3 py-1 rounded-lg uppercase tracking-wide shadow-sm">⭐ Platos Especiales</span>
+                <span class="text-xs text-amber-900 font-bold">Edición Gourmet Seleccionada</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 ${especiales.map(p => generarTarjetaPlatoHTML(p, true)).join("")}
@@ -941,8 +948,10 @@
       if (!plato) return;
 
       platoActualModal = plato;
-      document.getElementById("modal-plato-nombre").innerText = `${plato.nombre} (${plato.codigo})`;
-      const precioNum = parseFloat(plato.precio) || 13.99;
+      const esEsp = esPlatoEspecialReal(plato);
+      const precioNum = esEsp ? (parseFloat(plato.precio) || 18.99) : 13.99;
+
+      document.getElementById("modal-plato-nombre").innerText = `${plato.nombre} (${plato.codigo}) ${esEsp ? '⭐' : ''}`;
       document.getElementById("modal-plato-precio").innerText = `$${precioNum.toFixed(2)} + Tax (Delivery y bebida incluidos)`;
 
       document.getElementById("pedido-resumen-nombre").innerText = `${clienteActual.nombre} ${clienteActual.apellido || ''} (${clienteActual.telefono})`;
@@ -1061,7 +1070,8 @@
         contornosTexto = sel.join(", ");
       }
 
-      const precioUnit = parseFloat(platoActualModal.precio) || 13.99;
+      const esEsp = esPlatoEspecialReal(platoActualModal);
+      const precioUnit = esEsp ? (parseFloat(platoActualModal.precio) || 18.99) : 13.99;
       const subtotalItem = precioUnit * cantidad;
 
       carritoPedidos.push({
