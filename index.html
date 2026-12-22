@@ -87,7 +87,7 @@
           📅 Selecciona la fecha para recibir tu almuerzo:
         </label>
         <span class="text-[11px] bg-yellow-100 text-purple-950 font-black px-2 py-0.5 rounded-full border border-yellow-300">
-          Límite de pedidos y cambios: hasta 16 horas antes de la entrega
+          Límite de pedidos y cambios: hasta las 9:00 AM del día de entrega
         </span>
       </div>
       <div class="flex flex-wrap gap-2" id="botones-dias-menu"></div>
@@ -369,6 +369,7 @@
       if (clienteActual) cargarEstadoPromocionesCliente();
     };
 
+    // NUEVA REGLA: CORTE A LAS 9:00 AM DEL DÍA DE ENTREGA
     function calcularProximosDias() {
       const ahora = new Date();
       listaDiasDisponibles = [];
@@ -377,12 +378,13 @@
         const fechaTarget = new Date(ahora.getTime());
         fechaTarget.setDate(ahora.getDate() + i);
 
-        const horaEntrega = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 11, 0, 0);
-        const horaLimiteCorte = new Date(horaEntrega.getTime() - (16 * 60 * 60 * 1000));
+        // 9:00 AM del día de entrega
+        const horaLimiteCorte = new Date(fechaTarget.getFullYear(), fechaTarget.getMonth(), fechaTarget.getDate(), 9, 0, 0);
 
         let fechaEfectiva = fechaTarget;
         let esParaSemanaSiguiente = false;
 
+        // Si es el mismo día y ya pasaron las 9:00 AM, pasa a la próxima semana
         if (i === 0 && ahora.getTime() >= horaLimiteCorte.getTime()) {
           fechaEfectiva = new Date(fechaTarget.getTime() + (7 * 24 * 60 * 60 * 1000));
           esParaSemanaSiguiente = true;
@@ -434,10 +436,10 @@
       const avisoBox = document.getElementById("aviso-corte-box");
       if (itemDia.semanaSiguiente) {
         avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-2";
-        avisoBox.innerHTML = `⚠️ <span>Los pedidos cerraron (límite: 16 horas antes de la entrega). Tu almuerzo se entregará el <strong>${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}</strong>.</span>`;
+        avisoBox.innerHTML = `⚠️ <span>Los pedidos cerraron a las 9:00 AM. Tu almuerzo se entregará el <strong>${itemDia.diaSemana} ${itemDia.diaNum} de ${itemDia.mesNombre}</strong>.</span>`;
       } else {
         avisoBox.className = "mt-3 p-2.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 flex items-center gap-2";
-        avisoBox.innerHTML = `⏰ <span>Puedes realizar tu pedido o cambios hasta <strong>16 horas antes de la entrega</strong>.</span>`;
+        avisoBox.innerHTML = `⏰ <span>Puedes realizar tu pedido o cambios hasta las <strong>9:00 AM del mismo día de entrega</strong>.</span>`;
       }
 
       const container = document.getElementById("menu-container");
@@ -788,7 +790,7 @@
       cerrarModalEditarPerfil();
     }
 
-    // ================= AVISOS PÚBLICOS PROGRAMABLES (COMPATIBLE AL 100%) =================
+    // ================= AVISOS PÚBLICOS PROGRAMABLES =================
     function decodificarMensajeProgramado(rawMensaje) {
       if (!rawMensaje) return { textoLimpio: "", prog: null };
       const match = rawMensaje.match(/\[PROG:(.*?)\]$/);
@@ -810,7 +812,7 @@
         if (avisos.length === 0) return cont.innerHTML = "";
 
         const ahora = new Date();
-        const diaSemana = ahora.getDay(); // 0: Dom, 1: Lun, ..., 6: Sab
+        const diaSemana = ahora.getDay();
         const esDiaHabil = diaSemana >= 1 && diaSemana <= 5;
 
         const avisosVisibles = avisos.map(a => {
