@@ -473,7 +473,7 @@ if (platosIds.length > 0) {
           comunes = [];
         }
 
-        const platosDelDia = Array.isArray(items) ? items.map(x => x.platos).filter(Boolean) : [];
+         ? items.map(x => x.platos).filter(Boolean) : [];
         const mapaPlatos = new Map();
         comunes.forEach(p => mapaPlatos.set(p.id, p));
         platosDelDia.forEach(p => mapaPlatos.set(p.id, p));
