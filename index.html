@@ -445,24 +445,24 @@
 
       try {
         let platosIds = [];
-try {
-  const resMenu = await fetch(`${API_URL}/menu_dias?dia_semana=eq.${itemDia.diaSemana}&select=plato_id`, { headers: HEADERS });
-  const rowsMenu = await resMenu.json() || [];
-  if (Array.isArray(rowsMenu)) platosIds = rowsMenu.map(r => r.plato_id).filter(Boolean);
-} catch (e) {
-  platosIds = [];
-}
+        try {
+          const resMenu = await fetch(`${API_URL}/menu_dias?dia_semana=eq.${itemDia.diaSemana}&select=plato_id`, { headers: HEADERS });
+          const rowsMenu = await resMenu.json() || [];
+          if (Array.isArray(rowsMenu)) platosIds = rowsMenu.map(r => r.plato_id).filter(Boolean);
+        } catch (e) {
+          platosIds = [];
+        }
 
-let platosDelDia = [];
-if (platosIds.length > 0) {
-  try {
-    const resPlatos = await fetch(`${API_URL}/platos?id=in.(${platosIds.join(',')})&select=*`, { headers: HEADERS });
-    const dataP = await resPlatos.json();
-    if (Array.isArray(dataP)) platosDelDia = dataP;
-  } catch (e) {
-    platosDelDia = [];
-  }
-}
+        let platosDelDia = [];
+        if (platosIds.length > 0) {
+          try {
+            const resPlatos = await fetch(`${API_URL}/platos?id=in.(${platosIds.join(',')})&select=*`, { headers: HEADERS });
+            const dataP = await resPlatos.json();
+            if (Array.isArray(dataP)) platosDelDia = dataP;
+          } catch (e) {
+            platosDelDia = [];
+          }
+        }
 
         let comunes = [];
         try {
@@ -473,7 +473,6 @@ if (platosIds.length > 0) {
           comunes = [];
         }
 
-         ? items.map(x => x.platos).filter(Boolean) : [];
         const mapaPlatos = new Map();
         comunes.forEach(p => mapaPlatos.set(p.id, p));
         platosDelDia.forEach(p => mapaPlatos.set(p.id, p));
@@ -1239,7 +1238,8 @@ if (platosIds.length > 0) {
                 await fetch(`${API_URL}/platos?id=eq.${item.platoId}`, {
                   method: "PATCH",
                   headers: HEADERS,
-                  body: JSON.stringify({ stock: nuevoStock })\n                });
+                  body: JSON.stringify({ stock: nuevoStock })
+                });
 
                 if (nuevoStock < 3) {
                   await fetch(`${API_URL}/alertas_operativas`, {
